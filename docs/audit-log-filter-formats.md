@@ -45,7 +45,7 @@ The component converts statement text in the following log formats:
 
 Before 8.4.13-13, the component writes each byte as the client sends that byte.
 
-Before 8.4.13-13, the JSON log can contain invalid UTF-8 when a client with a non-UTF-8 character set sends non-ASCII characters.
+Before 8.4.13-13, the log can contain invalid UTF-8 when a client with a non-UTF-8 character set sends non-ASCII characters.
 
 Before 8.4.13-13, `audit_log_read()` can return a `utf8mb4` result with invalid bytes when a client with a non-UTF-8 character set sends non-ASCII characters.
 
@@ -68,37 +68,30 @@ A UTF-8 filter value with `café` matches the statement from a `utf8mb4` client.
 
 The same filter value does not match the same statement from a `latin1` client.
 
-The component logs both statements as UTF-8 `café`.
+If another condition selects the latin1 statement, the component still logs it as UTF-8 `café`.
 
 Regex conditions on the query text use the original client bytes. See [Regular expression field conditions](write-filter-definitions.md#regular-expression-field-conditions).
 
 ### Characters that cannot be converted
 
-The component writes malformed bytes as `?`.
+The component replaces unconvertible input as follows:
 
-The component writes characters without a Unicode mapping as `?`.
+* Malformed bytes become `?`.
+* Characters without a Unicode mapping become `?`.
+* Each byte of an incomplete final sequence becomes its own `?`.
+* Conversion resumes after each malformed byte or unmappable character.
+* The rest of the statement is kept.
 
-The component writes each byte of an incomplete final sequence as its own `?`.
+The component does not write the event in these cases:
 
-Conversion resumes after each bad byte.
+* It cannot convert the query text. Examples include an unknown character set and insufficient memory.
+* It runs out of memory while formatting or escaping the record. An example is a large converted query.
 
-The component keeps the rest of the statement.
-
-The component does not write the event when the component cannot convert the query text.
-
-Examples of that failure include an unknown character set and insufficient memory.
-
-The component counts the event in [`audit_log_filter_events_lost`](audit-log-filter-variables.md#audit-log-filter-status-variables).
-
-The component never writes the raw query bytes.
-
-The component also does not write the event when the component runs out of memory while formatting or escaping the record.
-
-An example is a large converted query.
-
-The component counts that event in [`audit_log_filter_events_lost`](audit-log-filter-variables.md#audit-log-filter-status-variables).
+In both cases, the component counts the event in [`audit_log_filter_events_lost`](audit-log-filter-variables.md#audit-log-filter-status-variables).
 
 [`audit_log_read_bookmark()`](audit-log-filter-variables.md#audit_log_read_bookmark) does not advance for that event.
+
+The component never writes the raw query bytes.
 
 ### Prepared statements
 
@@ -121,9 +114,7 @@ The component converts that literal from the wrong character set.
 
 ### Differences from MySQL Enterprise Audit 8.4.7
 
-The component converts query text from an ordinary client character set to UTF-8.
-
-MySQL Enterprise Audit applies that UTF-8 conversion.
+The component and MySQL Enterprise Audit both convert query text from an ordinary client character set to UTF-8.
 
 The component validates binary-labeled query text as UTF-8.
 
