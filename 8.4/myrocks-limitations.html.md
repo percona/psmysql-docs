@@ -57,6 +57,8 @@ If either condition is missing:
 - When the variable is `ON` but `ALGORITHM=INSTANT` is omitted, MyRocks falls back to the default (non‑instant) algorithm.
 - When the variable is `OFF`, any `ALTER TABLE … ALGORITHM=INSTANT` statement fails with an error.
 
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. A failed in-place `ALTER TABLE ... ADD INDEX` no longer leaves its sorted keys in the session. Previously, the next in-place index creation in the same session failed or, when it created several indexes, could leave one of them empty.
+
 ## Unsupported InnoDB features in MyRocks
 
 - [ALTER TABLE .. EXCHANGE PARTITION](https://dev.mysql.com/doc/refman/8.4/en/partitioning-management-exchange.html) .
@@ -65,7 +67,7 @@ If either condition is missing:
 - [Foreign keys](https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html)
 - [Spatial indexes](https://dev.mysql.com/doc/refman/8.4/en/using-spatial-indexes.html)
 - [Fulltext indexes](https://dev.mysql.com/doc/refman/8.4/en/innodb-fulltext-index.html)
-- [Gap locks](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html#innodb-gap-locks)
+- [Gap locks](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html#innodb-gap-locks) . MyRocks does not take gap locks. [`rocksdb_gap_lock_raise_error`](https://docs.percona.com/percona-server/8.4/myrocks-server-variables.md#rocksdb_gap_lock_raise_error) controls queries that would need one. See [Gap locks detection](https://docs.percona.com/percona-server/8.4/myrocks-gap-locks-detection.md).
 - [Group Replication](https://dev.mysql.com/doc/refman/8.4/en/group-replication.html)
 - [Partial Update of LOB in InnoDB](https://dev.mysql.com/blog-archive/mysql-8-0-optimizing-small-partial-update-of-lob-in-innodb/)
 
