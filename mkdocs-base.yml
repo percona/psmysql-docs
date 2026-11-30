@@ -1,5 +1,5 @@
 site_name: Percona Server for MySQL
-site_description: Documentation
+site_description: "Percona Server for MySQL 8.4, a drop-in replacement for MySQL Community 8.4: what Percona adds or changes, with installation, upgrade, security and operations guides"
 site_author: Percona LLC
 copyright: >-
   <a href="https://www.percona.com/about">Percona LLC</a> and its affiliates &copy; 2026 — <a href="#" onclick="Osano.cm.showDrawer('osano-cm-dom-info-dialog-open')">Cookie Preferences</a>
@@ -142,6 +142,15 @@ plugins:
       css_dir: css
       javascript_dir: js
       canonical_version: null
+  # llms.txt, llms-full.txt and a .md copy of every page, for AI agents.
+  # percona-llmstxt fills in the sections (from nav), base_url and the rest.
+  llmstxt:
+    full_output: llms-full.txt
+    markdown_description: >-
+      Each page below is also available as markdown. For the documentation of
+      all Percona products, see https://docs.percona.com/llms.txt.
+    sections: {}
+  percona-llmstxt: {}
   print-site:
     add_to_navigation: false
     print_page_title: 'Percona Server for MySQL documentation'
@@ -178,6 +187,8 @@ nav:
   - ps-or-pdps.md
   - Release notes:
     - Release notes index: release-notes/release-notes-index.md
+    - release-notes/8.4.13-13.md
+    - release-notes/8.4.11-12.md
     - release-notes/8.4.11-11.md
     - release-notes/8.4.10-10.md
     - release-notes/8.4.8-8.md
@@ -273,6 +284,7 @@ nav:
     - Use binary tarballs:
       - Install with binary tarballs: binary-tarball-install.md
       - Binary tarballs available: binary-tarball-names.md
+      - Operating system libraries: os-libraries.md
     - Compile from source:
       - source-tarball.md
       - compile-percona-server.md  
@@ -294,6 +306,7 @@ nav:
     - upgrade-components.md
     - downgrade.md
     - downgrade-from-pro.md
+    - Migrating to MySQL Community 8.4: migration-from-ps-ce.md
   - Post-Installation:
     - First five minutes: first-five-minutes.md
     - Sanity check (First five minutes): sanity-check.md
@@ -369,6 +382,7 @@ nav:
     - pam-plugin.md
     - ssl-improvement.md
     - fido-authentication-plugin.md
+    - caching-sha2-password-storage.md
     - OpenID Connect authentication:
       - openid-connect-authentication.md
       - quickstart-openid-connect.md
@@ -382,6 +396,7 @@ nav:
         - keyring-components-plugins-overview.md
         - quickstart-component-keyring.md
         - use-keyring-file.md
+        - use-percona-keyring-encrypted-file.md
         - use-keyring-vault-component.md
         - maintain-vault-connection.md
         - using-kmip.md
@@ -439,6 +454,7 @@ nav:
       - myrocks-information-schema-tables.md
       - myrocks-server-variables.md
       - myrocks-status-variables.md
+      - myrocks-transaction-status.md
       - myrocks-gap-locks-detection.md
       - myrocks-data-loading.md
   - Reference:

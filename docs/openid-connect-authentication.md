@@ -28,7 +28,7 @@ The plugin provides the following capabilities:
 
 * Support the signature algorithms listed in [Supported signature algorithms](#supported-signature-algorithms).
 
-Proxy support is a Percona-specific addition. The upstream MySQL OIDC plugin does not include this capability.
+Proxy support is a Percona-specific addition. The MySQL OIDC plugin does not include this capability.
 
 The server-side plugin pairs with the `authentication_openid_connect_client` client-side plugin distributed with Percona Server for MySQL.
 
@@ -94,12 +94,27 @@ The plugin accepts the token only when every check in the following table passes
 
 The plugin selects the authentication mode from the fields present in the account's `IDENTIFIED ... AS` JSON:
 
-| Fields in the `AS` JSON | Mode | The plugin authenticates as |
-|---|---|---|
-| `identity_provider`, `user` | Direct authentication | The handshake account (no proxying) |
-| `identity_provider`, `group` | Named-group proxying | The literal value of `group` |
-| `identity_provider`, `group` as `[[<group_name>, <proxied_account>], ...]` | Group-to-account proxying | The `<proxied_account>` of the first pair whose group is in the token |
-| `identity_provider` only | Anonymous proxying | The first entry in the token's `groups` claim |
+| Fields in the `AS` JSON              | Server version                     | Mode                  | The plugin authenticates as                       |
+|---|---|---|---|
+| `identity_provider`, `user`          | All versions                       | Direct authentication | The handshake account (no proxying)               |
+| `identity_provider`, `group`         | All versions                       | Named-group proxying  | The literal value of `group`                      |
+| `identity_provider` only             | All versions                       | Anonymous proxying    | The first entry in the token's `groups` claim     |
+| `identity_provider`, `user`, `group` | Before Percona Server 8.4.13-13 | Direct authentication | The handshake account. The `group` field is ignored. |
+| `identity_provider`, `user`, `group` | As of Percona Server 8.4.13-13  | Connection denied     | No session is created                             |
+
+!!! warning "Do not combine `user` and `group`"
+
+    When the `IDENTIFIED ... AS` JSON contains both `user` and `group`, the combination is ambiguous.
+
+    Before Percona Server 8.4.13-13, the plugin ignores `group` and uses direct authentication.
+
+    As of Percona Server 8.4.13-13, the plugin denies the connection and writes this message to the server error log:
+
+    `both user and group specified in IDENTIFIED AS, only one is allowed.`
+
+    `CREATE USER` and `ALTER USER` still accept the JSON. The denial happens when the user connects.
+
+    Use `user` for direct authentication. Use `group` for named-group proxying.
 
 The `sub` claim is verified against `user` only in direct authentication. Proxy modes verify group membership instead.
 
@@ -391,6 +406,8 @@ The clause requires two fields:
 
 * `user` must match the `sub` claim in the Identity tokens that the IDP issues for this user.
 
+Do not add a `group` field to this JSON. Before Percona Server 8.4.12-12, the plugin ignores `group` and uses direct authentication. As of Percona Server 8.4.12-12, the plugin denies the connection and writes `both user and group specified in IDENTIFIED AS, only one is allowed.` to the server error log. `CREATE USER` still succeeds. See [How does OpenID Connect authentication work?](#how-does-openid-connect-authentication-work).
+
 For Keycloak, the `sub` claim contains the user UUID. For other providers, the claim may contain an email address or another stable identifier.
 
 The server validates the JSON at connection time, not at user creation. The connection fails when either field is missing. The connection also fails when the configuration does not contain the referenced IDP.
@@ -554,7 +571,7 @@ The subsections that follow show end-to-end examples for each proxy mode. All us
 
 In named-group proxying, the connecting MySQL user names the IDP group for the session. Named-group proxying suits users who belong to multiple groups and need to choose between them per session.
 
-Create one MySQL account per group. The `group` field in the `AS` JSON pins the account to one IDP group:
+Create one MySQL account per group. The `group` field in the `AS` JSON pins the account to one IDP group. Do not include a `user` field in the same JSON. Before Percona Server 8.4.12-12, the plugin ignores `group` and uses direct authentication when both fields are present. As of Percona Server 8.4.12-12, the plugin denies the connection and writes a message to the server error log. `CREATE USER` still succeeds:
 
 ```sql
 CREATE USER 'accounting'@'%'
@@ -852,7 +869,7 @@ After editing the unit, reload systemd and restart mysqld:
 
 ```bash
 systemctl daemon-reload
-systemctl restart mysqld
+systemctl restart mysql
 ```
 
 !!! warning "Restart required"
@@ -943,17 +960,13 @@ The following table follows a Symptoms, Diagnosis, and Solution model for the mo
 
 | Symptom | Diagnosis | Solution |
 |---|---|---|
-| `unsecure connection, use TLS, socket or memory` in the server log | The client connected over plaintext TCP. | Reconnect with TLS, a Unix socket, or shared memory. |
-| `IDP not found: <name>` in the server log | The `identity_provider` value in the user `IDENTIFIED ... AS` clause does not match a key in the configuration. | Update the user definition or the configuration so the IDP names align. |
-| `audience not authorized` in the server log | The token `aud` claim does not match any value in the `audiences` configuration. For Keycloak, the ID token `aud` equals the `client_id`. | Set `audiences` to match the `aud` claim in the ID token. For Keycloak, use the `client_id` value (for example, `["mysql-oidc"]`). |
-| `invalid sysvar prefix, expected FILE:// or JSON://` in the server log | The `auth_openid_connect_configuration` value lacks a valid prefix. | Reset the variable with the correct `JSON://` or `FILE://` prefix. |
-| `JWKS configuration is insecure, use HTTPS` warning in the server log | The `jwks-url` uses `http://`. | Replace the URL with an `https://` endpoint before production use. |
-| `JWKS: HTTP GET from <url> failed` in the server log | The IDP is unreachable or returned a non-2xx status. The host may also require an outbound HTTP proxy. | Verify network reachability. For corporate egress, see [Route JWKS traffic through an HTTP proxy](#route-jwks-traffic-through-an-http-proxy). Run `update_jwks()` after the IDP recovers. |
-| `incorrect number of keys` in the server log | The token has no `kid` header but the plugin loaded multiple keys for the IDP. | Set `keys` to a single entry that matches the IDP signing key. |
-| `user is not a member of any group` in the server log | The account uses named-group proxying or group-to-account proxying. The token's `groups` claim does not contain a configured group. | Verify the user's group membership at the IDP, or have the user select a different MySQL account that maps to a group they belong to. |
-| Proxy authentication fails | The group name in the token exceeds the MySQL account name limit of 32 characters, or the claim contains a group ID instead of a group name. The plugin reports this when the client connects. | Use [Group-to-account proxying](#group-to-account-proxying) and map the long group name to a proxy account of shorter name. |
-| `CREATE USER` or `ALTER USER` fails | The `AS` clause is longer than 65,535 bytes. | Shorten the `AS` clause to 65,535 bytes or fewer. |
-| `group in IDENTIFIED AS has invalid value, it must be <group_name> or [[<group_name>, <proxied_account>], ...]. <group_name> or <proxied_account> cannot be empty.` in the server log | The `group` field must be a group-name string or an array of pairs, for example `[["/accounting", "acc"]]`. A flat array of strings is forbidden, and the plugin denies the connection. A group name or proxied account is empty. | Nest each pair in an outer array, and use non-empty names. See [Group-to-account proxying](#group-to-account-proxying). |
-| `both user and group specified in IDENTIFIED AS, only one is allowed.` in the server log | The `AS` JSON contains both `user` and `group`. | Remove `user` for proxying, or remove `group` for direct authentication. |
-| `user in IDENTIFIED AS cannot be empty` in the server log | The `user` field is an empty string. | Set `user` to the `sub` claim value, or remove `user` for proxying. |
-| `proxy user name <name> is too long` in the server log | The group name in the token exceeds the MySQL account name limit of 32 characters. | Use group-to-account proxying and map the long group name to a proxy account of shorter name. |
+| `unsecure connection, use TLS, socket or memory` in the server log              | The client connected over plaintext TCP.                                                                          | Reconnect with TLS, a Unix socket, or shared memory.                                |
+| `IDP not found: <name>` in the server log                                       | The `identity_provider` value in the user `IDENTIFIED ... AS` clause does not match a key in the configuration.   | Update the user definition or the configuration so the IDP names align.             |
+| `audience not authorized` in the server log                                     | The token `aud` claim does not match any value in the `audiences` configuration. For Keycloak, the ID token `aud` equals the `client_id`. | Set `audiences` to match the `aud` claim in the ID token. For Keycloak, use the `client_id` value (for example, `["mysql-oidc"]`). |
+| `invalid sysvar prefix, expected FILE:// or JSON://` in the server log          | The `auth_openid_connect_configuration` value lacks a valid prefix.                                               | Reset the variable with the correct `JSON://` or `FILE://` prefix.                  |
+| `JWKS configuration is insecure, use HTTPS` warning in the server log           | The `jwks-url` uses `http://`.                                                                                    | Replace the URL with an `https://` endpoint before production use.                  |
+| `JWKS: HTTP GET from <url> failed` in the server log                            | The IDP is unreachable or returned a non-2xx status. The host may also require an outbound HTTP proxy.            | Verify network reachability. For corporate egress, see [Route JWKS traffic through an HTTP proxy](#route-jwks-traffic-through-an-http-proxy). Run `update_jwks()` after the IDP recovers. |
+| `incorrect number of keys` in the server log                                    | The token has no `kid` header but the plugin loaded multiple keys for the IDP.                                    | Set `keys` to a single entry that matches the IDP signing key.                      |
+| `user is not a member of the required group` in the server log                  | The account uses named-group proxying but the token's `groups` claim does not contain the configured `group`.     | Verify the user's group membership at the IDP, or have the user select a different MySQL account that maps to a group they belong to. |
+| `both user and group specified in IDENTIFIED AS, only one is allowed.` in the server log | As of Percona Server 8.4.13-13, the account `IDENTIFIED ... AS` JSON contains both `user` and `group`. | Remove one field with `ALTER USER`. Keep `user` for direct authentication, or keep `group` for named-group proxying. |
+| `CREATE USER` fails for a proxy target, or proxy authentication fails            | The group value in the token exceeds the 32-character MySQL account name limit, or the claim contains a group ID instead of a group name. | Group names longer than 32 characters cannot be used by the proxying feature. Prefer group names over group IDs. See [Proxying](#proxying). |
