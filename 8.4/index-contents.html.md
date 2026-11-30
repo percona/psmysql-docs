@@ -187,7 +187,6 @@
 - [Upgrade strategies](https://docs.percona.com/percona-server/8.4/upgrade-strategies.md)
 - [Upgrade procedures for 8.4](https://docs.percona.com/percona-server/8.4/upgrade-procedures.md)
 - [Upgrading from plugins to components](https://docs.percona.com/percona-server/8.4/upgrade-components.md)
-- [Use the Percona encrypted keyring file component](https://docs.percona.com/percona-server/8.4/use-percona-keyring-encrypted-file.md)
 - [Use an APT repository to install Percona Server for MySQL 8.4](https://docs.percona.com/percona-server/8.4/apt-repo.md)
 - [Use Docker Compose and named volumes](https://docs.percona.com/percona-server/8.4/docker-compose.md)
 - [Use Percona Monitoring and Management (PMM) Advisors](https://docs.percona.com/percona-server/8.4/advisors.md)

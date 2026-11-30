@@ -2,42 +2,36 @@
 
 # Use the keyring file component
 
-The `component_keyring_file` component stores encryption keys in a local file on the server filesystem. Percona Server for MySQL uses this component for [data at rest encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md), including InnoDB tablespace encryption and encrypted redo and undo logs. Other server features that need a keyring, such as the audit log filter component, can also use it.
-
-For a password-protected encrypted keyring file, see [Use the Percona encrypted keyring file component](https://docs.percona.com/percona-server/8.4/use-percona-keyring-encrypted-file.md) (`component_percona_keyring_encrypted_file`).
-
-In Percona Server for MySQL 8.4, the supported keyring model is component-based. The legacy `keyring_file` plugin is not available.
+The `keyring_file` component is part of the component-based MySQL infrastructure which extends the server capabilities.
 
 Important
 
-Percona Server for MySQL 8.4 does not support the `keyring_file` plugin. Use `component_keyring_file` instead.
+Percona Server for MySQL 8.4 does not support the `keyring_file` plugin.
 
-Enable only one keyring at a time. Do not load legacy keyring plugins (such as `keyring_file` or `keyring_vault`) together with a keyring component.
+See the MySQL documentation on the [component installation](https://dev.mysql.com/doc/refman/8.4/en/keyring-component-installation.html) and on the [keyring_file component usage](https://dev.mysql.com/doc/refman/8.4/en/keyring-file-component.html) for more information.
 
-If you already have data encrypted with a legacy keyring plugin, plan a migration before switching to the component keyring. Keys and encrypted data from the old plugin are not readable by the new component without migration. See [Upgrade components](https://docs.percona.com/percona-server/8.4/upgrade-components.md) and [Get Started with component keyring](https://docs.percona.com/percona-server/8.4/quickstart-component-keyring.md).
+Install a keyring component through a manifest file. During startup, the server reads the manifest. Each component reads a corresponding configuration file during initialization.
 
-For a step-by-step setup walkthrough, see [Get Started with component keyring](https://docs.percona.com/percona-server/8.4/quickstart-component-keyring.md).
+Do not load keyring components with either of the following methods:
 
-A keyring component loads at server startup from a manifest file. The component reads a JSON configuration file during initialization. Do not load a keyring component with `INSTALL COMPONENT`. InnoDB needs the keyring before the `mysql.component` table is available.
+| Method                        | Why it fails                                                                                              |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `--early-plugin-load` option  | Loads plugins only, not components                                                                        |
+| `INSTALL COMPONENT` statement | Registers components in the `mysql.component` table, which the server loads after `InnoDB` initialization |
 
-## Available keyring components
+Components that `InnoDB` requires at startup must load earlier.
 
-Percona Server provides the following keyring components:
+Create a global manifest file named `mysqld.my` in the installation directory. Optionally, create a local manifest file with the same name in a data directory.
 
-| Component                 | Backend                                                |
-| ------------------------- | ------------------------------------------------------ |
-| `component_keyring_file`  | Local file on disk                                     |
-| `component_keyring_kmip`  | Key Management Interoperability Protocol (KMIP) server |
-| `component_keyring_kms`   | Cloud Key Management Service (KMS)                     |
-| `component_keyring_vault` | HashiCorp Vault                                        |
+To install a keyring component, complete the following steps:
 
-Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a `.cnf`
+1. Write a manifest in valid JSON format
 
-Create a global manifest file named `mysqld.my` in the directory that contains the `mysqld` binary. For multiple instances on one host, create a local manifest file with the same name in each data directory.
-
-If the manifest file does not exist, the server does not load the keyring component. During startup, the server reads the global manifest from the installation directory. The global manifest can list the component directly or point to a local manifest in the data directory.
+Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a `.cnf` extension. For example, `component_keyring_vault` reads `component_keyring_vault.cnf`.
 
 ## Manifest files
+
+### Manifest fields
 
 The manifest is a JavaScript Object Notation (JSON) object with the following fields:
 
@@ -131,7 +125,7 @@ The query returns one row per status field. The `Component_status` field reports
 
 ### Rotate the master key
 
-The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence. Scheduled rotation limits the volume of data wrapped by any single master key. See [Data at Rest Encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md) for the role of the master key.
+The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence to limit the volume of data wrapped by any single master key.
 
 Run the following statement to rotate the master key:
 
@@ -186,158 +180,47 @@ Warning
 
 Configure exactly one keyring per server instance. Percona Server does not support multiple keyring plugins, multiple keyring components, or any combination of plugin and component. Such configurations risk data loss.
 
-## Manifest file
+An example of a manifest and a configuration file is the following:
 
-The manifest tells the server to load `component_keyring_file` at startup. Create a file named `mysqld.my` in JSON format.
-
-The server reads a global manifest from the directory that contains the `mysqld` binary. The path depends on your install method. Package installs on Linux often use `/usr/sbin/mysqld.my`. Tarball installs, containers, and custom builds may use another directory. Confirm the `mysqld` binary location before you create the manifest. You can also use a local manifest in the data directory when multiple instances on the same host need different keyring components.
-
-The following example is a global manifest file that does not use local manifests:
+An example of `./bin/mysqld.my`:
 
 ```json
 {
-  "read_local_manifest": false,
-  "components": "file://component_keyring_file"
+    "components": "file://component_keyring_file"
 }
 ```
 
-The following is an example of a global manifest file that points to a local manifest file:
+An example of `/lib/plugin/component_keyring_file.cnf`:
 
 ```json
 {
-  "read_local_manifest": true
+    "path": "/var/lib/mysql-keyring/keyring_file", "read_only": false
 }
 ```
 
-The following is an example of a local manifest file:
+## Verify the keyring component
 
-```json
-{
-  "components": "file://component_keyring_file"
-}
-```
-
-When `read_local_manifest` is `true`, the global manifest contains only that setting. The server reads the component list from `mysqld.my` in the data directory.
-
-After you create or change a manifest, restart the server. Loading a keyring component from a manifest is not supported at runtime with `INSTALL COMPONENT`; InnoDB needs the keyring during startup.
-
-## Configuration file
-
-The component reads settings from a JSON configuration file named `component_keyring_file.cnf`.
-
-By default, the global configuration file is in the plugin directory. Confirm the path with:
-
-```sql
-SELECT @@plugin_dir;
-```
-
-Typical locations are `/usr/lib64/mysql/plugin` on RHEL-style systems and `/usr/lib/mysql/plugin` on Debian and Ubuntu.
-
-You can also place a local configuration file in the data directory when `read_local_config` is enabled in the global file. This pattern is useful when several server instances share one installation but need separate keyring files.
-
-The configuration settings are either in a global configuration file or a local configuration file.
-
-The `component_keyring_file.cnf` file supports the following options:
-
-- `read_local_config` [optional] — use only in the global configuration file. Indicates whether the component should read configuration from a local file in the data directory. Allowed values are `true` or `false`. If you omit this option, the component uses only the global configuration file.
-
-  When `read_local_config` appears in the global file along with other items, the component evaluates it first:
-
-  - `false` — the component uses the other items in the global file and ignores the local configuration file.
-  - `true` — the component ignores the other items in the global file and reads the local configuration file instead.
-
-- `path` — the full path to the keyring data file. The component creates this file on first use if it does not exist. The directory must exist and be writable by the MySQL server user. Use a dedicated directory with restricted permissions, not the data directory itself.
-
-- `read_only` [optional] — when `true`, the keyring cannot be modified at runtime (no new keys and no key removal). The default is `false`. Set `read_only` to `true` on replicas or read-only nodes where keys should not change.
-
-Example of a configuration file in JSON format
-
-```json
-{
-  "path": "/var/lib/mysql-keyring/component_keyring_file",
-  "read_only": false
-}
-```
-
-Protect the keyring data file
-
-The file at `path` holds the keys that decrypt your data. Restrict filesystem access to the keyring directory and include the keyring file in your backup and restore procedures.
-
-If the keyring file is lost, corrupted, or replaced, encrypted tablespaces, redo logs, and undo logs that depend on those keys are **unrecoverable**. Do not delete or manually edit the keyring file to rotate keys. Use [Rotate the master encryption key](https://docs.percona.com/percona-server/8.4/rotate-master-key.md) instead.
-
-## Verify the component is loaded
-
-After a restart, confirm that the keyring is active:
+After you start Percona Server for MySQL, confirm that the keyring component loaded and initialized. Query the `performance_schema.keyring_component_status` table:
 
 ```sql
 SELECT * FROM performance_schema.keyring_component_status;
 ```
 
-When the component loaded successfully, the result includes:
+The query returns one row for each status key that the loaded component reports. The `Component_status` row indicates the result of initialization:
 
-| STATUS_KEY       | Expected value                                   |
-| ---------------- | ------------------------------------------------ |
-| Component_name   | `component_keyring_file`                         |
-| Component_status | `Active`                                         |
-| Data_file        | The `path` value from your configuration file    |
-| Read_only        | `Yes` or `No`, matching your `read_only` setting |
+| `Component_status` value | Meaning                                                                               | Recovery                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `Active`                 | The component loaded and initialized successfully                                     | None                                                                                                  |
+| `Disabled`               | The component loaded but failed to initialize, typically due to a configuration error | Review the server error log, correct the configuration file, then run `ALTER INSTANCE RELOAD KEYRING` |
 
-Example:
+If a keyring component fails to load entirely, the server does not start. Check the server error log for diagnostic messages.
 
-```text
-+---------------------+-----------------------------------------------+
-| STATUS_KEY          | STATUS_VALUE                                  |
-+---------------------+-----------------------------------------------+
-| Component_name      | component_keyring_file                        |
-| Component_status    | Active                                        |
-| Data_file           | /var/lib/mysql-keyring/component_keyring_file |
-| Read_only           | No                                            |
-+---------------------+-----------------------------------------------+
-```
+For the complete list of status keys that each component reports, see [keyring_component_status Table](https://dev.mysql.com/doc/refman/%7B%7Bvers%7D%7D/en/performance-schema-keyring-component-status-table.html) in the MySQL Reference Manual.
 
-An `Active` status means the keyring is ready. It does not mean your data is encrypted yet. Enable encryption separately for tables, tablespaces, and logs. See [Data at Rest Encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md).
+## Related topics
 
-If the server starts but the component is missing or inactive, check the error log (`SELECT @@log_error;`) for JSON syntax errors in the manifest or configuration file, missing component libraries in `@@plugin_dir`, or permission problems on the manifest, configuration, or keyring paths.
-
-## Use the keyring with encryption
-
-With `component_keyring_file` active, you can enable transparent data encryption (TDE) for:
-
-- Individual tables and schema defaults — see [Encrypt file-per-table tablespace](https://docs.percona.com/percona-server/8.4/encrypt-file-per-table-tablespace.md) and [Encrypt schema or general tablespace](https://docs.percona.com/percona-server/8.4/encrypt-tablespaces.md)
-- The system tablespace — see [Encrypt system tablespace](https://docs.percona.com/percona-server/8.4/encrypt-system-tablespace.md)
-- Redo and undo logs — see [Log encryption](https://docs.percona.com/percona-server/8.4/encrypt-logs.md)
-- Binary and relay logs — see [Encrypt binary log files and relay log files](https://docs.percona.com/percona-server/8.4/encrypt-binary-relay-log-files.md)
-
-To confirm encryption settings after you enable them, see [Verify encryption](https://docs.percona.com/percona-server/8.4/verify-encryption.md).
-
-## Operational notes
-
-- **Backups** — back up the keyring file together with encrypted data. Restoring encrypted tablespaces or logs without the matching keyring file fails.
-- **Cloning and migration** — when you move an instance to new hardware or copy a datadir, copy the keyring file to the new host before starting the server with encrypted data.
-- **Percona XtraDB Cluster (PXC)** — the keyring file is not replicated. Copy the keyring file from the bootstrap node to other nodes before they start with encrypted data.
-- **Master key rotation** — use `ALTER INSTANCE ROTATE INNODB MASTER KEY` to rotate the InnoDB master key. See [Rotate the master encryption key](https://docs.percona.com/percona-server/8.4/rotate-master-key.md).
-- **Permissions** — the MySQL server user needs read access to the manifest and configuration files and read/write access to the keyring directory. A typical layout is `root:root` with mode `644` on the manifest, `640` on the configuration file, and `750` on the keyring directory owned by the MySQL user.
-
-## Uninstall the component
-
-To stop using the file keyring:
-
-1. Remove or rename the manifest entry for `file://component_keyring_file` in `mysqld.my`.
-1. Remove or rename `component_keyring_file.cnf`.
-1. Restart the server.
-
-Do not delete the keyring data file if any data on the instance was encrypted with it. You need that file to decrypt existing encrypted tablespaces and logs.
-
-See also
-
-[Keyring components overview](https://docs.percona.com/percona-server/8.4/keyring-components-plugins-overview.md)
-
-[Use the Percona encrypted keyring file component](https://docs.percona.com/percona-server/8.4/use-percona-keyring-encrypted-file.md)
-
-[Get Started with component keyring](https://docs.percona.com/percona-server/8.4/quickstart-component-keyring.md)
-
-[Data at Rest Encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md)
-
-[Upgrade components](https://docs.percona.com/percona-server/8.4/upgrade-components.md)
-
-[Rotate the master encryption key](https://docs.percona.com/percona-server/8.4/rotate-master-key.md)
+- [Keyring components overview](https://docs.percona.com/percona-server/8.4/keyring-components-plugins-overview.md)
+- [Use the keyring vault component](https://docs.percona.com/percona-server/8.4/use-keyring-vault-component.md)
+- [Use the Key Management Interoperability Protocol (KMIP)](https://docs.percona.com/percona-server/8.4/using-kmip.md)
+- [Use the Amazon Key Management Service (AWS KMS)](https://docs.percona.com/percona-server/8.4/using-amz-kms.md)
+- [Data at rest encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md)
