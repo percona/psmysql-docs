@@ -22,6 +22,7 @@
 - [Binary logs and replication improvements](https://docs.percona.com/percona-server/8.4/binlogging-replication-improvements.md)
 - [Binary tarball file names available based on the Percona Server for MySQL version](https://docs.percona.com/percona-server/8.4/binary-tarball-names.md)
 - [Build APT packages](https://docs.percona.com/percona-server/8.4/build-apt-packages.md)
+- [Caching SHA-2 password storage format](https://docs.percona.com/percona-server/8.4/caching-sha2-password-storage.md)
 - [Common data types](https://docs.percona.com/percona-server/8.4/data-types-basic.md)
 - [Common SQL commands](https://docs.percona.com/percona-server/8.4/common-sql.md)
 - [Common SQL errors](https://docs.percona.com/percona-server/8.4/sql-errors.md)
