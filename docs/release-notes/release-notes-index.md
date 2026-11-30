@@ -2,6 +2,8 @@
 
 - [Percona Server for MySQL 8.4.13-13 (2026-11-30)](8.4.13-13.md)
 
+* [Percona Server for MySQL 8.4.11-12 (2026-11-12)](8.4.11-12.md)
+
 - [Percona Server for MySQL 8.4.11-11 (2026-08-20)](8.4.11-11.md)
 
 - [Percona Server for MySQL 8.4.10-10 (2026-06-30)](8.4.10-10.md)
