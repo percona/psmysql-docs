@@ -11246,13 +11246,13 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </tr>
 <tr>
 <td><code>identity_provider</code>, <code>user</code>, <code>group</code></td>
-<td>Before Percona Server 8.4.12-12</td>
+<td>Before Percona Server 8.4.13-13</td>
 <td>Direct authentication</td>
 <td>The handshake account. The <code>group</code> field is ignored.</td>
 </tr>
 <tr>
 <td><code>identity_provider</code>, <code>user</code>, <code>group</code></td>
-<td>As of Percona Server 8.4.12-12</td>
+<td>As of Percona Server 8.4.13-13</td>
 <td>Connection denied</td>
 <td>No session is created</td>
 </tr>
@@ -11261,15 +11261,16 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <div class="admonition warning">
 <p class="admonition-title">Do not combine <code>user</code> and <code>group</code></p>
 <p>When the <code>IDENTIFIED ... AS</code> JSON contains both <code>user</code> and <code>group</code>, the combination is ambiguous.</p>
-<p>Before Percona Server 8.4.12-12, the plugin ignores <code>group</code> and uses direct authentication.</p>
-<p>As of Percona Server 8.4.12-12, the plugin denies the connection and writes this message to the server error log:</p>
+<p>Before Percona Server 8.4.13-13, the plugin ignores <code>group</code> and uses direct authentication.</p>
+<p>As of Percona Server 8.4.13-13, the plugin denies the connection and writes this message to the server error log:</p>
 <p><code>both user and group specified in IDENTIFIED AS, only one is allowed.</code></p>
 <p><code>CREATE USER</code> and <code>ALTER USER</code> still accept the JSON. The denial happens when the user connects.</p>
 <p>Use <code>user</code> for direct authentication. Use <code>group</code> for named-group proxying.</p>
 </div>
 <p>The <code>sub</code> claim is verified against <code>user</code> only in direct authentication. Proxy modes verify group membership instead.</p>
-<p>Both proxy modes require <code>group-claim</code>, so the plugin can read group membership from the token. In named-group proxying, the plugin verifies that the configured <code>group</code> appears in the claim. The session then authenticates as the proxied account named after that group. In anonymous proxying, the plugin uses the first entry in the claim as the proxied account.</p>
-<p>In both proxy modes, the proxied account name equals the group value from the token. MySQL limits account names to 32 characters, so group names longer than 32 characters cannot be used by the proxying feature. Prefer group names over group IDs in the claim. See <a href="#proxying">Proxying</a>.</p>
+<p>The plugin denies the connection when the <code>AS</code> JSON contains both <code>user</code> and <code>group</code>. The plugin also denies the connection when <code>user</code> is an empty string.</p>
+<p>All proxy modes require <code>group-claim</code>, so the plugin can read group membership from the token. In named-group proxying, the plugin verifies that the configured <code>group</code> appears in the claim. The session then authenticates as the proxied account named after that group. Group-to-account proxying extends named-group proxying. The plugin finds the first configured group that appears in the claim and authenticates as the proxied account paired with it. In anonymous proxying, the plugin uses the first entry in the claim as the proxied account.</p>
+<p>In named-group and anonymous proxying, the proxied account name equals the group value from the token. MySQL limits account names to 32 characters, so these two modes cannot use group names longer than 32 characters. To proxy a longer group name or a group ID, use group-to-account proxying. See <a href="#proxying">Proxying</a>.</p>
 <p>The proxying account must hold <code>PROXY</code> privilege on the proxied account. For end-to-end examples and the safety considerations of proxy modes, see <a href="#proxying">Proxying</a>.</p>
 <p>When <code>group-claim</code> and <code>group-role</code> are both configured, the plugin reads the group claim from the token. The plugin grants the connection any matching MySQL roles for the session.</p>
 <p>The plugin denies the connection on any failed check. The plugin writes a diagnostic message to the server error log.</p>
@@ -11336,9 +11337,9 @@ plugin-load-add=auth_openid_connect.so
 <details class="example">
 <summary>Expected output</summary>
 <div class="language-text no-copy highlight"><pre><span></span><code>+---------------------+---------------+
-| PLUGIN_NAME         | PLUGIN_STATUS |
+| PLUGIN_NAME | PLUGIN_STATUS |
 +---------------------+---------------+
-| auth_openid_connect | ACTIVE        |
+| auth_openid_connect | ACTIVE |
 +---------------------+---------------+
 1 row in set (0.00 sec)
 </code></pre></div>
@@ -11360,9 +11361,9 @@ plugin-load-add=auth_openid_connect.so
 <details class="example">
 <summary>Expected output</summary>
 <div class="language-text no-copy highlight"><pre><span></span><code>+-------------+-----+------------------------+----------+
-| name        | ret | dl                     | type     |
+| name | ret | dl | type |
 +-------------+-----+------------------------+----------+
-| update_jwks |   2 | auth_openid_connect.so | function |
+| update_jwks | 2 | auth_openid_connect.so | function |
 +-------------+-----+------------------------+----------+
 1 row in set (0.00 sec)
 </code></pre></div>
@@ -11390,7 +11391,7 @@ plugin-load-add=auth_openid_connect.so
 <tr>
 <td><code>group-claim</code></td>
 <td>No</td>
-<td>The name of the JWT claim that lists the user group memberships, such as <code>groups</code>. The claim value must be a string or an array of strings. Group names longer than 32 characters cannot be used by the proxying feature.</td>
+<td>The name of the JWT claim that lists the user group memberships, such as <code>groups</code>. The claim value must be a string or an array of strings. Named-group and anonymous proxying cannot use group names longer than 32 characters. Group-to-account proxying supports longer group names.</td>
 </tr>
 <tr>
 <td><code>group-role</code></td>
@@ -11651,7 +11652,7 @@ chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/
 <p>Keycloak places realm roles inside <code>realm_access.roles</code> and client roles inside <code>resource_access.&lt;client&gt;.roles</code> by default. Configure a Keycloak client scope mapper that emits a flat top-level claim:</p>
 <ul>
 <li>
-<p>For Keycloak groups, add a <code>Group Membership</code> mapper with <code>Full group path</code> enabled. Prefer group names over group IDs. Group names longer than 32 characters cannot be used by the proxying feature.</p>
+<p>For Keycloak groups, add a <code>Group Membership</code> mapper with <code>Full group path</code> enabled. Prefer group names over group IDs. Named-group and anonymous proxying cannot use group names longer than 32 characters. For longer group names, see <a href="#group-to-account-proxying">Group-to-account proxying</a>.</p>
 </li>
 <li>
 <p>For realm roles, add a <code>User Realm Role</code> mapper with <code>Multivalued</code> enabled.</p>
@@ -11669,10 +11670,10 @@ chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/
 <div class="admonition note">
 <p class="admonition-title">Group name length limit</p>
 <p>In named-group and anonymous proxying, the plugin maps each group value from the ID token to a MySQL account of the same name. MySQL limits account names to 32 characters.</p>
-<p>Group names in the token&rsquo;s group claim must not exceed 32 characters. A longer value prevents creation of the proxied MySQL account and causes authentication to fail. Keep group names at 32 characters or fewer. If your IDP issues tokens with long group IDs in the <code>groups</code> claim, check whether the IDP can be configured to use group names instead.</p>
+<p>Group names in the token&rsquo;s group claim must not exceed 32 characters. A longer value causes authentication to fail when the client connects. <code>CREATE USER</code> and <code>ALTER USER</code> fail only when the <code>AS</code> clause is longer than 65,535 bytes. Keep group names at 32 characters or fewer. If your IDP issues tokens with long group IDs in the <code>groups</code> claim, use <a href="#group-to-account-proxying">Group-to-account proxying</a>. For example, Microsoft Entra sends the Group Object ID instead of the group name.</p>
 </div>
 <p>Configure the plugin and IDP before you use the proxy examples. The IDP must issue tokens with a <code>groups</code> claim. For the configuration baseline, see <a href="#configure-the-plugin">Configure the plugin</a> and <a href="#map-groups-to-mysql-roles">Map groups to MySQL roles</a>.</p>
-<p>The two subsections that follow show end-to-end examples for both proxy modes. Both use the <a href="https://dev.mysql.com/doc/refman/8.4/en/no-login-pluggable-authentication.html"><code>mysql_no_login</code> <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> plugin so proxy target accounts cannot authenticate directly.</p>
+<p>The subsections that follow show end-to-end examples for each proxy mode. All use the <a href="https://dev.mysql.com/doc/refman/8.4/en/no-login-pluggable-authentication.html"><code>mysql_no_login</code> <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> plugin so proxy target accounts cannot authenticate directly.</p>
 <h3 id="named-group-proxying">Named-group proxying<a data-markdown-ignore class="headerlink" href="#named-group-proxying" title="Permanent link">&para;</a></h3>
 <p>In named-group proxying, the connecting MySQL user names the IDP group for the session. Named-group proxying suits users who belong to multiple groups and need to choose between them per session.</p>
 <p>Create one MySQL account per group. The <code>group</code> field in the <code>AS</code> JSON pins the account to one IDP group. Do not include a <code>user</code> field in the same JSON. Before Percona Server 8.4.12-12, the plugin ignores <code>group</code> and uses direct authentication when both fields are present. As of Percona Server 8.4.12-12, the plugin denies the connection and writes a message to the server error log. <code>CREATE USER</code> still succeeds:</p>
@@ -11716,14 +11717,51 @@ Query OK, 0 rows affected (0.00 sec)
 <details class="example">
 <summary>Expected output</summary>
 <div class="language-text no-copy highlight"><pre><span></span><code>+---------------------+----------------+
-| USER()              | CURRENT_USER() |
+| USER() | CURRENT_USER() |
 +---------------------+----------------+
-| marketing@localhost | /marketing@%   |
+| marketing@localhost | /marketing@% |
 +---------------------+----------------+
 1 row in set (0.00 sec)
 </code></pre></div>
 </details>
 <p><code>USER()</code> shows the handshake account (<code>marketing</code>). <code>CURRENT_USER()</code> shows the proxied target (<code>/marketing@%</code>), which holds the privileges the session inherits.</p>
+<h3 id="group-to-account-proxying">Group-to-account proxying<a data-markdown-ignore class="headerlink" href="#group-to-account-proxying" title="Permanent link">&para;</a></h3>
+<p><em>Introduced in Percona Server for MySQL 8.4.13-12.</em></p>
+<p>Earlier 8.4 releases do not include group-to-account proxying.</p>
+<p>In group-to-account proxying, the <code>group</code> field is an array of <code>[&lt;group_name&gt;, &lt;proxied_account&gt;]</code> pairs, written as <code>[[&lt;group_name&gt;, &lt;proxied_account&gt;], ...]</code>. Each pair maps a group name in the token to a MySQL proxied account. The group name can be longer than 32 characters. The proxied account name is limited to 32 characters. Use this mode when your IDP sends long group IDs, such as the Microsoft Entra Group Object ID.</p>
+<p>The following example maps two groups to two proxied accounts:</p>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">''</span><span class="o">@</span><span class="s1">''</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="s1">'auth_openid_connect'</span>
+<span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="s1">'{"identity_provider": "my-keycloak", "group": [["/accounting", "acc"], ["/marketing", "mar"]]}'</span><span class="p">;</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'acc'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="s1">'mysql_no_login'</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="n">PROXY</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="s1">'acc'</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">''</span><span class="o">@</span><span class="s1">''</span><span class="p">;</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'mar'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="s1">'mysql_no_login'</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="n">PROXY</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="s1">'mar'</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">''</span><span class="o">@</span><span class="s1">''</span><span class="p">;</span>
+</code></pre></div>
+<p>A token holder in the <code>/accounting</code> group connects as <code>acc</code>. A token holder in the <code>/marketing</code> group connects as <code>mar</code>.</p>
+<p>The plugin applies the following rules:</p>
+<ul>
+<li>
+<p>The plugin checks the pairs in the order of the array. The first pair whose group name is in the token&rsquo;s group claim selects the proxied account. The order of groups in the token does not affect the selection.</p>
+</li>
+<li>
+<p>The plugin denies the connection when no pair matches a group in the token.</p>
+</li>
+<li>
+<p>Each pair must contain exactly two non-empty strings, and the array must not be empty.</p>
+</li>
+<li>
+<p>Write the value as an array of pairs, including when you map one group, for example <code>[["/accounting", "acc"]]</code>. A flat array such as <code>["/accounting", "/marketing"]</code> is forbidden. The plugin denies the connection.</p>
+</li>
+<li>
+<p>A proxied account name can be at most 32 characters, the MySQL account name limit. The plugin denies the connection when the name is longer. The authentication string in the <code>AS</code> clause can be at most 65,535 bytes.</p>
+</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">When validation runs</p>
+<p>The plugin validates the <code>AS</code> JSON at connection time, not when you run <code>CREATE USER</code>.</p>
+</div>
 <h3 id="anonymous-proxying">Anonymous proxying<a data-markdown-ignore class="headerlink" href="#anonymous-proxying" title="Permanent link">&para;</a></h3>
 <p>In anonymous proxying, the connecting username is irrelevant. The plugin proxies to a target named after the first group in the token&rsquo;s <code>groups</code> claim.</p>
 <div class="admonition warning">
@@ -11775,9 +11813,9 @@ Query OK, 0 rows affected (0.00 sec)
 <details class="example">
 <summary>Expected output</summary>
 <div class="language-text no-copy highlight"><pre><span></span><code>+-------------------+----------------+
-| USER()            | CURRENT_USER() |
+| USER() | CURRENT_USER() |
 +-------------------+----------------+
-| anyname@localhost | /marketing@%   |
+| anyname@localhost | /marketing@% |
 +-------------------+----------------+
 1 row in set (0.00 sec)
 </code></pre></div>
@@ -11807,7 +11845,7 @@ Query OK, 0 rows affected (0.00 sec)
 <div class="language-text no-copy highlight"><pre><span></span><code>+---------------+
 | update_jwks() |
 +---------------+
-|             1 |
+| 1 |
 +---------------+
 1 row in set (0.05 sec)
 </code></pre></div>
@@ -11818,9 +11856,9 @@ Query OK, 0 rows affected (0.00 sec)
 <details class="example">
 <summary>Expected output</summary>
 <div class="language-text no-copy highlight"><pre><span></span><code>+-----------------------------+
-| update_jwks('my-keycloak')  |
+| update_jwks('my-keycloak') |
 +-----------------------------+
-|                           1 |
+| 1 |
 +-----------------------------+
 1 row in set (0.04 sec)
 </code></pre></div>
@@ -12034,7 +12072,7 @@ systemctl<span class="w"> </span>restart<span class="w"> </span>mysql
 </tr>
 <tr>
 <td><code>both user and group specified in IDENTIFIED AS, only one is allowed.</code> in the server log</td>
-<td>As of Percona Server 8.4.12-12, the account <code>IDENTIFIED ... AS</code> JSON contains both <code>user</code> and <code>group</code>.</td>
+<td>As of Percona Server 8.4.13-13, the account <code>IDENTIFIED ... AS</code> JSON contains both <code>user</code> and <code>group</code>.</td>
 <td>Remove one field with <code>ALTER USER</code>. Keep <code>user</code> for direct authentication, or keep <code>group</code> for named-group proxying.</td>
 </tr>
 <tr>
@@ -12066,7 +12104,7 @@ systemctl<span class="w"> </span>restart<span class="w"> </span>mysql
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 19:44:24 UTC">November 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 23:19:25 UTC">November 30, 2026</span>
   </span>
 
     
