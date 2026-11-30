@@ -147,6 +147,8 @@ Values that are not a multiple of 1,000 truncate to the next lower multiple when
 For example, 10,500 stores as 10,000 rounds.
 
 Raising the iteration count increases the duration of password changes and the first full authentication after clearing the cache.
+Raising the iteration count also improves security.
+Each password guess in a brute-force attack against a stored hash requires more computation.
 Connections hitting the authentication cache use the fast path and bypass this calculation.
 Changing the variable clears the cache and retains existing stored hashes.
 
