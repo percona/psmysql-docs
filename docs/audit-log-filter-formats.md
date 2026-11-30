@@ -21,7 +21,7 @@ When you change `audit_log_filter.format`, rename `audit_log_filter.file` as wel
 
 ## Query text character set
 
-Starting in Percona Server for MySQL 8.4.13-12, the component converts SQL statement text to UTF-8.
+Starting in Percona Server for MySQL 8.4.13-13, the component converts SQL statement text to UTF-8.
 
 The component does not rewrite log files from earlier versions.
 
@@ -43,26 +43,26 @@ The component converts statement text in the following log formats:
 
 [`audit_log_read()`](audit-log-filter-variables.md#audit_log_read) returns the UTF-8 statement text.
 
-Before 8.4.13-12, the component writes each byte as the client sends that byte.
+Before 8.4.13-13, the component writes each byte as the client sends that byte.
 
-Before 8.4.13-12, the JSON log from a non-`utf8mb4` client is not valid UTF-8.
+Before 8.4.13-13, the JSON log can contain invalid UTF-8 when a client with a non-UTF-8 character set sends non-ASCII characters.
 
-Before 8.4.13-12, `audit_log_read()` returns a `utf8mb4` result with invalid bytes.
+Before 8.4.13-13, `audit_log_read()` can return a `utf8mb4` result with invalid bytes when a client with a non-UTF-8 character set sends non-ASCII characters.
 
 A `latin1` client logs the following bytes for `é` in `SELECT 'café'`:
 
 | | Bytes for `é` |
 | --- | --- |
-| Before 8.4.13-12 | `E9` (latin1, unchanged) |
-| 8.4.13-12 and later, and MySQL Enterprise Audit 8.4.7 | `C3 A9` (UTF-8) |
+| Before 8.4.13-13 | `E9` (latin1, unchanged) |
+| 8.4.13-13 and later, and MySQL Enterprise Audit 8.4.7 | `C3 A9` (UTF-8) |
 
 ### Filter comparisons
 
 Filter conditions on the query text (`general_query.str`, `query.str`) compare the original client bytes.
 
-The query length fields (`general_query.length`, `query.length`) count the original client bytes before conversion.
+For statements with a password, the filter compares the password-obfuscated statement the server selects, not the raw client text.
 
-The comparison and the byte count match MySQL Enterprise Audit.
+The query length fields (`general_query.length`, `query.length`) count the bytes before conversion or replacement.
 
 A UTF-8 filter value with `café` matches the statement from a `utf8mb4` client.
 
@@ -70,7 +70,7 @@ The same filter value does not match the same statement from a `latin1` client.
 
 The component logs both statements as UTF-8 `café`.
 
-Regex conditions on the query text use the original client bytes (PS-11118, PS-11948).
+Regex conditions on the query text use the original client bytes. See [Regular expression field conditions](write-filter-definitions.md#regular-expression-field-conditions).
 
 ### Characters that cannot be converted
 
@@ -78,7 +78,7 @@ The component writes malformed bytes as `?`.
 
 The component writes characters without a Unicode mapping as `?`.
 
-The component writes the bytes of an incomplete final sequence as `?`.
+The component writes each byte of an incomplete final sequence as its own `?`.
 
 Conversion resumes after each bad byte.
 
@@ -91,6 +91,14 @@ Examples of that failure include an unknown character set and insufficient memor
 The component counts the event in [`audit_log_filter_events_lost`](audit-log-filter-variables.md#audit-log-filter-status-variables).
 
 The component never writes the raw query bytes.
+
+The component also does not write the event when the component runs out of memory while formatting or escaping the record.
+
+An example is a large converted query.
+
+The component counts that event in [`audit_log_filter_events_lost`](audit-log-filter-variables.md#audit-log-filter-status-variables).
+
+[`audit_log_read_bookmark()`](audit-log-filter-variables.md#audit_log_read_bookmark) does not advance for that event.
 
 ### Prepared statements
 
@@ -125,7 +133,9 @@ The component keeps valid sequences.
 
 The component replaces malformed sequences with `?`.
 
-MySQL Enterprise Audit 8.4.7 re-encodes every byte.
+In rewritten SQL, literal fragments in mixed encodings can still be replaced with `?`.
+
+MySQL Enterprise Audit 8.4.7 re-encodes each byte of binary-labeled text as a separate character.
 
 The byte re-encode double-encodes UTF-8 user names in binary-labeled statements.
 
@@ -135,7 +145,7 @@ Connection attributes and other fields keep their previous behavior. Percona Ser
 
 ### `audit_log_read()` and large records
 
-`audit_log_read()` returns a whole record larger than [`audit_log_filter.read_buffer_size`](audit-log-filter-variables.md#audit_log_filterread_buffer_size).
+Starting in 8.4.13-13, `audit_log_read()` returns a whole record larger than [`audit_log_filter.read_buffer_size`](audit-log-filter-variables.md#audit_log_filterread_buffer_size).
 
 `audit_log_read()` returns that record in a batch of one record.
 
