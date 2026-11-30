@@ -10807,7 +10807,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
         └── filter                       # optional; subfilter for dynamic swapping
 
 condition := {
-  field    : { name, value }             # compare an event field
+  field    : { name, value | regex }     # literal value, or ICU regex on a string field
   variable : { name, value }             # compare a predefined server variable
   function : { name, args? }             # call a predefined function
   and | or : [ condition, … ]            # combine sub-conditions
@@ -12318,6 +12318,268 @@ Prefer this compact form only when no per-class overrides are needed.</p>
 <p><code>table_access</code>: <code>query.str</code>, <code>table_database.str</code>, <code>table_name.str</code></p>
 </li>
 </ul>
+<p>A string field also accepts a regular expression. See <a href="#regular-expression-field-conditions">Regular expression field conditions</a>.</p>
+<h3 id="regular-expression-field-conditions">Regular expression field conditions<a data-markdown-ignore class="headerlink" href="#regular-expression-field-conditions" title="Permanent link">&para;</a></h3>
+<p>Starting with Percona Server for MySQL 8.4.13-13, a field condition can match a string field to a regular expression. Use <code>regex</code> in place of <code>value</code>.</p>
+<p>Install the Audit Log Filter component first. See <a href="install-audit-log-filter.html">Install the audit log filter</a>. The account that calls <code>audit_log_filter_set_filter()</code> and <code>audit_log_filter_flush()</code> needs the <code>AUDIT_ADMIN</code> privilege.</p>
+<p>The server accepts a <code>regex</code> condition in each item that accepts a field condition:</p>
+<ul>
+<li>
+<p>The <code>log</code> key</p>
+</li>
+<li>
+<p>The <code>abort</code> key</p>
+</li>
+<li>
+<p>The <code>print</code> condition of a field replacement. See <a href="redact-audit-log-fields.html">Redact audit log fields</a>.</p>
+</li>
+<li>
+<p>The <code>activate</code> condition of a replacement filter. See <a href="#replace-a-filter-dynamically">Replace a filter dynamically</a>.</p>
+</li>
+<li>
+<p>The <code>and</code>, <code>or</code>, and <code>not</code> keys</p>
+</li>
+</ul>
+<p>The following definition logs <code>insert</code>, <code>update</code>, and <code>delete</code> events. The class name is <code>table_access</code>. The <code>table_database.str</code> value equals <code>tpcc</code>. The <code>table_name.str</code> value matches <code>new_orders</code>, <code>orders</code>, or <code>history</code>. One or more digits follow <code>new_orders</code>, <code>orders</code>, or <code>history</code>. The filter name <code>log_tpcc_tables</code> is an example name.</p>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">audit_log_filter_set_filter</span><span class="p">(</span><span class="s1">'log_tpcc_tables'</span><span class="p">,</span><span class="w"> </span><span class="s1">'{</span>
+<span class="s1">  "filter": {</span>
+<span class="s1">    "class": {</span>
+<span class="s1">      "name": "table_access",</span>
+<span class="s1">      "event": {</span>
+<span class="s1">        "name": ["insert", "update", "delete"],</span>
+<span class="s1">        "log": {</span>
+<span class="s1">          "and": [</span>
+<span class="s1">            {"field": {"name": "table_database.str", "value": "tpcc"}},</span>
+<span class="s1">            {"field": {"name": "table_name.str", "regex": "^(new_orders|orders|history)[0-9]+$"}}</span>
+<span class="s1">          ]</span>
+<span class="s1">        }</span>
+<span class="s1">      }</span>
+<span class="s1">    }</span>
+<span class="s1">  }</span>
+<span class="s1">}'</span><span class="p">);</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">audit_log_filter_flush</span><span class="p">();</span>
+</code></pre></div>
+<p>Percona Server for MySQL 8.4.9-9 and subsequent releases detach each open session when <code>audit_log_filter_flush()</code> runs. The session loads the filter after reconnect or <code>CHANGE_USER</code>. A connection that opens after the flush loads the filter at once. See <a href="audit-log-filter-variables.html#audit_log_filter_flush"><code>audit_log_filter_flush()</code></a>.</p>
+<h4 id="field-object-members">Field object members<a data-markdown-ignore class="headerlink" href="#field-object-members" title="Permanent link">&para;</a></h4>
+<p>A field object with <code>regex</code> contains exactly one <code>name</code> member and exactly one <code>regex</code> member. The server rejects a <code>value</code> member, a duplicated member, or any other member in that field object. The field object accepts no <code>re</code> or <code>regexp</code> alias. <code>value</code> remains a literal comparison.</p>
+<h4 id="accepted-fields">Accepted fields<a data-markdown-ignore class="headerlink" href="#accepted-fields" title="Permanent link">&para;</a></h4>
+<p>The server accepts <code>regex</code> only on string fields. The server rejects integer fields, such as <code>connection_type</code> and any <code>*.length</code> field. The server rejects <code>general_connection_id</code> and <code>general_thread_id</code> on class <code>general</code>. The server rejects <code>connection_id</code> on classes <code>connection</code> and <code>table_access</code>. On each other class, <code>connection_id</code> is a string field that accepts <code>regex</code>. <a href="audit-log-filter-definition-fields.html">Audit Log Filter definition fields</a> lists each field type.</p>
+<h4 id="pattern">Pattern<a data-markdown-ignore class="headerlink" href="#pattern" title="Permanent link">&para;</a></h4>
+<p><code>regex</code> is a non-empty JSON string. The string uses ICU regular expression syntax. The SQL <code>REGEXP</code> functions use ICU regular expression syntax. The pattern is not POSIX ERE. The pattern is not PCRE. The server rejects an empty pattern. You use <code>^$</code> or <code>\A\z</code> to match an empty value.</p>
+<h4 id="match-rules">Match rules<a data-markdown-ignore class="headerlink" href="#match-rules" title="Permanent link">&para;</a></h4>
+<p>The server searches for the pattern anywhere in the value. You use <code>^...$</code> to anchor the match to the whole value. In ICU, <code>$</code> also matches before a final line terminator. You use <code>\A...\z</code> to anchor the match absolutely. The match is case-sensitive. Collations do not affect the match. <code>lower_case_table_names</code> does not affect the match. The pattern accepts inline flags such as <code>(?i)</code>.</p>
+<h4 id="backslash-escapes">Backslash escapes<a data-markdown-ignore class="headerlink" href="#backslash-escapes" title="Permanent link">&para;</a></h4>
+<p>You escape each backslash in JSON (<code>"\\d+"</code>). You escape each backslash again in an ordinary SQL string literal (<code>'{"regex": "\\\\d+"}'</code>). You build the definition with <code>JSON_OBJECT()</code>. You write <code>[0-9]</code> in place of <code>\d</code>. <code>JSON_OBJECT()</code> and <code>[0-9]</code> avoid most backslash escapes.</p>
+<p>In <code>JSON_OBJECT()</code>, the SQL string <code>'\\d+'</code> is the pattern <code>\d+</code>. The same pattern inside a SQL string that holds JSON text is <code>'{"regex": "\\\\d+"}'</code>.</p>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">audit_log_filter_set_filter</span><span class="p">(</span>
+<span class="w">  </span><span class="s1">'log_digit_tables'</span><span class="p">,</span>
+<span class="w">  </span><span class="n">JSON_OBJECT</span><span class="p">(</span>
+<span class="w">    </span><span class="s1">'filter'</span><span class="p">,</span><span class="w"> </span><span class="n">JSON_OBJECT</span><span class="p">(</span>
+<span class="w">      </span><span class="s1">'class'</span><span class="p">,</span><span class="w"> </span><span class="n">JSON_OBJECT</span><span class="p">(</span>
+<span class="w">        </span><span class="s1">'name'</span><span class="p">,</span><span class="w"> </span><span class="s1">'table_access'</span><span class="p">,</span>
+<span class="w">        </span><span class="s1">'event'</span><span class="p">,</span><span class="w"> </span><span class="n">JSON_OBJECT</span><span class="p">(</span>
+<span class="w">          </span><span class="s1">'name'</span><span class="p">,</span><span class="w"> </span><span class="n">JSON_ARRAY</span><span class="p">(</span><span class="s1">'read'</span><span class="p">,</span><span class="w"> </span><span class="s1">'insert'</span><span class="p">,</span><span class="w"> </span><span class="s1">'update'</span><span class="p">,</span><span class="w"> </span><span class="s1">'delete'</span><span class="p">),</span>
+<span class="w">          </span><span class="s1">'log'</span><span class="p">,</span><span class="w"> </span><span class="n">JSON_OBJECT</span><span class="p">(</span>
+<span class="w">            </span><span class="s1">'field'</span><span class="p">,</span><span class="w"> </span><span class="n">JSON_OBJECT</span><span class="p">(</span>
+<span class="w">              </span><span class="s1">'name'</span><span class="p">,</span><span class="w"> </span><span class="s1">'table_name.str'</span><span class="p">,</span>
+<span class="w">              </span><span class="s1">'regex'</span><span class="p">,</span><span class="w"> </span><span class="s1">'[0-9]+'</span>
+<span class="w">            </span><span class="p">)</span>
+<span class="w">          </span><span class="p">)</span>
+<span class="w">        </span><span class="p">)</span>
+<span class="w">      </span><span class="p">)</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="w">  </span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div>
+<p>The <code>log</code> condition is inside the <code>event</code> object. A class-level <code>log</code> key accepts only <code>true</code> or <code>false</code>. A condition in a class-level <code>log</code> key returns the error <code>'log' must be of bool type</code>.</p>
+<p><code>[0-9]+</code> has no anchor. The pattern matches a <code>table_name.str</code> value that contains a digit at any position. <code>log_digit_tables</code> is an example filter name. You run <code>audit_log_filter_flush()</code> after this call. You reconnect each open session after the flush.</p>
+<h4 id="absent-values">Absent values<a data-markdown-ignore class="headerlink" href="#absent-values" title="Permanent link">&para;</a></h4>
+<p>The condition finds no match when the field is absent from the event. The event carries <code>general_query.str</code> as an empty string when the query text is not available. The event carries <code>table_access</code> <code>query.str</code> as an empty string when the query text is not available.</p>
+<h4 id="utf-8-and-nul-bytes">UTF-8 and NUL bytes<a data-markdown-ignore class="headerlink" href="#utf-8-and-nul-bytes" title="Permanent link">&para;</a></h4>
+<p>The server matches the value as UTF-8. The server decodes each malformed sequence as U+FFFD. The server does not convert query text from the client character set before the match. A <code>value</code> comparison also skips conversion from the client character set (<a href="https://perconadev.atlassian.net/browse/PS-10355">PS-10355</a>). A UTF-8 literal such as <code>café</code> does not match the latin1 bytes of the same statement. The server logs the statement as UTF-8. A NUL byte ends each connection field, each table field, and each other field. Each query text field keeps the full field length.</p>
+<h4 id="validation-errors">Validation errors<a data-markdown-ignore class="headerlink" href="#validation-errors" title="Permanent link">&para;</a></h4>
+<p><code>audit_log_filter_set_filter()</code> validates the definition. The server runs the same checks when the server loads filters from <code>mysql.audit_log_filter</code>. An invalid pattern returns the following error:</p>
+<div class="language-text highlight"><pre><span></span><code>ERROR: Incorrect rule definition: invalid regular expression for field 'table_name.str': U_REGEX_MISMATCHED_PAREN at line 1, offset 8
+</code></pre></div>
+<p>The server also rejects a pattern in the following cases:</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Error text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The pattern is longer than 16384 UTF-8 bytes</td>
+<td><code>regular expression exceeds 16384 UTF-8 bytes</code></td>
+</tr>
+<tr>
+<td>The pattern is not valid UTF-8</td>
+<td><code>pattern is not valid UTF-8</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>audit_log_filter_flush()</code> runs the same checks on the stored definitions. A failed check returns a different error text. For example:</p>
+<div class="language-text highlight"><pre><span></span><code>ERROR: Filter 'rx_reload' has wrong format: invalid regular expression for field 'table_name.str': U_REGEX_MISMATCHED_PAREN at line 1, offset 8
+</code></pre></div>
+<p>After a failed flush, the server keeps the previously loaded rules active for every session.</p>
+<p>The server escapes keys, names, and patterns in each error message. The server truncates each key, name, and pattern to 96 bytes. The 96 bytes include the <code>...</code> suffix that the server adds on truncation.</p>
+<p>The following table lists the escaped forms. <code>XX</code> is the hexadecimal value of the character or byte.</p>
+<table>
+<thead>
+<tr>
+<th>Character or byte</th>
+<th>Escaped form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backslash (<code>\</code>)</td>
+<td><code>\\</code></td>
+</tr>
+<tr>
+<td>Single quote (<code>'</code>)</td>
+<td><code>\u0027</code></td>
+</tr>
+<tr>
+<td>Control character</td>
+<td><code>\u00XX</code></td>
+</tr>
+<tr>
+<td>Invalid UTF-8 byte</td>
+<td><code>\xXX</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="limits-and-failed-matches">Limits and failed matches<a data-markdown-ignore class="headerlink" href="#limits-and-failed-matches" title="Permanent link">&para;</a></h4>
+<p>The ICU time limit is 32. The backtracking stack limit is 8000000 bytes. 32 is the default for <code>regexp_time_limit</code>. 8000000 bytes is the default for <code>regexp_stack_limit</code>. The server does not use the session value of <code>regexp_time_limit</code>. The server does not use the session value of <code>regexp_stack_limit</code>.</p>
+<p>The server treats a match past either limit as no match. The server treats every other match failure as no match.</p>
+<table>
+<thead>
+<tr>
+<th>Context</th>
+<th>Effect of a failed match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>log</code></td>
+<td>The condition does not select the event. A failed match inside <code>not</code> selects the event.</td>
+</tr>
+<tr>
+<td><code>abort</code></td>
+<td>The server does not abort the statement.</td>
+</tr>
+<tr>
+<td><code>print</code> condition</td>
+<td>The server replaces the field. A false <code>print</code> condition replaces the field. See <a href="redact-audit-log-fields.html">Redact audit log fields</a>.</td>
+</tr>
+<tr>
+<td><code>activate</code></td>
+<td>The server does not activate the replacement filter.</td>
+</tr>
+</tbody>
+</table>
+<p>A failed <code>log</code> match can omit the event from the log. A failed match on a positive <code>abort</code> condition can allow the statement to execute.</p>
+<p>The server increments the <code>Audit_log_filter_regex_match_errors</code> status variable for every failed match. See <a href="audit-log-filter-variables.html#audit-log-filter-status-variables">Audit log filter status variables</a>.</p>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">STATUS</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'Audit_log_filter_regex_match_errors'</span><span class="p">;</span>
+</code></pre></div>
+<p>The server writes an error log warning for the first failure of each condition. The server reports each additional failure of the same condition at most once per 60 seconds. The following warning is the error log text:</p>
+<div class="language-text highlight"><pre><span></span><code>Audit log filter 'f': regex '(a+)+$' on field 'general_query.str' failed (timeout: U_REGEX_TIME_OUT); condition treated as not matching. Further failures of this condition are reported at most once per 60 seconds.
+</code></pre></div>
+<p>The server matches a killed statement in the normal way. The server matches a killed connection in the normal way. The server matches a statement that <code>MAX_EXECUTION_TIME</code> stops in the normal way. <code>KILL</code> does not interrupt a regex match after the match starts. The server applies <code>KILL</code> after the match completes. The server applies <code>KILL</code> after the match reaches a limit.</p>
+<h4 id="performance">Performance<a data-markdown-ignore class="headerlink" href="#performance" title="Permanent link">&para;</a></h4>
+<p>The server compiles each condition when the server loads the filter. Each evaluation creates a separate matcher. A <code>regex</code> comparison is more expensive than a <code>value</code> comparison. The cost of an unanchored search grows with the value length. You place cheap equality conditions before a <code>regex</code> condition in an <code>and</code> list. The server stops evaluation at the first false operand. A smaller definition does not mean lower CPU usage.</p>
+<h4 id="upgrade-and-downgrade">Upgrade and downgrade<a data-markdown-ignore class="headerlink" href="#upgrade-and-downgrade" title="Permanent link">&para;</a></h4>
+<p>Versions before Percona Server for MySQL 8.4.13-13 ignore a <code>regex</code> member when the field object also contains <code>value</code>. Starting with Percona Server for MySQL 8.4.13-13, the server rejects a field object that contains both <code>regex</code> and <code>value</code>.</p>
+<p>After an upgrade, the server restarts and loads the stored definitions. One rejected definition blocks the load of the whole filter set. The block applies even when no account uses the rejected definition. The server audits no events until you fix each rejected definition and a rules reload succeeds. <code>audit_log_filter_flush()</code> reloads the rules. <code>audit_log_filter_remove_filter()</code> also reloads the rules. The error log shows an error such as the following:</p>
+<div class="language-text highlight"><pre><span></span><code>[ERROR] [MY-011071] [Server] Component audit_log_filter reported: 'Failed to load filtering rules: Filter 'stale' has wrong format: event field definition 'field' must have either 'value' or 'regex', not both'
+</code></pre></div>
+<p>On a running server, a failed <code>audit_log_filter_flush()</code> keeps the previously loaded rules active. See <a href="#validation-errors">Validation errors</a>.</p>
+<h5 id="recover-an-upgraded-server">Recover an upgraded server<a data-markdown-ignore class="headerlink" href="#recover-an-upgraded-server" title="Permanent link">&para;</a></h5>
+<p class="power-number">The error log shows <code>Failed to load filtering rules</code> after the upgrade. Fix each rejected definition on the upgraded server:</p>
+<ol>
+<li>
+<p>Find each rejected definition in the error log. Use the filter name in the message.</p>
+</li>
+<li>
+<p>In each field object that contains both <code>regex</code> and <code>value</code>, remove one member. The upgraded server accepts either member.</p>
+</li>
+<li>
+<p>Update the <code>filter</code> column of <code>mysql.audit_log_filter</code> directly. Change only the <code>filter</code> column. Do not change the <code>name</code> column.</p>
+</li>
+<li>
+<p>Run <code>audit_log_filter_flush()</code>.</p>
+</li>
+</ol>
+<p>The server audits events again when all definitions load.</p>
+<p>The procedure in step 2 of <a href="#before-an-upgrade">Before an upgrade</a> also works. The following functions reload the rules after each change:</p>
+<ul>
+<li><code>audit_log_filter_remove_filter()</code></li>
+<li><code>audit_log_filter_set_user()</code></li>
+<li><code>audit_log_filter_remove_user()</code></li>
+</ul>
+<p>While another rejected definition remains, each function returns an error that names the other filter. The function still stores its own change. <code>audit_log_filter_set_filter()</code> does not reload the rules.</p>
+<h5 id="before-an-upgrade">Before an upgrade<a data-markdown-ignore class="headerlink" href="#before-an-upgrade" title="Permanent link">&para;</a></h5>
+<p class="power-number">Complete the following steps on the version without <code>regex</code> support:</p>
+<ol>
+<li>
+<p>List the stored definitions that contain <code>regex</code>:</p>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="n">audit_log_filter</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">JSON_CONTAINS_PATH</span><span class="p">(</span><span class="n">filter</span><span class="p">,</span><span class="w"> </span><span class="s1">'one'</span><span class="p">,</span><span class="w"> </span><span class="s1">'$**.regex'</span><span class="p">);</span>
+</code></pre></div>
+</li>
+<li>
+<p>In each listed definition, find each field object that contains both <code>regex</code> and <code>value</code>. Remove the <code>regex</code> member from that field object. Keep the <code>value</code> member. The version without <code>regex</code> support rejects a field object without <code>value</code>.</p>
+<p><code>audit_log_filter_set_filter()</code> cannot overwrite an existing filter. The function returns <code>ERROR: Rule with this name already exists</code>. Complete the following steps for each listed definition:</p>
+<ol>
+<li>
+<p>List the accounts that use the filter:</p>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">IF</span><span class="p">(</span><span class="n">username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'%'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">userhost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'%'</span><span class="p">,</span><span class="w"> </span><span class="s1">'%'</span><span class="p">,</span><span class="w"> </span><span class="n">CONCAT</span><span class="p">(</span><span class="n">username</span><span class="p">,</span><span class="w"> </span><span class="s1">'@'</span><span class="p">,</span><span class="w"> </span><span class="n">userhost</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">account</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="n">audit_log_user</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">filtername</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;name&gt;'</span><span class="p">;</span>
+</code></pre></div>
+<p>The query returns the default account as <code>%</code>. The default account has <code>%</code> in both <code>username</code> and <code>userhost</code>.</p>
+</li>
+<li>
+<p>Remove the filter. <code>audit_log_filter_remove_filter()</code> also deletes the rows for the filter in <code>mysql.audit_log_user</code>.</p>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">audit_log_filter_remove_filter</span><span class="p">(</span><span class="s1">'&lt;name&gt;'</span><span class="p">);</span>
+</code></pre></div>
+<p><code>audit_log_filter_remove_filter()</code> reloads the rules immediately. The server does not audit the listed accounts with this filter from this step until step 4 completes. To avoid this gap, update the <code>filter</code> column of <code>mysql.audit_log_filter</code> directly. Then run <code>audit_log_filter_flush()</code>.</p>
+</li>
+<li>
+<p>Store the definition without the <code>regex</code> member:</p>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">audit_log_filter_set_filter</span><span class="p">(</span><span class="s1">'&lt;name&gt;'</span><span class="p">,</span><span class="w"> </span><span class="s1">'&lt;definition&gt;'</span><span class="p">);</span>
+</code></pre></div>
+</li>
+<li>
+<p>Assign the filter to each account from the list:</p>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">audit_log_filter_set_user</span><span class="p">(</span><span class="s1">'&lt;account&gt;'</span><span class="p">,</span><span class="w"> </span><span class="s1">'&lt;name&gt;'</span><span class="p">);</span>
+</code></pre></div>
+<p>Use the value from the <code>account</code> column in place of <code>&lt;account&gt;</code>. For the default account, use <code>'%'</code>. The value <code>'%@%'</code> fails with the error <code>Wrong argument: bad user name format</code>. Assign the filter to the default account again. Otherwise the server does not audit accounts without their own filter.</p>
+</li>
+</ol>
+<p>As an alternative, update the <code>filter</code> column of <code>mysql.audit_log_filter</code> directly. Change only the <code>filter</code> column. Do not change the <code>name</code> column. Then run <code>audit_log_filter_flush()</code>. This method keeps the rows in <code>mysql.audit_log_user</code>. The assignments stay in place. <code>audit_log_filter_flush()</code> replaces the loaded rules in one step. The server keeps the old rules if the load fails. Auditing has no gap.</p>
+</li>
+<li>
+<p>Run <code>audit_log_filter_flush()</code>.</p>
+</li>
+</ol>
+<p>After the upgrade, you can rewrite a definition to use <code>regex</code> without <code>value</code>.</p>
+<p>Upgrade each server that loads the same filter tables before you define a <code>regex</code> condition. A replica is an example of a server that loads the same filter tables. <a href="audit-log-filter-restrictions.html">Audit Log Filter restrictions</a> describes replication of <code>mysql.audit_log_filter</code>.</p>
+<h5 id="before-a-downgrade">Before a downgrade<a data-markdown-ignore class="headerlink" href="#before-a-downgrade" title="Permanent link">&para;</a></h5>
+<p class="power-number">Complete the following steps on the version that supports <code>regex</code>, before the downgrade:</p>
+<ol>
+<li>
+<p>Remove or rewrite every <code>regex</code> condition in the filter and in each replacement filter.</p>
+</li>
+<li>
+<p>Run <code>audit_log_filter_flush()</code>.</p>
+</li>
+<li>
+<p>Reconnect each session.</p>
+</li>
+</ol>
 <h3 id="combine-conditions-with-logical-operators">Combine conditions with logical operators<a data-markdown-ignore class="headerlink" href="#combine-conditions-with-logical-operators" title="Permanent link">&para;</a></h3>
 <p><code>and</code>, <code>or</code>, and <code>not</code> let you build compound conditions. They take an array (for <code>and</code> / <code>or</code>) or a single sub-condition (for <code>not</code>) and can be nested arbitrarily.</p>
 <div class="language-json highlight"><pre><span></span><code><span class="p">{</span>
@@ -12571,7 +12833,7 @@ Prefer this compact form only when no per-class overrides are needed.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 26, 2026 15:25:18 UTC">November 26, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 19:55:34 UTC">November 30, 2026</span>
   </span>
 
     
