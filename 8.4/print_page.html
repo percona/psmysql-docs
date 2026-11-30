@@ -39606,7 +39606,7 @@ plugin-load-add=authentication_fido.so
 <p>Support the signature algorithms listed in <a href="#openid-connect-authentication-supported-signature-algorithms">Supported signature algorithms</a>.</p>
 </li>
 </ul>
-<p>Proxy support is a Percona-specific addition. The upstream MySQL OIDC plugin does not include this capability.</p>
+<p>Proxy support is a Percona-specific addition. The MySQL OIDC plugin does not include this capability.</p>
 <p>The server-side plugin pairs with the <code>authentication_openid_connect_client</code> client-side plugin distributed with Percona Server for MySQL.</p>
 <h3 id="openid-connect-authentication-supported-signature-algorithms">Supported signature algorithms<a class="headerlink" href="#openid-connect-authentication-supported-signature-algorithms" title="Permanent link">&para;</a></h3>
 <p>The plugin supports the following signature algorithms:</p>
@@ -39754,6 +39754,7 @@ plugin-load-add=authentication_fido.so
 <thead>
 <tr>
 <th>Fields in the <code>AS</code> JSON</th>
+<th>Server version</th>
 <th>Mode</th>
 <th>The plugin authenticates as</th>
 </tr>
@@ -39761,21 +39762,45 @@ plugin-load-add=authentication_fido.so
 <tbody>
 <tr>
 <td><code>identity_provider</code>, <code>user</code></td>
+<td>All versions</td>
 <td>Direct authentication</td>
 <td>The handshake account (no proxying)</td>
 </tr>
 <tr>
 <td><code>identity_provider</code>, <code>group</code></td>
+<td>All versions</td>
 <td>Named-group proxying</td>
 <td>The literal value of <code>group</code></td>
 </tr>
 <tr>
 <td><code>identity_provider</code> only</td>
+<td>All versions</td>
 <td>Anonymous proxying</td>
 <td>The first entry in the token&rsquo;s <code>groups</code> claim</td>
 </tr>
+<tr>
+<td><code>identity_provider</code>, <code>user</code>, <code>group</code></td>
+<td>Before Percona Server 8.4.12-12</td>
+<td>Direct authentication</td>
+<td>The handshake account. The <code>group</code> field is ignored.</td>
+</tr>
+<tr>
+<td><code>identity_provider</code>, <code>user</code>, <code>group</code></td>
+<td>As of Percona Server 8.4.12-12</td>
+<td>Connection denied</td>
+<td>No session is created</td>
+</tr>
 </tbody>
 </table>
+<div class="admonition warning">
+<p class="admonition-title">Do not combine <code>user</code> and <code>group</code></p>
+<p>When the <code>IDENTIFIED ... AS</code> JSON contains both <code>user</code> and <code>group</code>, the combination is ambiguous.</p>
+<p>Before Percona Server 8.4.12-12, the plugin ignores <code>group</code> and uses direct authentication.</p>
+<p>As of Percona Server 8.4.12-12, the plugin denies the connection and writes this message to the server error log:</p>
+<p><code>both user and group specified in IDENTIFIED AS, only one is allowed.</code></p>
+<p><code>CREATE USER</code> and <code>ALTER USER</code> still accept the JSON. The denial happens when the user connects.</p>
+<p>Use <code>user</code> for direct authentication. Use <code>group</code> for named-group proxying.</p>
+</div>
 <p>The <code>sub</code> claim is verified against <code>user</code> only in direct authentication. Proxy modes verify group membership instead.</p>
 <p>Both proxy modes require <code>group-claim</code>, so the plugin can read group membership from the token. In named-group proxying, the plugin verifies that the configured <code>group</code> appears in the claim. The session then authenticates as the proxied account named after that group. In anonymous proxying, the plugin uses the first entry in the claim as the proxied account.</p>
 <p>In both proxy modes, the proxied account name equals the group value from the token. MySQL limits account names to 32 characters, so group names longer than 32 characters cannot be used by the proxying feature. Prefer group names over group IDs in the claim. See <a href="#openid-connect-authentication-proxying">Proxying</a>.</p>
@@ -40050,6 +40075,7 @@ auth_openid_connect_configuration='FILE:///etc/mysql/oidc/idps.json'
 <p><code>user</code> must match the <code>sub</code> claim in the Identity tokens that the IDP issues for this user.</p>
 </li>
 </ul>
+<p>Do not add a <code>group</code> field to this JSON. Before Percona Server 8.4.12-12, the plugin ignores <code>group</code> and uses direct authentication. As of Percona Server 8.4.12-12, the plugin denies the connection and writes <code>both user and group specified in IDENTIFIED AS, only one is allowed.</code> to the server error log. <code>CREATE USER</code> still succeeds. See <a href="#openid-connect-authentication-how-does-openid-connect-authentication-work">How does OpenID Connect authentication work?</a>.</p>
 <p>For Keycloak, the <code>sub</code> claim contains the user UUID. For other providers, the claim may contain an email address or another stable identifier.</p>
 <p>The server validates the JSON at connection time, not at user creation. The connection fails when either field is missing. The connection also fails when the configuration does not contain the referenced IDP.</p>
 <p>Grant privileges to the account with <code>GRANT</code>, the same as any other MySQL account.</p>
@@ -40183,7 +40209,7 @@ chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/
 <p>The two subsections that follow show end-to-end examples for both proxy modes. Both use the <a href="https://dev.mysql.com/doc/refman/8.4/en/no-login-pluggable-authentication.html"><code>mysql_no_login</code> <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> plugin so proxy target accounts cannot authenticate directly.</p>
 <h3 id="openid-connect-authentication-named-group-proxying">Named-group proxying<a class="headerlink" href="#openid-connect-authentication-named-group-proxying" title="Permanent link">&para;</a></h3>
 <p>In named-group proxying, the connecting MySQL user names the IDP group for the session. Named-group proxying suits users who belong to multiple groups and need to choose between them per session.</p>
-<p>Create one MySQL account per group. The <code>group</code> field in the <code>AS</code> JSON pins the account to one IDP group:</p>
+<p>Create one MySQL account per group. The <code>group</code> field in the <code>AS</code> JSON pins the account to one IDP group. Do not include a <code>user</code> field in the same JSON. Before Percona Server 8.4.12-12, the plugin ignores <code>group</code> and uses direct authentication when both fields are present. As of Percona Server 8.4.12-12, the plugin denies the connection and writes a message to the server error log. <code>CREATE USER</code> still succeeds:</p>
 <div class="language-sql highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'accounting'</span><span class="o">@</span><span class="s1">'%'</span>
 <span class="w">  </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="s1">'auth_openid_connect'</span>
 <span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="s1">'{"identity_provider": "my-keycloak", "group": "/accounting"}'</span><span class="p">;</span>
@@ -40539,6 +40565,11 @@ systemctl<span class="w"> </span>restart<span class="w"> </span>mysql
 <td><code>user is not a member of the required group</code> in the server log</td>
 <td>The account uses named-group proxying but the token&rsquo;s <code>groups</code> claim does not contain the configured <code>group</code>.</td>
 <td>Verify the user&rsquo;s group membership at the IDP, or have the user select a different MySQL account that maps to a group they belong to.</td>
+</tr>
+<tr>
+<td><code>both user and group specified in IDENTIFIED AS, only one is allowed.</code> in the server log</td>
+<td>As of Percona Server 8.4.12-12, the account <code>IDENTIFIED ... AS</code> JSON contains both <code>user</code> and <code>group</code>.</td>
+<td>Remove one field with <code>ALTER USER</code>. Keep <code>user</code> for direct authentication, or keep <code>group</code> for named-group proxying.</td>
 </tr>
 <tr>
 <td><code>CREATE USER</code> fails for a proxy target, or proxy authentication fails</td>
