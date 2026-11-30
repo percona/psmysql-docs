@@ -14,19 +14,19 @@ The following is a list of the latest supported features:
 
 * Percona Server for MySQL adds support for [explicit DEFAULT value expressions :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/data-type-defaults.html).
 
-## Behavior changes in 8.4.13-12
+## Behavior changes in 8.4.13-13
 
 ### Index statistics after crash recovery
 
-As of Percona Server for MySQL 8.4.13-12, a compaction that runs before an index has been opened, for example during write-ahead log replay, leaves that index's persisted cardinality statistics in place. Those compactions used to overwrite the statistics with zeros, and query plans regressed until the statistics were recalculated.
+As of Percona Server for MySQL 8.4.13-13, a compaction that runs before an index has been opened, for example during write-ahead log replay, leaves that index's persisted cardinality statistics in place. Those compactions used to overwrite the statistics with zeros, and query plans regressed until the statistics were recalculated.
 
 ### Missing unpack information
 
-As of Percona Server for MySQL 8.4.13-12, missing unpack information in a secondary index record returns an error to the client instead of crashing the server.
+As of Percona Server for MySQL 8.4.13-13, missing unpack information in a secondary index record returns an error to the client instead of crashing the server.
 
 ### Prepared XA transactions
 
-As of Percona Server for MySQL 8.4.13-12, a prepared XA transaction that modified MyRocks tables is kept.
+As of Percona Server for MySQL 8.4.13-13, a prepared XA transaction that modified MyRocks tables is kept.
 
 The server keeps that transaction across a clean restart and across a crash.
 
@@ -66,13 +66,13 @@ The next statement in that session no longer crashes the server (PS-11631).
 
 A prepared XA transaction that did not write to MyRocks tables is not kept across a restart, same as InnoDB.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. Recovering a prepared XA transaction after a crash no longer logs a false failure to prepare it.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. Recovering a prepared XA transaction after a crash no longer logs a false failure to prepare it.
 
 `XA PREPARE` of a transaction that wrote to MyRocks with write batches is described under [`rocksdb_master_skip_tx_api`](myrocks-server-variables.md#rocksdb_master_skip_tx_api) and [`rocksdb_rpl_skip_tx_api`](myrocks-server-variables.md#rocksdb_rpl_skip_tx_api).
 
-## Percona fixes in 8.4.13-12
+## Percona fixes in 8.4.13-13
 
-As of Percona Server for MySQL 8.4.13-12, the following issues were fixed.
+As of Percona Server for MySQL 8.4.13-13, the following issues were fixed.
 
 * A read that fails inside RocksDB, for example with an I/O error during a scan, returns an error. The scan does not end early with partial results.
 
@@ -84,7 +84,7 @@ As of Percona Server for MySQL 8.4.13-12, the following issues were fixed.
 
 ## RocksDB 9.4.0 to 9.7.4 {#rocksdb-940-to-974}
 
-Percona Server for MySQL 8.4.13-12 bundles RocksDB 9.7.4.
+Percona Server for MySQL 8.4.13-13 bundles RocksDB 9.7.4.
 
 The previous bundle was RocksDB 9.3.1.
 

@@ -321,7 +321,7 @@ If you enable this, make sure that rocksdb_use_direct_reads is disabled.
 Specifies whether to allow the OS to map a data file into memory for writes.
 Disabled by default.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. With this variable `ON` and [`rocksdb_flush_log_at_trx_commit=0`](#rocksdb_flush_log_at_trx_commit), `FLUSH LOGS` no longer fails. See [`rocksdb_flush_log_at_trx_commit`](#rocksdb_flush_log_at_trx_commit).
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. With this variable `ON` and [`rocksdb_flush_log_at_trx_commit=0`](#rocksdb_flush_log_at_trx_commit), `FLUSH LOGS` no longer fails. See [`rocksdb_flush_log_at_trx_commit`](#rocksdb_flush_log_at_trx_commit).
 
 
 
@@ -559,7 +559,7 @@ for example, when setting up a new MyRocks instance from a MySQL dump.
 
 When the `rocksdb_bulk_load` variable is enabled, it behaves as if the variable `rocksdb_commit_in_the_middle` is enabled, even if the variable `rocksdb_commit_in_the_middle` is disabled.
 
-As of Percona Server for MySQL 8.4.13-12, the behavior of this variable has changed. The changes are:
+As of Percona Server for MySQL 8.4.13-13, the behavior of this variable has changed. The changes are:
 
 * **DDL during a bulk load.** `ALTER TABLE`, `DROP TABLE`, `RENAME TABLE`, and `TRUNCATE TABLE` on a table with an unfinished bulk load fail with `ER_LOCK_REFUSED_BY_ENGINE` (`Lock acquisition refused by storage engine`). The failure also occurs in the session that loads the table. A warning names the table. The warning says to finish the load with `SET rocksdb_bulk_load=0` in the session that loads the table. A bulk load fails on a table with an active `ALTER TABLE` or `DROP TABLE`. DDL on other tables is unaffected. That DDL includes tables of other storage engines. `ALTER TABLE ... ENABLE KEYS` and `ALTER TABLE ... DISABLE KEYS` are no-ops in MyRocks. A bulk load session ignores those statements. [`rocksdb_skip_bulk_load_notify_ddl`](#rocksdb_skip_bulk_load_notify_ddl) disables this check.
 
@@ -635,7 +635,7 @@ Added in Percona Server for MySQL 8.4.5-5.
 Controls whether the unique key constraint is checked during bulk loading.
 This setting can only be changed when bulk loading is disabled.
 
-As of Percona Server for MySQL 8.4.13-12, `ALTER TABLE ... ALGORITHM=COPY` checks a unique key that the statement adds.
+As of Percona Server for MySQL 8.4.13-13, `ALTER TABLE ... ALGORITHM=COPY` checks a unique key that the statement adds.
 
 The check runs while [`rocksdb_bulk_load`](#rocksdb_bulk_load) is enabled.
 
@@ -684,7 +684,7 @@ This variable is disabled (OFF) by default.
 | Minimum      | 0                                    |
 | Maximum      | 1024                                 |
 
-Added in Percona Server for MySQL 8.4.13-12, the `rocksdb_bulk_load_history_size` variable was added.
+Added in Percona Server for MySQL 8.4.13-13, the `rocksdb_bulk_load_history_size` variable was added.
 
 Controls how many completed bulk load sessions are kept in memory for [`INFORMATION_SCHEMA.ROCKSDB_BULK_LOAD_HISTORY`](myrocks-information-schema-tables.md#rocksdb_bulk_load_history). The table lists active sessions and this many completed sessions, in the order the sessions started.
 
@@ -703,7 +703,7 @@ Controls how many completed bulk load sessions are kept in memory for [`INFORMAT
 
 Materializes partial index during bulk load instead of leaving the index empty.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. A failure to write an SST file while bulk loading a table with a partial index reports its error code instead of a generic error.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. A failure to write an SST file while bulk loading a table with a partial index reports its error code instead of a generic error.
 
 
 
@@ -1185,7 +1185,7 @@ You can select one of the following actions:
 
 The default value is `ERROR` that means the query fails with the error `HA_ERR_ROCKSDB_CORRUPT_DATA`.
 
-As of Percona Server for MySQL 8.4.13-12, the behavior of this variable has changed. The change is that when `ABORT_SERVER` aborts the server, the error log also records the database and the query that hit the corruption.
+As of Percona Server for MySQL 8.4.13-13, the behavior of this variable has changed. The change is that when `ABORT_SERVER` aborts the server, the error log also records the database and the query that hit the corruption.
 
 
 
@@ -1203,7 +1203,7 @@ As of Percona Server for MySQL 8.4.13-12, the behavior of this variable has chan
 Specifies the directory where MyRocks should create a checkpoint.
 Empty by default.
 
-As of Percona Server for MySQL 8.4.13-12, a checkpoint keeps the RocksDB database ID of its source.
+As of Percona Server for MySQL 8.4.13-13, a checkpoint keeps the RocksDB database ID of its source.
 
 The checkpoint does not sync the live WAL.
 
@@ -1260,7 +1260,7 @@ Disabled by default.
 
 When specified it will create a temporary RocksDB checkpoint in the data directory. The session tracks that checkpoint. `SET SESSION rocksdb_create_temporary_checkpoint = NULL` removes it, and disconnect removes it. `SET SESSION rocksdb_create_temporary_checkpoint = DEFAULT` only resets the variable and leaves the checkpoint on disk. This variable should be used by backup tools. Prolonged use or other misuse can have serious side effects to the server instance.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. `SET SESSION rocksdb_create_temporary_checkpoint = DEFAULT` left the checkpoint directory on disk and lost track of it. A following `SET ... = NULL` then did not remove it, and a following `SET ... = '<dir>'` created a second checkpoint.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. `SET SESSION rocksdb_create_temporary_checkpoint = DEFAULT` left the checkpoint directory on disk and lost track of it. A following `SET ... = NULL` then did not remove it, and a following `SET ... = '<dir>'` created a second checkpoint.
 
 
 
@@ -1397,7 +1397,7 @@ Added in Percona Server for MySQL 8.4.5-5.
 
 Allows setting iterator bounds in RocksDB even when the query range conditions would normally enable Bloom filter usage.
 
-As of Percona Server for MySQL 8.4.13-12, the behavior of this variable has changed. The change is that the variable sets iterator bounds when a Bloom filter is in use. Before this version it did not.
+As of Percona Server for MySQL 8.4.13-13, the behavior of this variable has changed. The change is that the variable sets iterator bounds when a Bloom filter is in use. Before this version it did not.
 
 
 ### `rocksdb_debug_ttl_ignore_pk`
@@ -1616,7 +1616,7 @@ For example:
 SET @@global.ROCKSDB_DELETE_CF = 'cf_primary_key';
 ```
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. `SET GLOBAL rocksdb_delete_cf` refuses the temporary-table column families `__tmp__` and `__tmp_system__`. Previously, dropping `__tmp_system__` made the next `CREATE TEMPORARY TABLE` crash the server.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. `SET GLOBAL rocksdb_delete_cf` refuses the temporary-table column families `__tmp__` and `__tmp_system__`. Previously, dropping `__tmp_system__` made the next `CREATE TEMPORARY TABLE` crash the server.
 
 
 
@@ -1669,7 +1669,7 @@ use or other misuse can have serious side effects to the server instance.
 | Data type    | Boolean                                       |
 | Default      | OFF                                            |
 
-**[Removed: 8.4.13-12]** Removed in Percona Server for MySQL 8.4.13-12, the `rocksdb_disable_instant_ddl` variable was removed. A configuration file that still sets this variable must remove it or use the `loose-` prefix, or the server fails to start.
+**[Removed: 8.4.13-13]** Removed in Percona Server for MySQL 8.4.13-13, the `rocksdb_disable_instant_ddl` variable was removed. A configuration file that still sets this variable must remove it or use the `loose-` prefix, or the server fails to start.
 
 The variable had no effect and was deprecated in MyRocks 9.3.1-1. Use [`rocksdb_enable_instant_ddl`](#rocksdb_enable_instant_ddl) and the `rocksdb_enable_instant_ddl_for_*` variables:
 
@@ -1696,7 +1696,7 @@ In Percona Server for MySQL 8.4.5-5 the default changed from `ON` to `OFF`. Befo
 | Data type    | Boolean                               |
 | Default      | OFF                                   |
 
-Added in Percona Server for MySQL 8.4.13-12, the `rocksdb_enable_autoinc_compat_mode` variable was added.
+Added in Percona Server for MySQL 8.4.13-13, the `rocksdb_enable_autoinc_compat_mode` variable was added.
 
 By default MyRocks allocates one auto-increment value per row, so a simple multi-row insert produces interleaved values. When this variable is enabled, MyRocks allocates a batch of consecutive values per statement, the same way InnoDB does with [`innodb_autoinc_lock_mode = 2` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/innodb-parameters.html#sysvar_innodb_autoinc_lock_mode). `LAST_INSERT_ID()` can then be used to derive the ids of a simple multi-row insert. As with InnoDB, this may allocate more values than the statement uses.
 
@@ -1745,9 +1745,9 @@ Enables drop table / index by calling the DeleteRange.
 
 This option is disabled (OFF) by default.
 
-As of Percona Server for MySQL 8.4.13-12, the behavior of this variable has changed. The change is that, with this variable set to `ON`, the key ranges of dropped tables and indexes are deleted by the background drop-index thread after the DDL statement completes. Previously the deletion ran within the statement. [`rocksdb_signal_drop_index_thread`](#rocksdb_signal_drop_index_thread) wakes that thread.
+As of Percona Server for MySQL 8.4.13-13, the behavior of this variable has changed. The change is that, with this variable set to `ON`, the key ranges of dropped tables and indexes are deleted by the background drop-index thread after the DDL statement completes. Previously the deletion ran within the statement. [`rocksdb_signal_drop_index_thread`](#rocksdb_signal_drop_index_thread) wakes that thread.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. A failure to delete those key ranges, or to flush the WAL afterwards, was ignored. The background drop-index thread now applies [`rocksdb_io_error_action`](#rocksdb_io_error_action): the server aborts, or the cleanup is retried later.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. A failure to delete those key ranges, or to flush the WAL afterwards, was ignored. The background drop-index thread now applies [`rocksdb_io_error_action`](#rocksdb_io_error_action): the server aborts, or the cleanup is retried later.
 
 
 
@@ -1926,7 +1926,7 @@ Specifies whether to keep expired TTL records during compaction.
 Enabled by default.
 If disabled, expired TTL records will be dropped during compaction.
 
-As of Percona Server for MySQL 8.4.13-12, a TTL table can also have a partial index. Creating a partial index on a TTL table was rejected with `Partial index cannot have TTL`.
+As of Percona Server for MySQL 8.4.13-13, a TTL table can also have a partial index. Creating a partial index on a TTL table was rejected with `Partial index cannot have TTL`.
 
 
 
@@ -1947,7 +1947,7 @@ this will allow these records to be seen, but as a result
 rows may disappear in the middle of transactions as they
 are dropped during compaction. **Use with caution.**
 
-As of Percona Server for MySQL 8.4.13-12, the behavior of this variable has changed. The change is that a running transaction no longer sees additional rows expire:
+As of Percona Server for MySQL 8.4.13-13, the behavior of this variable has changed. The change is that a running transaction no longer sees additional rows expire:
 
 * TTL filtering uses the timestamp of the first snapshot the transaction took.
 
@@ -1967,7 +1967,7 @@ As of Percona Server for MySQL 8.4.13-12, the behavior of this variable has chan
 | Data type                         | Boolean                                                                               |
 | Default                           | OFF                                                                                   |
 
-**[Removed: 8.4.13-12]** Removed in Percona Server for MySQL 8.4.13-12, the `rocksdb_enable_udt_in_mem` variable was removed. A configuration file that still sets this variable must remove it or use the `loose-` prefix, or the server fails to start.
+**[Removed: 8.4.13-13]** Removed in Percona Server for MySQL 8.4.13-13, the `rocksdb_enable_udt_in_mem` variable was removed. A configuration file that still sets this variable must remove it or use the `loose-` prefix, or the server fails to start.
 
 The variable had no effect. It was added in Percona Server for MySQL 8.4.5-5 and was not implemented. It was intended to enable user-defined timestamps in the memtable for Hybrid Logical Clock (HLC) snapshot reads.
 
@@ -2017,7 +2017,7 @@ Disabled by default.
 | Data type    | Boolean                                 |
 | Default      | ON                                      |
 
-**[Removed: 8.4.13-12]** Removed in Percona Server for MySQL 8.4.13-12, the `rocksdb_error_on_suboptimal_collation` variable was removed. A configuration file that still sets this variable must remove it or use the `loose-` prefix, or the server fails to start.
+**[Removed: 8.4.13-13]** Removed in Percona Server for MySQL 8.4.13-13, the `rocksdb_error_on_suboptimal_collation` variable was removed. A configuration file that still sets this variable must remove it or use the `loose-` prefix, or the server fails to start.
 
 The variable was a no-op since Percona Server for MySQL 8.0.23-14, and upstream removed it.
 
@@ -2028,7 +2028,7 @@ It specified whether to report an error instead of a warning if an index was cre
 
 ### `rocksdb_fault_injection_options`
 
-**[Removed: 8.4.13-12]** Removed in Percona Server for MySQL 8.4.13-12, the `rocksdb_fault_injection_options` variable was removed. A configuration file that still sets this variable must remove it or use the `loose-` prefix, or the server fails to start.
+**[Removed: 8.4.13-13]** Removed in Percona Server for MySQL 8.4.13-13, the `rocksdb_fault_injection_options` variable was removed. A configuration file that still sets this variable must remove it or use the `loose-` prefix, or the server fails to start.
 
 The fault injection feature was removed. RocksDB does not support it as an external feature.
 
@@ -2102,7 +2102,7 @@ The setting produces the following outcomes:
 * Risks extensive data loss or inconsistency after a crash compared with
   stricter settings.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. With [`rocksdb_allow_mmap_writes=ON`](#rocksdb_allow_mmap_writes) and `rocksdb_flush_log_at_trx_commit=0`, `FLUSH LOGS` no longer fails. It no longer requests a WAL sync. Memory-mapped WAL files do not support that sync, and the background WAL flush does not request one either.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. With [`rocksdb_allow_mmap_writes=ON`](#rocksdb_allow_mmap_writes) and `rocksdb_flush_log_at_trx_commit=0`, `FLUSH LOGS` no longer fails. It no longer requests a WAL sync. Memory-mapped WAL files do not support that sync, and the background WAL flush does not request one either.
 
 ##### Value `1`: sync on every commit (default)
 
@@ -2281,7 +2281,7 @@ Set to `0` if you do not want to override the returned value.
 | Data type    | Enum = OFF, WARNING, ERROR       |
 | Default      | ERROR                            |
 
-Added in Percona Server for MySQL 8.4.13-12, the `rocksdb_gap_lock_raise_error` variable was added.
+Added in Percona Server for MySQL 8.4.13-13, the `rocksdb_gap_lock_raise_error` variable was added.
 
 MyRocks does not support gap locks. This variable controls queries that would need one, for example a locking read with a range condition under `REPEATABLE READ`. The setting also applies to partitioned tables. InnoDB is not affected. See [Gap locks detection](myrocks-gap-locks-detection.md).
 
@@ -2410,7 +2410,7 @@ MyRocks aborts the server and refuses to start. Setting this option to
 
 The background drop-index thread uses this variable when it cannot delete the key ranges of dropped tables and indexes, or cannot flush the WAL afterwards. See [`rocksdb_enable_delete_range_for_drop_index`](#rocksdb_enable_delete_range_for_drop_index).
 
-As of Percona Server for MySQL 8.4.13-12, a WAL write error is fatal when `rocksdb_io_error_action` is `IGNORE_ERROR`.
+As of Percona Server for MySQL 8.4.13-13, a WAL write error is fatal when `rocksdb_io_error_action` is `IGNORE_ERROR`.
 
 MyRocks refuses writes until the server restarts.
 
@@ -2613,7 +2613,7 @@ rely on the application to do the flushing.
 
 When enabled, uses the WriteBatch API, which is faster. The session does not hold any lock on row access. This variable is not effective on replica.
 
-As of Percona Server for MySQL 8.4.13-12, the behavior of this variable has changed. The changes are:
+As of Percona Server for MySQL 8.4.13-13, the behavior of this variable has changed. The changes are:
 
 * An XA transaction uses the RocksDB transaction API with `rocksdb_master_skip_tx_api` or [`rocksdb_rpl_skip_tx_api`](#rocksdb_rpl_skip_tx_api). A write batch cannot be prepared. MyRocks replaces a write batch the session already owns when the XA transaction first uses MyRocks. The session returns to a write batch after the XA transaction. Previously `XA PREPARE` discarded the MyRocks writes of that transaction.
 
@@ -2919,7 +2919,7 @@ may cause frequent forced flushes, which can throttle write throughput.
 | Minimum      | 0                                 |
 | Maximum      | 18446744073709551615              |
 
-Added in Percona Server for MySQL 8.4.13-12, the `rocksdb_max_trash_db_ratio_pct` variable was added.
+Added in Percona Server for MySQL 8.4.13-13, the `rocksdb_max_trash_db_ratio_pct` variable was added.
 
 Sets the `max_trash_db_ratio` option of the RocksDB `SstFileManager`, in percent. The option decides when trash (deleted SST) files are removed immediately instead of at the rate limited by [`rocksdb_sst_mgr_rate_bytes_per_sec`](#rocksdb_sst_mgr_rate_bytes_per_sec). The RocksDB default of 25 percent is too low for most MyRocks workloads, so the default is deliberately huge (`100000000000`). With the default, deleted SST files are always removed at the rate of [`rocksdb_sst_mgr_rate_bytes_per_sec`](#rocksdb_sst_mgr_rate_bytes_per_sec).
 
@@ -3089,7 +3089,7 @@ Enabled by default.
 | Data type    | Boolean                      |
 | Default      | ON                           |
 
-As of Percona Server for MySQL 8.4.13-12, a partial index can be created on a TTL table. See [`rocksdb_enable_ttl`](#rocksdb_enable_ttl).
+As of Percona Server for MySQL 8.4.13-13, a partial index can be created on a TTL table. See [`rocksdb_enable_ttl`](#rocksdb_enable_ttl).
 
 If enabled, the server does not read from the partial index to check if the key exists before 
 deleting the partial index and the delete marker is unconditionally written.
@@ -3279,7 +3279,7 @@ Specifies whether queries that generate snapshot conflicts
 should be logged to the error log.
 Disabled by default.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. Lock and snapshot conflicts no longer write `Got error 522` entries to the error log. The client still receives `ER_LOCK_DEADLOCK`.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. Lock and snapshot conflicts no longer write `Got error 522` entries to the error log. The client still receives `ER_LOCK_DEADLOCK`.
 
 
 
@@ -3341,7 +3341,7 @@ The options are the following:
 
 * PK_ONLY - Enables the variable on tables where the only key is the primary key
 
-As of Percona Server for MySQL 8.4.13-12, the behavior of this variable has changed. The changes are:
+As of Percona Server for MySQL 8.4.13-13, the behavior of this variable has changed. The changes are:
 
 * Read-free replication is not used for row events applied with [`replica_exec_mode=IDEMPOTENT` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/replication-options-replica.html#sysvar_replica_exec_mode). A diverged replica no longer keeps extra primary key rows and stale secondary index entries.
 
@@ -3349,7 +3349,7 @@ As of Percona Server for MySQL 8.4.13-12, the behavior of this variable has chan
 
 * A replicated `UPDATE` uses read-free replication and changes the TTL column of a table with `ttl_col`. Secondary keys keep the TTL timestamp from that `UPDATE`. Previously those keys kept the previous TTL timestamp. The row expired early or late in the secondary indexes.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. Changing `rocksdb_read_free_rpl` or [`rocksdb_read_free_rpl_tables`](#rocksdb_read_free_rpl_tables) while a replica applies a multi-row `UPDATE` or `DELETE` event no longer makes the replica use the key of the previous row.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. Changing `rocksdb_read_free_rpl` or [`rocksdb_read_free_rpl_tables`](#rocksdb_read_free_rpl_tables) while a replica applies a multi-row `UPDATE` or `DELETE` event no longer makes the replica use the key of the previous row.
 
 [`rocksdb_read_free_rpl_tables`](#rocksdb_read_free_rpl_tables) selects which table names use read-free replication.
 
@@ -3366,19 +3366,19 @@ As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. Changin
 | Data type    | String                         |
 | Default      | `.*`                           |
 
-As of Percona Server for MySQL 8.4.13-12, the behavior of this variable has changed. The changes are:
+As of Percona Server for MySQL 8.4.13-13, the behavior of this variable has changed. The changes are:
 
 * The variable is honored again. A table uses read-free replication only when its name matches this variable. Since PS-6869 the server accepted the variable and ignored it. The default `.*` matches every table name until the variable is set to another pattern. The pattern is matched against the table name as written in SQL, such as `t-1`, not its filename-encoded form (`t@002d1`). A value set at startup, for example in `my.cnf`, is honored. An invalid pattern at startup makes MyRocks fail to initialize: the server starts without the `ROCKSDB` engine, or, with `--rocksdb=FORCE`, does not start.
 
 * Patterns are compiled and matched with ICU, as the `REGEXP` functions are, instead of as POSIX extended regular expressions (PS-11881). Patterns made of names, `.`, `*`, alternation, and character classes behave the same. Each match runs under [`regexp_time_limit` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/server-system-variables.html#sysvar_regexp_time_limit) and [`regexp_stack_limit` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/server-system-variables.html#sysvar_regexp_stack_limit). A match that fails, for example on the time limit, counts as no match: the table does not use read-free replication. The failure is logged once per pattern. `SET` rejects a pattern nested deeper than ICU's parser allows (about 98 groups). Matching stays case-insensitive when [`lower_case_table_names` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/server-system-variables.html#sysvar_lower_case_table_names) is set.
 
-As of Percona Server for MySQL 8.4.13-12, the following issues were fixed by that ICU matching:
+As of Percona Server for MySQL 8.4.13-13, the following issues were fixed by that ICU matching:
 
 * `SET rocksdb_read_free_rpl_tables` with a pattern of a few thousand nested groups crashed the server.
 
 * A pattern with catastrophic backtracking, such as `(a*)*b`, made `CREATE TABLE` hang while blocking all other MyRocks DDL.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. Changing [`rocksdb_read_free_rpl`](#rocksdb_read_free_rpl) or `rocksdb_read_free_rpl_tables` while a replica applies a multi-row `UPDATE` or `DELETE` event no longer makes the replica use the key of the previous row.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. Changing [`rocksdb_read_free_rpl`](#rocksdb_read_free_rpl) or `rocksdb_read_free_rpl_tables` while a replica applies a multi-row `UPDATE` or `DELETE` event no longer makes the replica use the key of the previous row.
 
 We recommend that you use [`rocksdb_read_free_rpl`](#rocksdb_read_free_rpl) instead of this variable.
 
@@ -3418,7 +3418,7 @@ Allowed range is up to `2147483647`.
 | Minimum      | 0                                        |
 | Maximum      | 1000000                                  |
 
-Added in Percona Server for MySQL 8.4.13-12, the `rocksdb_records_in_range_dive_threshold` variable was added.
+Added in Percona Server for MySQL 8.4.13-13, the `rocksdb_records_in_range_dive_threshold` variable was added.
 
 RocksDB size approximations work at data block granularity. They can return 0 or 1 rows for a narrow range that contains many rows, which leads to a poor query plan. When the estimate is below this value, MyRocks counts the keys in the range by scanning the index, reading at most this many keys. `0` disables the refinement.
 
@@ -3429,7 +3429,7 @@ SELECT /*+ SET_VAR(rocksdb_records_in_range_dive_threshold = 0) */ *
 FROM t1 WHERE id BETWEEN 1 AND 10;
 ```
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. Poor query plans caused by 1-row range estimates are refined by this bounded index dive (PS-10110). The dive shares one skip budget across all keys, so a single key with many retained versions does not abort the dive early.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. Poor query plans caused by 1-row range estimates are refined by this bounded index dive (PS-10110). The dive shares one skip budget across all keys, so a single key with many retained versions does not abort the dive early.
 
 
 
@@ -3483,7 +3483,7 @@ There are two conditions which are necessary to
 use it: row replication format and replica
 operating in super read only mode.
 
-As of Percona Server for MySQL 8.4.13-12, the behavior of this variable has changed. The changes are:
+As of Percona Server for MySQL 8.4.13-13, the behavior of this variable has changed. The changes are:
 
 * An XA transaction uses the RocksDB transaction API with [`rocksdb_master_skip_tx_api`](#rocksdb_master_skip_tx_api) or `rocksdb_rpl_skip_tx_api`. A write batch cannot be prepared. MyRocks replaces a write batch the session already owns when the XA transaction first uses MyRocks. The session returns to a write batch after the XA transaction. Previously `XA PREPARE` discarded the MyRocks writes of that transaction.
 
@@ -3504,7 +3504,7 @@ Prepared XA transactions that modified MyRocks tables are kept across a clean re
 | Data type    | Numeric                                 |
 | Default      | 3600                                    |
 
-**[Removed: 8.4.13-12]** Removed in Percona Server for MySQL 8.4.13-12, the `rocksdb_seconds_between_stat_computes` variable was removed. A configuration file that still sets this variable must remove it or use the `loose-` prefix, or the server fails to start.
+**[Removed: 8.4.13-13]** Removed in Percona Server for MySQL 8.4.13-13, the `rocksdb_seconds_between_stat_computes` variable was removed. A configuration file that still sets this variable must remove it or use the `loose-` prefix, or the server fails to start.
 
 The variable had no effect.
 
@@ -3570,7 +3570,7 @@ Disabled by default (bloom filters are not skipped).
 | Data type    | Boolean                              |
 | Default      | OFF                                  |
 
-Added in Percona Server for MySQL 8.4.13-12, the `rocksdb_skip_bulk_load_notify_ddl` variable was added.
+Added in Percona Server for MySQL 8.4.13-13, the `rocksdb_skip_bulk_load_notify_ddl` variable was added.
 
 When this variable is `OFF` (the default), MyRocks checks whether DDL conflicts with an active bulk load session. The check is described under [`rocksdb_bulk_load`](#rocksdb_bulk_load). Set this variable to `ON` to skip it. The setting is intended for tests and emergencies.
 
@@ -3991,7 +3991,7 @@ Disabled by default.
 Specifies option updates for each column family.
 Empty by default.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. A `SET` statement with several `rocksdb_update_cf_options` assignments keeps every option update in the statement.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. A `SET` statement with several `rocksdb_update_cf_options` assignments keeps every option update in the statement.
 
 After `rocksdb_update_cf_options` changes `prefix_extractor`, reads find rows that remain in the memtable.
 
@@ -4201,7 +4201,7 @@ Specifies whether to verify that MySQL data dictionary is equal to the MyRocks d
 Specifies whether to verify checksums when reading index or table records.
 Disabled by default.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. With this variable `ON`, checksums are verified also for rows that have no columns outside the primary key.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. With this variable `ON`, checksums are verified also for rows that have no columns outside the primary key.
 
 
 
@@ -4315,7 +4315,7 @@ The `rocksdb_whole_key_filtering` variable controls whether the Bloom filter
 stores a hash of the entire key or only the prefix. The option is part of
 RocksDB `BlockBasedTableOptions`. The default value is `ON`.
 
-As of Percona Server for MySQL 8.4.13-12, a descending scan returns every matching row.
+As of Percona Server for MySQL 8.4.13-13, a descending scan returns every matching row.
 
 A reverse lookup returns every matching row.
 
@@ -4396,7 +4396,7 @@ limit reached`.
 | Minimum      | 0                                        |
 | Maximum      | 18446744073709551615                     |
 
-Added in Percona Server for MySQL 8.4.13-12, the `rocksdb_write_batch_mem_free_threshold` variable was added.
+Added in Percona Server for MySQL 8.4.13-13, the `rocksdb_write_batch_mem_free_threshold` variable was added.
 
 Write batches are kept for reuse between transactions. A session that once ran a very large transaction, typically a replication applier, therefore holds that memory until it disconnects. `0` means no limit.
 

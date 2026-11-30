@@ -209,7 +209,7 @@ This table contains the set of locks granted to MyRocks transactions.
 
 This table records information about deadlocks.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. Queries of this table no longer walk the list of all transactions. The result is unchanged. The change is performance only.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. Queries of this table no longer walk the list of all transactions. The result is unchanged. The change is performance only.
 
 ### Columns
 
@@ -226,7 +226,7 @@ As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. Queries
 
 ## ROCKSDB_BULK_LOAD_HISTORY
 
-Added in Percona Server for MySQL 8.4.13-12, the `INFORMATION_SCHEMA` table `ROCKSDB_BULK_LOAD_HISTORY` was added.
+Added in Percona Server for MySQL 8.4.13-13, the `INFORMATION_SCHEMA` table `ROCKSDB_BULK_LOAD_HISTORY` was added.
 
 The table lists active bulk load sessions and the last [`rocksdb_bulk_load_history_size`](myrocks-server-variables.md#rocksdb_bulk_load_history_size) completed sessions, in the order the sessions started.
 

@@ -125,11 +125,11 @@ need to truncate the table and loading data again.
 
 ## Bulk load history
 
-Added in Percona Server for MySQL 8.4.13-12, [`INFORMATION_SCHEMA.ROCKSDB_BULK_LOAD_HISTORY`](myrocks-information-schema-tables.md#rocksdb_bulk_load_history) lists active bulk load sessions and the last [`rocksdb_bulk_load_history_size`](myrocks-server-variables.md#rocksdb_bulk_load_history_size) completed sessions, in the order the sessions started.
+Added in Percona Server for MySQL 8.4.13-13, [`INFORMATION_SCHEMA.ROCKSDB_BULK_LOAD_HISTORY`](myrocks-information-schema-tables.md#rocksdb_bulk_load_history) lists active bulk load sessions and the last [`rocksdb_bulk_load_history_size`](myrocks-server-variables.md#rocksdb_bulk_load_history_size) completed sessions, in the order the sessions started.
 
 ## DDL during an active bulk load
 
-As of Percona Server for MySQL 8.4.13-12, the behavior of [`rocksdb_bulk_load`](myrocks-server-variables.md#rocksdb_bulk_load) has changed.
+As of Percona Server for MySQL 8.4.13-13, the behavior of [`rocksdb_bulk_load`](myrocks-server-variables.md#rocksdb_bulk_load) has changed.
 
 `ALTER TABLE`, `DROP TABLE`, `RENAME TABLE`, and `TRUNCATE TABLE` on a table with an unfinished bulk load fail with `ER_LOCK_REFUSED_BY_ENGINE` (`Lock acquisition refused by storage engine`).
 

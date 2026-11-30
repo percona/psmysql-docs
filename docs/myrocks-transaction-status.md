@@ -1,6 +1,6 @@
 # SHOW ENGINE ROCKSDB TRANSACTION STATUS
 
-Added in Percona Server for MySQL 8.4.13-12, the `SHOW ENGINE ROCKSDB TRANSACTION STATUS` statement was added.
+Added in Percona Server for MySQL 8.4.13-13, the `SHOW ENGINE ROCKSDB TRANSACTION STATUS` statement was added.
 
 The statement is ported from Facebook MySQL. Like the other `SHOW ENGINE` statements, it requires the [`PROCESS`](https://dev.mysql.com/doc/refman/{{vers}}/en/privileges-provided.html#priv_process) privilege.
 
@@ -39,7 +39,7 @@ A `LATEST DETECTED DEADLOCKS` section that lists the most recent deadlock paths 
 
 ## `Com_show_engine_trans`
 
-Added in Percona Server for MySQL 8.4.13-12, the `Com_show_engine_trans` status counter was added.
+Added in Percona Server for MySQL 8.4.13-13, the `Com_show_engine_trans` status counter was added.
 
 | Option | Description |
 | --- | --- |

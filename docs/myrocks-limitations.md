@@ -54,7 +54,7 @@ If either condition is missing:
 * When the variable is `ON` but `ALGORITHM=INSTANT` is omitted, MyRocks falls back to the default (non‑instant) algorithm.
 * When the variable is `OFF`, any `ALTER TABLE … ALGORITHM=INSTANT` statement fails with an error.
 
-As of Percona Server for MySQL 8.4.13-12, the following issue was fixed. A failed in-place `ALTER TABLE ... ADD INDEX` no longer leaves its sorted keys in the session. Previously, the next in-place index creation in the same session failed or, when it created several indexes, could leave one of them empty.
+As of Percona Server for MySQL 8.4.13-13, the following issue was fixed. A failed in-place `ALTER TABLE ... ADD INDEX` no longer leaves its sorted keys in the session. Previously, the next in-place index creation in the same session failed or, when it created several indexes, could leave one of them empty.
 
 ## Unsupported InnoDB features in MyRocks
 

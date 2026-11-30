@@ -2,7 +2,7 @@
 
 MyRocks does not support [gap locks :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/innodb-locking.html#innodb-gap-locks). [`rocksdb_gap_lock_raise_error`](myrocks-server-variables.md#rocksdb_gap_lock_raise_error) controls a query that would need one, for example a locking read with a range condition under `REPEATABLE READ` or `SERIALIZABLE`. The setting also applies to partitioned tables. InnoDB is not affected.
 
-Added in Percona Server for MySQL 8.4.13-12, the `rocksdb_gap_lock_raise_error` variable was added. The default is `ERROR`, which keeps the previous behavior: the query is rejected and no gap lock is taken.
+Added in Percona Server for MySQL 8.4.13-13, the `rocksdb_gap_lock_raise_error` variable was added. The default is `ERROR`, which keeps the previous behavior: the query is rejected and no gap lock is taken.
 
 | Value | Behavior |
 |-------|----------|

@@ -22,7 +22,7 @@ select * from performance_schema.log_status\G
     1 row in set (0.00 sec)
     ```
 
-As of Percona Server for MySQL 8.4.13-12, the following issues were fixed.
+As of Percona Server for MySQL 8.4.13-13, the following issues were fixed.
 
 `performance_schema.log_status` lists only live MyRocks WAL files. Archived WAL files are omitted.
 

@@ -22,7 +22,7 @@ engines, if your workload uses fast storage, such as SSD:
 
     The latest MyRocks storage engine is based on recent RocksDB source code, with minor modifications applied by Percona.
 
-    Percona Server for MySQL 8.4.13-12 bundles RocksDB 9.7.4.
+    Percona Server for MySQL 8.4.13-13 bundles RocksDB 9.7.4.
 
     The previous bundle was RocksDB 9.3.1.
 
