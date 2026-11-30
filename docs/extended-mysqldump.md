@@ -19,8 +19,7 @@ More information can be found in
 
 ## `InnoDB` secondary keys and `--innodb-optimize-keys`
 
-For *InnoDB* tables, `--innodb-optimize-keys` omits secondary keys (and related
-constraints) from the initial `CREATE TABLE` in the dump and adds them in a
+For *InnoDB* tables, `--innodb-optimize-keys` omits secondary keys from the initial `CREATE TABLE` in the dump and adds them in a
 follow-up `ALTER TABLE` after the data is loaded. That pattern lets the server
 build the indexes with [InnoDB fast index creation](innodb-expanded-fast-index-creation.md)
 after the data is loaded. See that page for limitations (foreign keys,

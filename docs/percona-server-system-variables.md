@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- |
 | csv_mode | Yes | Yes | Both | Yes |
 | enforce_storage_engine | Yes | Yes | Global | No |
-| expand_fast_index_creation | Yes | No | Both | Yes |
+| expand_fast_index_creation | Yes | Yes | Both | Yes |
 | extra_max_connections | Yes | Yes | Global | Yes |
 | extra_port | Yes | Yes | Global | No |
 | have_backup_locks | Yes | No | Global | No |

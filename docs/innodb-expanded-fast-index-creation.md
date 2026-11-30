@@ -4,21 +4,21 @@
 
 In InnoDB, secondary indexes are separate B-tree structures from the clustered index (the primary key). When the server creates a new secondary index on an existing table, the server can use two conceptually different approaches:
 
-A. Row-by-row maintenance — For each row, insert its entries into the new secondary index as you go. These inserts arrive in primary-key order, not secondary-key order, causing many random page splits and high write amplification. If the server is copying the table (via a rebuild ALTER TABLE), the same pattern applies: every copied row must update every secondary index immediately.
+A. Row-by-row maintenance — For each row, insert its entries into the new secondary index as you go. These inserts arrive in primary-key order, not secondary-key order, causing many random page splits and high write amplification. If the server is copying the table (`ALTER TABLE ... ALGORITHM=COPY`), the same pattern applies: every copied row must update every secondary index immediately.
 
-B. Fast index creation (sorted / bulk build) — The server scans the table’s clustered index in primary-key order, generates secondary-key tuples, sorts them (often using external merge sort), and builds the secondary index from that ordered stream. Work is staged in temporary files under the configured tmpdir and then merged into a compact B-tree. This method avoids the worst random-insert behavior of the row-by-row approach and usually completes with less I/O and a less fragmented index.
+B. Fast index creation (sorted / bulk build) — The server scans the table’s clustered index in primary-key order, generates secondary-key tuples, sorts them (often using external merge sort), and builds the secondary index from that ordered stream. When one operation adds several indexes, a single scan feeds a separate sort and merge for each index. Work is staged in temporary files under the configured tmpdir and then merged into a compact B-tree. This method avoids the worst random-insert behavior of the row-by-row approach and usually completes with less I/O and a less fragmented index.
 
 So, fast index creation means building the secondary index from a sorted stream after reading the table (or a copy) in clustered index order, instead of growing the index with arbitrary-order inserts during the same phase as the data copy.
 
 ### Why deferring secondary indexes can beat keeping them during a copy
 
-On a table-copy ALTER TABLE, the expensive part is not dropping a secondary index definition. The benefit comes from what happens during row copying. If every secondary index stays live, each inserted row triggers incremental B-tree maintenance in several trees at once, ordered by the primary-key scan. This causes scattered leaf-page writes (random-like I/O) and many page splits. If eligible secondaries are absent during the copy and built afterward, the copy loop mainly touches the clustered index, which is a comparatively sequential read of the old table and write of the new clustered index. Each secondary is then produced by one scan-plus-merge-sort pipeline into tmpdir, then merged into a fresh B-tree. The architectural shift is from incremental, interleaved updates to deferred bulk builds from sorted runs. The shift is not a superficial reordering of DDL syntax.
+On a table-copy ALTER TABLE, the expensive part is not dropping a secondary index definition. The benefit comes from what happens during row copying. If every secondary index stays live, each inserted row triggers incremental B-tree maintenance in several trees at once, ordered by the primary-key scan. This causes scattered leaf-page writes (random-like I/O) and many page splits. If eligible secondaries are absent during the copy and built afterward, the copy loop mainly touches the clustered index, which is a comparatively sequential read of the old table and write of the new clustered index. The deferred secondaries are then built together from a single scan of the new clustered index, with each index's sorted runs staged in tmpdir and merged into a fresh B-tree. The architectural shift is from incremental, interleaved updates to deferred bulk builds from sorted runs. The shift is not a superficial reordering of DDL syntax.
 
 Dropping an index is often a cheap metadata change. The performance gain mainly comes from creating indexes on large tables.
 
 ## Technical comparison: physical handling during a table copy
 
-The following applies only when InnoDB performs a full table rebuild (the copy algorithm), such as when ALTER TABLE operations materialize a new table and copy rows from the old one, for example, due to changes in column order or data type. InnoDB stores the clustered index (primary key / row body) and each secondary index as separate on-disk B-trees. The architectural question is when those B-trees are updated relative to the row copy.
+The following applies only when the server runs `ALTER TABLE` with `ALGORITHM=COPY`, which creates a new table and copies rows from the old one, for example, when you change a column data type. An in-place rebuild (`ALGORITHM=INPLACE`) does not use this path, even though it also rebuilds the table. Examples include reordering columns, changing `ROW_FORMAT`, `ALTER TABLE ... ENGINE=InnoDB`, and `ADD PRIMARY KEY`. InnoDB stores the clustered index (primary key / row body) and each secondary index as separate on-disk B-trees. The architectural question is when those B-trees are updated relative to the row copy.
 
 The diagram contrasts standard MySQL incremental indexing during an `ALGORITHM=COPY` table copy with Percona's expanded fast index creation. This involves a sequential copy into a table without eligible secondary indexes, followed by bulk merge-sort index builds using tmpdir.
 
@@ -26,7 +26,7 @@ The diagram contrasts standard MySQL incremental indexing during an `ALGORITHM=C
 
 ### Oracle MySQL Community Edition: incremental secondary indexes during the copy
 
-On the copy path, Oracle MySQL Community Edition (Oracle MySQL {{vers}}) materializes a new InnoDB table to receive rows. This internal rebuild depends on the statement, but the engine copies from the old clustered index into a new on-disk structure. The new table is created with all secondary index definitions already in place. For each row read from the old table, the server inserts it into the new clustered index and immediately applies all secondary index changes required for that row, performing incremental maintenance of every live secondary B-tree.
+On the copy path, Oracle MySQL Community Edition (Oracle MySQL {{vers}}) materializes a new InnoDB table to receive rows. The engine copies rows from the old clustered index into a new on-disk structure. The new table is created with all secondary index definitions already in place. For each row read from the old table, the server inserts it into the new clustered index and immediately applies all secondary index changes required for that row, performing incremental maintenance of every live secondary B-tree.
 
 Physically, those per-row secondary index updates behave like many small, interleaved B-tree inserts. Secondary-key values do not appear in secondary-key order but follow primary-key scan order, so the engine touches many different leaf pages over time. In practice, this produces:
 
@@ -42,16 +42,16 @@ When `expand_fast_index_creation` is enabled and the optimization applies, Perco
 
 #### Phase 1: sequential clustered data copy (no eligible secondaries)
 
-Eligible non-unique secondary indexes are not present or maintained while rows are copied into the new table. The engine performs a sequential, primary-key-ordered read of the old clustered index and writes the new clustered index without maintaining deferred secondaries row by row. In storage terms, the hot path is dominated by moving the clustered row payload in key order rather than fanning every row out into several B-trees at once.
+Eligible secondary indexes (plain `KEY` indexes: non-unique, non-`FULLTEXT`, non-`SPATIAL`) are not present or maintained while rows are copied into the new table. The engine performs a sequential, primary-key-ordered read of the old clustered index and writes the new clustered index without maintaining deferred secondaries row by row. In storage terms, the hot path is dominated by moving the clustered row payload in key order rather than fanning every row out into several B-trees at once.
 
 #### Phase 2: bulk secondary index build (merge-sort via `tmpdir`)
 
-After the last row is in place, the server builds each deferred secondary index in its own pass. It scans the new clustered index in primary-key order, emits secondary-key tuples, sorts them (typically external merge sort with runs staged under [`tmpdir`](https://dev.mysql.com/doc/refman/{{vers}}/en/server-system-variables.html#sysvar_tmpdir)),
-merges into a single ordered stream, and allocates and fills a new secondary B-tree from that stream. This is the same family of mechanics as InnoDB's “fast index creation” (sorted bulk build), but applied after the clustered table body exists instead of interleaving random-order secondary inserts with every row of the copy. The in-place index build uses `innodb_tmpdir` instead of `tmpdir` when `innodb_tmpdir` is set.
+After the last row is in place, the server adds all the deferred secondary indexes together in one in-place `ADD INDEX` operation. InnoDB scans the new clustered index once in primary-key order and feeds the secondary-key tuples from that scan into a separate sort and merge for each index. Each index sorts its own tuples (typically external merge sort with runs staged under [`tmpdir`](https://dev.mysql.com/doc/refman/{{vers}}/en/server-system-variables.html#sysvar_tmpdir)),
+merges them into a single ordered stream, and allocates and fills a new secondary B-tree from that stream. This is the same family of mechanics as InnoDB's “fast index creation” (sorted bulk build), but applied after the clustered table body exists instead of interleaving random-order secondary inserts with every row of the copy. The in-place index build uses `innodb_tmpdir` instead of `tmpdir` when `innodb_tmpdir` is set.
 
 Effects at the storage layer:
 
-* The copy loop avoids the worst random-like secondary-index churn of the Community approach; heavy secondary work is concentrated in predictable scan/sort/merge passes.
+* The copy loop avoids the worst random-like secondary-index churn of the Community approach; heavy secondary work is concentrated in one clustered-index scan after the copy, followed by a separate sort and merge for each index.
 
 * Secondary indexes are typically more compact and incur less incremental fragmentation from the copy phase than indexes grown row-by-row during the copy, because pages are filled from sorted runs. The trees are not guaranteed “perfect” or free of all splits forever—normal DML afterward still mutates them—but the initial build avoids the split storm tied to interleaved inserts.
 
@@ -61,19 +61,19 @@ The tradeoff is large temporary space under `tmpdir` for sort/merge files, as de
 
 | Technical aspect | Oracle MySQL (Community) | Percona Server (expanded, optimization applies) |
 | --- | --- | --- |
-| Index update strategy | Incremental: each copied row updates every live secondary index | Bulk (post-copy): eligible non-unique secondaries built after clustered data is complete |
-| I/O pattern during copy | Random-like / scattered writes across many secondary B-tree leaves | Sequential clustered scan for the row copy; secondary work shifted to separate scan/sort/merge passes |
-| Merge-sort use (`tmpdir`) | Little or none for maintaining secondaries during the interleaved copy; secondaries grow by per-row insertion | Extensive: external merge sort and merge passes for each deferred secondary index build |
+| Index update strategy | Incremental: each copied row updates every live secondary index | Bulk (post-copy): eligible plain `KEY` secondaries built after clustered data is complete |
+| I/O pattern during copy | Random-like / scattered writes across many secondary B-tree leaves | Sequential clustered scan for the row copy; secondary work shifted to a single in-place `ADD INDEX` after the copy: one clustered-index scan feeding a separate sort and merge per index |
+| Merge-sort use (`tmpdir`) | Little or none for maintaining secondaries during the interleaved copy; secondaries grow by per-row insertion | Extensive: external merge sort and merge passes for the deferred secondary indexes |
 | Index quality after DDL | Often more fragmented from row-by-row growth and splits during copy | Typically more compact; avoids the incremental split behavior tied to the copy loop |
 | `mysqldump` restore shape | Secondary definitions in `CREATE TABLE`; indexes maintained during data load | With `--innodb-optimize-keys`, keys omitted from `CREATE TABLE` and added via trailing `ALTER TABLE` after load ([mysqldump --innodb-optimize-keys and dump file structure](innodb-expanded-fast-index-creation.md#mysqldump-innodb-optimize-keys-and-dump-file-structure)) |
-| Temporary disk (`tmpdir`) | Lower demand from the incremental copy pattern alone | High: sort runs and merges for each rebuilt secondary index |
+| Temporary disk (`tmpdir`) | Lower demand from the incremental copy pattern alone | High: one sort and merge per deferred index, with their runs in `tmpdir` |
 
 ### mysqldump --innodb-optimize-keys and dump file structure
 
-Standard Oracle `mysqldump` emits `CREATE TABLE` for an *InnoDB* table with all `KEY`, `UNIQUE KEY`, and relevant `CONSTRAINT` clauses inline. During restore, the server must maintain those secondary structures while rows stream
+Standard Oracle `mysqldump` emits `CREATE TABLE` for an *InnoDB* table with all `KEY`, `UNIQUE KEY`, and `CONSTRAINT` clauses inline. During restore, the server must maintain those secondary structures while rows stream
 in using the same incremental pattern as a copy-style DDL workload.
 
-Percona’s `mysqldump --innodb-optimize-keys` rewrites the logical SQL in the dump file. For *InnoDB* tables, the tool omits secondary key and related clauses from `CREATE TABLE` and emits one or more trailing `ALTER TABLE` statements that add those keys after the data has loaded.
+Percona’s `mysqldump --innodb-optimize-keys` rewrites the logical SQL in the dump file. For *InnoDB* tables, the tool omits secondary key clauses from `CREATE TABLE` and emits one or more trailing `ALTER TABLE` statements that add those keys after the data has loaded.
 This forces a data-first, indexes-later restore so the server can build secondaries using the sorted bulk path. Details and restrictions remain in [the mysqldump command](innodb-expanded-fast-index-creation.md#the-mysqldump-command).
 
 ### I/O pattern overview
@@ -82,36 +82,35 @@ During a copy-style `ALTER TABLE`:
 
 * Oracle MySQL Community: read one row → insert into clustered index → update every secondary B-tree for that row → repeat until done.
 
-* Percona Server (expanded): read one row → insert into clustered index only (eligible secondaries not maintained in that loop) → repeat until done. Then, for each deferred secondary index, scan the clustered index, sort, merge from
-  `tmpdir`, attach the new B-tree.
+* Percona Server (expanded): read one row → insert into clustered index only (eligible secondaries not maintained in that loop) → repeat until done. Then add all deferred secondary indexes in one in-place `ADD INDEX`: scan the new clustered index once, feed a separate sort and merge from
+  `tmpdir` for each index, and attach each new B-tree.
 
 ## How expanded fast index creation differs from Oracle MySQL
 
-This section includes a comparison graphic that summarizes end-to-end behavior
-(including restore). For the on-disk and I/O model in depth, see
+This section includes a comparison graphic that summarizes the behavior. The `mysqldump` restore part of the graphic does not depend on `expand_fast_index_creation`; see [The mysqldump command](innodb-expanded-fast-index-creation.md#the-mysqldump-command). For the on-disk and I/O model in depth, see
 [Technical comparison: physical handling during a table copy](innodb-expanded-fast-index-creation.md#technical-comparison-physical-handling-during-a-table-copy).
 
 ![Comparison of standard MySQL and Percona Server with expanded fast index creation for backup restore and copy-style ALTER TABLE](_static/expand-fast-creation.png)
 
-The following compares Percona Server for MySQL with Oracle MySQL {{vers}} on code paths that rebuild the table. InnoDB classifies each `ALTER TABLE` operation by algorithm (`INSTANT`, `INPLACE`, `COPY`, and so on). These classifications can change between releases, so treat the [InnoDB online DDL
+The following compares Percona Server for MySQL with Oracle MySQL {{vers}} on code paths that copy the table (`ALGORITHM=COPY`). InnoDB classifies each `ALTER TABLE` operation by algorithm (`INSTANT`, `INPLACE`, `COPY`, and so on). These classifications can change between releases, so treat the [InnoDB online DDL
 documentation :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/innodb-online-ddl.html) as authoritative for whether a specific statement performs a copy in your version.
 
-Upstream *MySQL* (*InnoDB*) already uses a sorted, bulk-style path when MySQL adds a secondary index in operations that are implemented as “add index only” (for example, some `CREATE INDEX` / `ALTER TABLE ... ADD INDEX` flows that do not rebuild the whole table).
+Upstream *MySQL* (*InnoDB*) already uses a sorted, bulk-style path when MySQL adds a secondary index in operations that are implemented as “add index only” (for example, some `CREATE INDEX` / `ALTER TABLE ... ADD INDEX` flows that do not copy the table).
 
-Where Oracle MySQL still does a full table rebuild (copy algorithm, for example, some `ALTER TABLE` changes that force a new table), rows are inserted into the new copy while all secondary indexes remain live. Each insert must update every non-primary index in a single operation. Even if the server later uses efficient index-building mechanisms, interleaving those updates with the copy keeps more indexes “hot” throughout the copy and tends to produce heavier random I/O and more fragmented trees than deferring secondary index creation until the clustered data is complete.
+Where Oracle MySQL uses the copy algorithm (`ALGORITHM=COPY`, for example, when you change a column data type), rows are inserted into the new copy while all secondary indexes remain live. Each insert must update every non-primary index in a single operation. Even if the server later uses efficient index-building mechanisms, interleaving those updates with the copy keeps more indexes “hot” throughout the copy and tends to produce heavier random I/O and more fragmented trees than deferring secondary index creation until the clustered data is complete.
 
 Percona Server for MySQL extends that behavior with expanded fast index creation (controlled by
-[`expand_fast_index_creation`](innodb-expanded-fast-index-creation.md#expand_fast_index_creation)). On `ALTER TABLE` statements that run with `ALGORITHM=COPY`, Percona Server drops eligible non-unique secondary indexes for the copy phase. Percona Server recreates those indexes afterward with the fast sorted-build path on the finished table. The copy phase then maintains only what *InnoDB* requires for the clustered index and any indexes that cannot be deferred. This behavior is the main difference between Percona Server and Oracle MySQL on the same code paths.
+[`expand_fast_index_creation`](innodb-expanded-fast-index-creation.md#expand_fast_index_creation)). On `ALTER TABLE` statements that run with `ALGORITHM=COPY`, Percona Server drops eligible non-unique, non-`FULLTEXT`, non-`SPATIAL` secondary indexes for the copy phase. Percona Server recreates those indexes afterward with the fast sorted-build path on the finished table. The copy phase then maintains only what *InnoDB* requires for the clustered index and any indexes that cannot be deferred. This behavior is the main difference between Percona Server and Oracle MySQL on the same code paths.
 
-Oracle MySQL {{vers}} can apply `INSTANT` or in-place (`INPLACE`) DDL to many `ALTER TABLE` operations, so the server avoids a full table copy or keeps work inside the existing *InnoDB* file. That path is separate from the rebuild logic that `expand_fast_index_creation` augments. The variable does not affect those statements.
+Oracle MySQL {{vers}} can apply `INSTANT` or in-place (`INPLACE`) DDL to many `ALTER TABLE` operations, so the server avoids a table copy. Even when an in-place operation rebuilds the table, it is not a copy. That path is separate from the table-copy logic (`ALGORITHM=COPY`) that `expand_fast_index_creation` augments. The variable does not affect those statements.
 
 ## When the expanded fast index creation optimization applies
 
 ### `INSTANT`, `INPLACE`, and why the `expand_fast_index_creation` variable usually does not matter for those algorithms
 
 If an `ALTER TABLE` runs as `INSTANT` (for example, adding a nullable column at
-the end of the table when supported) or as an online in-place operation that
-does not rebuild the whole table, the server is not performing a full table
+the end of the table when supported) or as an in-place operation (including an in-place
+table rebuild, such as reordering columns, changing `ROW_FORMAT`, or `ADD PRIMARY KEY`), the server is not performing a table
 copy that Percona optimizes. In those cases
 `expand_fast_index_creation` is generally unnecessary: the expensive secondary
 index pattern that expanded fast index creation improves simply is not used in the same way.
@@ -120,25 +119,25 @@ index pattern that expanded fast index creation improves simply is not used in t
 
 `expand_fast_index_creation` is most beneficial when the operation requires a
 table copy—for example changing a column’s data type in a way that forces a
-rebuild, or other alters classified with the copy algorithm. On that path,
-Percona Server intercepts the copy so eligible non-unique secondary indexes are
+copy, or other alters classified with the copy algorithm. On that path,
+Percona Server intercepts the copy so eligible non-unique, non-`FULLTEXT`, non-`SPATIAL` secondary indexes are
 rebuilt with the sorted temporary-file workflow instead of being maintained on
 every inserted row during the copy.
 
-Expanded fast index creation only affects statements that rebuild the table and
-copy rows into a new *InnoDB* table. Typical cases include:
+Expanded fast index creation only affects statements that copy rows into a new
+*InnoDB* table (`ALGORITHM=COPY`). An in-place table rebuild is not affected. Typical cases include:
 
 * `OPTIMIZE TABLE` on an *InnoDB* table when `old_alter_table` is ON or the table has a `FULLTEXT` index
 
-* `ALTER TABLE` operations that the server implements with a table rebuild and
-  the copy algorithm, as listed in the [InnoDB online DDL operations
+* `ALTER TABLE` operations that the server implements with the copy algorithm,
+  such as operations that do not permit an in-place algorithm in the [InnoDB online DDL operations
   table :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/innodb-online-ddl-operations.html)
 
 * An `ALTER TABLE` where you explicitly request `ALGORITHM=COPY` (when that
   algorithm is permitted for the operation)
 
 Routine schema changes that stay on `INSTANT` or `INPLACE` never enter the
-table-copy rebuild path and are unaffected by `expand_fast_index_creation`.
+table-copy path and are unaffected by `expand_fast_index_creation`.
 
 ## Verify and monitor
 
@@ -180,22 +179,25 @@ For how the dump file is structured (omitted `KEY` clauses and trailing
 under [Technical comparison](innodb-expanded-fast-index-creation.md#technical-comparison-physical-handling-during-a-table-copy).
 
 The `--innodb-optimize-keys` option changes the way *InnoDB* tables are dumped,
-so that secondary and foreign keys
+so that secondary keys
 are created after loading the data, thus taking advantage of fast index
 creation. More specifically:
 
-* `KEY`, `UNIQUE KEY`, and `CONSTRAINT` clauses are omitted from `CREATE
-TABLE` statements corresponding to *InnoDB* tables.
+* Secondary `KEY` and `UNIQUE KEY` clauses are omitted from `CREATE
+TABLE` statements corresponding to *InnoDB* tables. Foreign key `CONSTRAINT` clauses are not
+moved; see [Limitations](innodb-expanded-fast-index-creation.md#limitations).
 
 * An additional `ALTER TABLE` is issued after dumping the data, in order to
 create the previously omitted keys.
+
+The restore does not depend on `expand_fast_index_creation`. The trailing `ALTER TABLE` adds the keys, which is not a table copy, so the variable has no effect on the restore.
 
 ## `ALTER TABLE`
 
 When `ALTER TABLE` requires a table copy, secondary keys are dropped and
 recreated later, after copying the data. The following restrictions apply:
 
-* Only non-unique keys can be involved in the expanded fast index creation optimization.
+* Only plain `KEY` indexes (non-unique, non-`FULLTEXT`, non-`SPATIAL`) can be involved in the expanded fast index creation optimization. `FULLTEXT` and `SPATIAL` indexes are also non-unique, but the server still maintains them during the copy.
 
 * If the table contains foreign keys, or a foreign key is being added as a part
 of the current `ALTER TABLE` statement, the expanded fast index creation optimization is disabled for all
@@ -215,9 +217,9 @@ InnoDB builds every index with the sorted build path in that case. The `expand_f
 
 The most common failure is that the filesystem holding `tmpdir` lacks free space. That filesystem is often the same mount as `/tmp`.
 
-With expanded fast index creation enabled, the server materializes each secondary index in temporary files (sorted runs and merge passes). It then merges the result into the final InnoDB index. This can consume much more transient space than a rough “indexes fit in the tablespace” estimate suggests.
+With expanded fast index creation enabled, the server stages each deferred secondary index in temporary files (sorted runs and merge passes) during the single index-build operation. It then merges the result into the final InnoDB index. This can consume much more transient space than a rough “indexes fit in the tablespace” estimate suggests.
 
-When planning free space for tmpdir, use the secondary indexes being rebuilt as the starting point, not just the table’s row data size. The merge-sort build writes temporary sorted runs to tmpdir before the final B-tree exists on disk. When `innodb_tmpdir` is set, the in-place index build uses that directory instead of `tmpdir`. Size that directory in that case. Peak usage is usually much higher than the finished indexes alone. Reserve more free `tmpdir` space than the finished indexes occupy. Add an extra margin for the temporary files that a table copy can create.
+When planning free space for tmpdir, use the secondary indexes being rebuilt as the starting point, not just the table’s row data size. The merge-sort build writes temporary sorted runs to tmpdir before the final B-tree exists on disk. When `innodb_tmpdir` is set, the in-place index build uses that directory instead of `tmpdir`. Size that directory in that case. Peak usage is usually much higher than the finished indexes alone. Reserve more free `tmpdir` space than the finished indexes occupy. A table copy also writes the new table to the data directory (`datadir`), so keep an extra margin of free space on the filesystem that holds `datadir`, not on `tmpdir`.
 
 Example: a table with 500 GB of data and 200 GB of secondary indexes. Its index build can need more than 200 GB of free `tmpdir` space. Do not use 200 GB as a safe cap.
 
@@ -225,22 +227,25 @@ If the disk that holds `tmpdir` lacks free space during an index build, the stat
 
 Before you run the same statement again, fix the space problem. Typical options:
 
-* Make more free space on the filesystem tmpdir uses by removing unrelated files, rotating logs, or growing the underlying disk or volume. This allows the merge-sort runs and any copy-side temporary files to complete. This operation keeps the configuration unchanged.
+* Make more free space on the filesystem tmpdir uses by removing unrelated files, rotating logs, or growing the underlying disk or volume. This allows the merge-sort runs to complete. This operation keeps the configuration unchanged.
 
 * Redirect tmpdir to a directory on a different mount point with sufficient free space, such as a dedicated fast disk for database temp work. Set the tmpdir server variable according to the MySQL Reference Manual for your version, including scope, restart requirements, and secure path permissions. Until tmpdir points to adequate space, the same DDL is likely to fail again at the same stage.
 
-* Disable expanded fast index creation for the retry. For example, `SET SESSION expand_fast_index_creation = OFF` before `ALTER TABLE` statements that run with `ALGORITHM=COPY`. The server then falls back to the stock interleaved pattern on copy-style DDL (see Technical comparison: physical handling during a table copy). This path usually needs less peak tmpdir space for the sorted secondary-index build because the bulk merge-sort path is not used. However, the operation can take longer and leave more fragmented secondary indexes. It does not remove all temporary space needs: a full table copy can still create large temporary files elsewhere.
+* Disable expanded fast index creation for the retry. For example, `SET SESSION expand_fast_index_creation = OFF` before `ALTER TABLE` statements that run with `ALGORITHM=COPY`. The server then falls back to the stock interleaved pattern on copy-style DDL (see Technical comparison: physical handling during a table copy). This path usually needs less peak tmpdir space for the sorted secondary-index build because the bulk merge-sort path is not used. However, the operation can take longer and leave more fragmented secondary indexes. It does not remove all space needs: the table copy still needs free space on the filesystem that holds `datadir`.
 
 ## Limitations
 
 The following lists cases when the expanded fast index creation optimization is not applicable, or when the variable cannot change behavior (aside from [`tmpdir` sizing and failures](innodb-expanded-fast-index-creation.md#tmpdir-disk-space-and-recovery)).
 
-* `ALTER TABLE` that runs as `INSTANT` or `INPLACE` without a full table rebuild never enters the table-copy path that expanded fast index creation changes, so the variable setting has no effect. That is a matter of scope (the feature is inert on those paths), not the same kind of restriction as the following bullets. For the full explanation, see
+* `ALTER TABLE` that runs as `INSTANT` or `INPLACE` (including an in-place table rebuild) never enters the table-copy path that expanded fast index creation changes, so the variable setting has no effect. That is a matter of scope (the feature is inert on those paths), not the same kind of restriction as the following bullets. For the full explanation, see
   [When the expanded fast index creation optimization applies](innodb-expanded-fast-index-creation.md#when-the-expanded-fast-index-creation-optimization-applies) (opening subsection on `INSTANT` and `INPLACE`).
 
 
 * `UNIQUE` indexes in `ALTER TABLE` are ignored to enforce uniqueness where
 necessary when copying the data to a temporary table;
+
+
+* `FULLTEXT` and `SPATIAL` indexes are non-unique but are not deferred; the server maintains them during the copy;
 
 
 * `ALTER TABLE` and `OPTIMIZE TABLE` always process tables containing
@@ -252,8 +257,7 @@ dropping keys that are part of a FOREIGN KEY constraint;
 [expand_fast_index_creation](innodb-expanded-fast-index-creation.md#expand_fast_index_creation) is OFF;
 
 
-* mysqldump --innodb-optimize-keys ignores foreign keys because
-*InnoDB* requires a full table rebuild on foreign key changes. So adding foreign keys
+* mysqldump --innodb-optimize-keys ignores foreign keys: the `CONSTRAINT` clauses stay in `CREATE TABLE`. *InnoDB* can require a table copy on foreign key changes, so adding foreign keys
 back with a separate `ALTER TABLE` after restoring the data from a dump
 would actually make the restore slower;
 
@@ -279,7 +283,7 @@ that layout *InnoDB* picks such an index as the clustered one.
 | Data type      | Boolean            |
 | Default value  | OFF                |
 
-When set to `ON`, *InnoDB* may drop eligible non-unique secondary indexes during `ALTER TABLE` operations that use `ALGORITHM=COPY`. The server recreates those indexes with the sorted bulk build described in [What fast index creation is](innodb-expanded-fast-index-creation.md#what-fast-index-creation-is).
+When set to `ON`, *InnoDB* may drop eligible non-unique, non-`FULLTEXT`, non-`SPATIAL` secondary indexes during `ALTER TABLE` operations that use `ALGORITHM=COPY`. The server recreates those indexes with the sorted bulk build described in [What fast index creation is](innodb-expanded-fast-index-creation.md#what-fast-index-creation-is).
 
 ## Related documentation
 
