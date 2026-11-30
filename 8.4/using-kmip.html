@@ -525,6 +525,8 @@
       
         
       
+        
+      
     
     
     
@@ -580,6 +582,34 @@
     
   
     Release notes index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="release-notes/8.4.13-13.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Percona Server for MySQL 8.4.13-13 (2026-11-30)
   
 
     
@@ -7657,6 +7687,8 @@
       
         
       
+        
+      
     
     
     
@@ -7768,6 +7800,34 @@
     
   
     Use the keyring file component
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="use-percona-keyring-encrypted-file.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use the Percona encrypted keyring file component
   
 
     
@@ -7910,6 +7970,17 @@
     <span class="md-ellipsis">
       
         Component installation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#available-keyring-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Available keyring components
       
     </span>
   </a>
@@ -10680,6 +10751,17 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
       
         <li class="md-nav__item">
+  <a href="#available-keyring-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Available keyring components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#manifest-files" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10811,35 +10893,39 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
 </ul>
 <h2 id="component-installation">Component installation<a data-markdown-ignore class="headerlink" href="#component-installation" title="Permanent link">&para;</a></h2>
-<p>Install a keyring component through a manifest file. During startup, the server reads the manifest. Each component reads a corresponding configuration file during initialization.</p>
-<p>Do not load keyring components with either of the following methods:</p>
+<p>A keyring component loads at server startup from a manifest file. The component reads a JSON configuration file during initialization. Do not load a keyring component with <code>INSTALL COMPONENT</code>. InnoDB needs the keyring before the <code>mysql.component</code> table is available.</p>
+<h2 id="available-keyring-components">Available keyring components<a data-markdown-ignore class="headerlink" href="#available-keyring-components" title="Permanent link">&para;</a></h2>
+<p>Percona Server provides the following keyring components:</p>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>Why it fails</th>
+<th>Component</th>
+<th>Backend</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>--early-plugin-load</code> option</td>
-<td>Loads plugins only, not components</td>
+<td><code>component_keyring_file</code></td>
+<td>Local file on disk</td>
 </tr>
 <tr>
-<td><code>INSTALL COMPONENT</code> statement</td>
-<td>Registers components in the <code>mysql.component</code> table, which the server loads after <code>InnoDB</code> initialization</td>
+<td><code>component_keyring_kmip</code></td>
+<td>Key Management Interoperability Protocol (KMIP) server</td>
+</tr>
+<tr>
+<td><code>component_keyring_kms</code></td>
+<td>Cloud Key Management Service (KMS)</td>
+</tr>
+<tr>
+<td><code>component_keyring_vault</code></td>
+<td>HashiCorp Vault</td>
 </tr>
 </tbody>
 </table>
-<p>Components that <code>InnoDB</code> requires at startup must load earlier.</p>
-<p>Create a global manifest file named <code>mysqld.my</code> in the installation directory. Optionally, create a local manifest file with the same name in a data directory.</p>
-<p>To install a keyring component, complete the following steps:</p>
-<ol>
-<li>Write a manifest in valid JSON format</li>
-</ol>
-<p>Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a <code>.cnf</code> extension. For example, <code>component_keyring_vault</code> reads <code>component_keyring_vault.cnf</code>.</p>
+<p>Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a <code>.cnf</code></p>
+<p>Create a global manifest file named <code>mysqld.my</code> in the directory that contains the <code>mysqld</code> binary. For multiple instances on one host, create a local manifest file with the same name in each data directory.</p>
+<p>If the manifest file does not exist, the server does not load the keyring component. During startup, the server reads the global manifest from the installation directory. The global manifest can list the component directly or point to a local manifest in the data directory.</p>
 <h2 id="manifest-files">Manifest files<a data-markdown-ignore class="headerlink" href="#manifest-files" title="Permanent link">&para;</a></h2>
-<h3 id="manifest-fields">Manifest fields<a data-markdown-ignore class="headerlink" href="#manifest-fields" title="Permanent link">&para;</a></h3>
 <p>The manifest is a JavaScript Object Notation (JSON) object with the following fields:</p>
 <table>
 <thead>
@@ -10975,7 +11061,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>The query returns one row per status field. The <code>Component_status</code> field reports <code>Active</code> when the component loaded. The <code>Component_status</code> field reports <code>Disabled</code> when the component failed to load. Inspect the server error log to identify the cause of any failure.</p>
 <h2 id="operate-the-keyring">Operate the keyring<a data-markdown-ignore class="headerlink" href="#operate-the-keyring" title="Permanent link">&para;</a></h2>
 <h3 id="rotate-the-master-key">Rotate the master key<a data-markdown-ignore class="headerlink" href="#rotate-the-master-key" title="Permanent link">&para;</a></h3>
-<p>The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence to limit the volume of data wrapped by any single master key.</p>
+<p>The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence. Scheduled rotation limits the volume of data wrapped by any single master key. See <a href="data-at-rest-encryption.html">Data at Rest Encryption</a> for the role of the master key.</p>
 <p>Run the following statement to rotate the master key:</p>
 <div class="language-sql highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="n">INSTANCE</span><span class="w"> </span><span class="n">ROTATE</span><span class="w"> </span><span class="n">INNODB</span><span class="w"> </span><span class="n">MASTER</span><span class="w"> </span><span class="k">KEY</span><span class="p">;</span>
 </code></pre></div>

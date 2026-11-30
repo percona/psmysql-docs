@@ -80,16 +80,18 @@ This comparison table compares *Percona Server for MySQL 8.4* with *MySQL 8.4 Co
 | [PAM Authentication Plugin](https://docs.percona.com/percona-server/8.4/pam-plugin.md)         | Yes                          | Enterprise-Only             |
 | [Data Masking Component](https://docs.percona.com/percona-server/8.4/data-masking-overview.md) | Yes                          | Enterprise-Only             |
 
-| Encryption Features                                                                                               | Percona Server for MySQL 8.4 | MySQL 8.4 Community Edition |
-| ----------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------- |
-| Storing Keyring in a File                                                                                         | Yes                          | Yes                         |
-| Storing Keyring in Hashicorp Vault                                                                                | Yes                          | Enterprise-Only             |
-| Encrypt InnoDB Data                                                                                               | Yes                          | Yes                         |
-| Encrypt InnoDB Logs                                                                                               | Yes                          | Yes                         |
-| Encrypt Built-In InnoDB Tablespaces (General, System, Undo, Temp)                                                 | Yes                          | Yes                         |
-| [Encrypt Binary Logs](https://docs.percona.com/percona-server/8.4/encrypt-binary-relay-log-files.md)              | Yes                          | No                          |
-| [Encrypt Temporary Files](https://docs.percona.com/percona-server/8.4/encrypt-temporary-files.md)                 | Yes                          | No                          |
-| [Enforce Encryption](https://docs.percona.com/percona-server/8.4/encrypt-tablespaces.md#default_table_encryption) | Yes                          | No                          |
+| Encryption Features                                                                                                             | Percona Server for MySQL 8.4 | MySQL 8.4 Community Edition |
+| ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------- |
+| Storing Keyring in a File                                                                                                       | Yes                          | Yes                         |
+| [Storing Keyring in an Encrypted Local File](https://docs.percona.com/percona-server/8.4/use-percona-keyring-encrypted-file.md) | Yes                          | Enterprise Only             |
+| Storing Keyring in Hashicorp Vault                                                                                              | Yes                          | Enterprise Only             |
+| Storing Keyring in Hashicorp Vault                                                                                              | Yes                          | Enterprise-Only             |
+| Encrypt InnoDB Data                                                                                                             | Yes                          | Yes                         |
+| Encrypt InnoDB Logs                                                                                                             | Yes                          | Yes                         |
+| Encrypt Built-In InnoDB Tablespaces (General, System, Undo, Temp)                                                               | Yes                          | Yes                         |
+| [Encrypt Binary Logs](https://docs.percona.com/percona-server/8.4/encrypt-binary-relay-log-files.md)                            | Yes                          | No                          |
+| [Encrypt Temporary Files](https://docs.percona.com/percona-server/8.4/encrypt-temporary-files.md)                               | Yes                          | No                          |
+| [Enforce Encryption](https://docs.percona.com/percona-server/8.4/encrypt-tablespaces.md#default_table_encryption)               | Yes                          | No                          |
 
 | Operational Improvements                                                                                                                                | Percona Server for MySQL 8.4 | MySQL 8.4 Community Edition |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------- |

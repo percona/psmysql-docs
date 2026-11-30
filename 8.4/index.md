@@ -2,7 +2,7 @@
 
 # Percona Server for MySQL 8.4 - Documentation
 
-This documentation is for Percona Server for MySQL 8.4 LTS, release 8.4.11-12 ([Release Notes](https://docs.percona.com/percona-server/8.4/release-notes/8.4.11-12.md)).
+This documentation is for Percona Server for MySQL 8.4 LTS, release 8.4.13-13 ([Release Notes](https://docs.percona.com/percona-server/8.4/release-notes/8.4.13-13.md)).
 
 Scope of this manual
 

@@ -26,7 +26,7 @@ Run the following command to find the CPU architecture, and select the matching 
 uname -m
 ```
 
-Generic binary tarballs are built for `x86_64`. If this command prints `aarch64`, Percona does not publish a tarball for that CPU. Use an [APT](https://docs.percona.com/percona-server/8.4/apt-repo.md) or [DNF](https://docs.percona.com/percona-server/8.4/yum-repo.md) package, a [Docker](https://docs.percona.com/percona-server/8.4/docker.md) image with the `8.4.11-12-arm64` tag, or [compile from source](https://docs.percona.com/percona-server/8.4/compile-percona-server.md).
+Generic binary tarballs are built for `x86_64`. If this command prints `aarch64`, Percona does not publish a tarball for that CPU. Use an [APT](https://docs.percona.com/percona-server/8.4/apt-repo.md) or [DNF](https://docs.percona.com/percona-server/8.4/yum-repo.md) package, a [Docker](https://docs.percona.com/percona-server/8.4/docker.md) image with the `8.4.13-arm64` tag, or [compile from source](https://docs.percona.com/percona-server/8.4/compile-percona-server.md).
 
 Ubuntu 26.04 reports glibc 2.43. Use the glibc 2.35 tarball on that release. The steps are on the [Install from a binary tarball](https://docs.percona.com/percona-server/8.4/binary-tarball-install.md) page.
 
@@ -34,15 +34,15 @@ The tarball links shared libraries from the operating system it was built on. Pa
 
 ## Binary tarball file name organization
 
-The following lists the platform and the associated full binary file name used by Percona Server for MySQL tar files 8.4.11-12.
+The following lists the platform and the associated full binary file name used by Percona Server for MySQL tar files 8.4.13-13.
 
 | Platform             | Percona Server for MySQL tarball name                  | glibc2 version |
 | -------------------- | ------------------------------------------------------ | -------------- |
-| Ubuntu 22.04         | Percona-Server-8.4.11-12-Linux.x86_64.glibc2.35.tar.gz | glibc2.35      |
-| Ubuntu 20.04         | Percona-Server-8.4.11-12-Linux.x86_64.glibc2.31.tar.gz | glibc2.31      |
-| Red Hat Enterprise 9 | Percona-Server-8.4.11-12-Linux.x86_64.glibc2.34.tar.gz | glibc2.34      |
-| Red Hat Enterprise 8 | Percona-Server-8.4.11-12-Linux.x86_64.glibc2.28.tar.gz | glibc2.28      |
-| Red Hat Enterprise 7 | Percona-Server-8.4.11-12-Linux.x86_64.glibc2.17.tar.gz | glibc2.17      |
+| Ubuntu 22.04         | Percona-Server-8.4.13-13-Linux.x86_64.glibc2.35.tar.gz | glibc2.35      |
+| Ubuntu 20.04         | Percona-Server-8.4.13-13-Linux.x86_64.glibc2.31.tar.gz | glibc2.31      |
+| Red Hat Enterprise 9 | Percona-Server-8.4.13-13-Linux.x86_64.glibc2.34.tar.gz | glibc2.34      |
+| Red Hat Enterprise 8 | Percona-Server-8.4.13-13-Linux.x86_64.glibc2.28.tar.gz | glibc2.28      |
+| Red Hat Enterprise 7 | Percona-Server-8.4.13-13-Linux.x86_64.glibc2.17.tar.gz | glibc2.17      |
 
 The types of files are as follows:
 

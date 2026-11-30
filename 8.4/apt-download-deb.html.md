@@ -4,35 +4,35 @@
 
 Download the packages from [Percona Product Downloads](https://www.percona.com/downloads) . If needed, [Instructions for the Percona Product Download](https://docs.percona.com/percona-server/8.4/download-instructions.md) are available.
 
-The following example downloads *Percona Server for MySQL* 8.4.11-12 release `x86_64` packages for Ubuntu 22.04:
+The following example downloads *Percona Server for MySQL* 8.4.13-13 release `x86_64` packages for Ubuntu 22.04:
 
 1. Use `wget` to download the tar file:
 
    The download filename includes a `<revision-identifier>` value. This value is *build-specific* and must be obtained from the [Percona Product Downloads](https://www.percona.com/downloads) page for the exact release you are installing. Select the product, version, and operating system, and find the link with the required `<revision identifier>` under the **Download all packages** button. For more details, see the [Instructions for Percona Product Downloads](https://docs.percona.com/percona-server/8.4/download-instructions.md).
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.11-12/binary/debian/jammy/x86_64/Percona-Server-8.4.11-12-<revision-identifier>-jammy-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.13-13/binary/debian/jammy/x86_64/Percona-Server-8.4.13-13-<revision-identifier>-jammy-x86_64-bundle.tar
    ```
 
 1. Unpack the download to get the packages:
 
    ```shell
-   tar xvf Percona-Server-8.4.11-12-<revision-identifier>-jammy-x86_64-bundle.tar
+   tar xvf Percona-Server-8.4.13-13-<revision-identifier>-jammy-x86_64-bundle.tar
    ```
 
    Expected output
 
    ```text
-   libperconaserverclient21_8.4.11-12-1.buster_amd64.deb
-   libperconaserverclient21-dev_8.4.11-12-1.buster_amd64.deb
-   percona-mysql-router_8.4.11-12-1.buster_amd64.deb
-   percona-server-client_8.4.11-12-1.buster_amd64.deb
-   percona-server-common_8.4.11-12-1.buster_amd64.deb
-   percona-server-dbg_8.4.11-12-1.buster_amd64.deb
-   percona-server-rocksdb_8.4.11-12-1.buster_amd64.deb
-   percona-server-server_8.4.11-12-1.buster_amd64.deb
-   percona-server-source_8.4.11-12-1.buster_amd64.deb
-   percona-server-test_8.4.11-12-1.buster_amd64.deb
+   libperconaserverclient21_8.4.13-13-1.buster_amd64.deb
+   libperconaserverclient21-dev_8.4.13-13-1.buster_amd64.deb
+   percona-mysql-router_8.4.13-13-1.buster_amd64.deb
+   percona-server-client_8.4.13-13-1.buster_amd64.deb
+   percona-server-common_8.4.13-13-1.buster_amd64.deb
+   percona-server-dbg_8.4.13-13-1.buster_amd64.deb
+   percona-server-rocksdb_8.4.13-13-1.buster_amd64.deb
+   percona-server-server_8.4.13-13-1.buster_amd64.deb
+   percona-server-source_8.4.13-13-1.buster_amd64.deb
+   percona-server-test_8.4.13-13-1.buster_amd64.deb
    ```
 
 1. Download the `percona-telemetry-agent` package for your distribution into the same directory. The `percona-server-server` package depends on it, but the bundle does not include it, and the distribution repositories do not provide it. For example, for Ubuntu 22.04:

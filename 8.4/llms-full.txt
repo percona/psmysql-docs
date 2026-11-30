@@ -8,7 +8,7 @@ Each page below is also available as markdown. For the documentation of all Perc
 
 # Percona Server for MySQL 8.4 - Documentation
 
-This documentation is for Percona Server for MySQL 8.4 LTS, release 8.4.11-12 ([Release Notes](https://docs.percona.com/percona-server/8.4/release-notes/8.4.11-12.md)).
+This documentation is for Percona Server for MySQL 8.4 LTS, release 8.4.13-13 ([Release Notes](https://docs.percona.com/percona-server/8.4/release-notes/8.4.13-13.md)).
 
 Scope of this manual
 
@@ -361,6 +361,7 @@ Percona Distribution for MySQL
 - [Upgrade strategies](https://docs.percona.com/percona-server/8.4/upgrade-strategies.md)
 - [Upgrade procedures for 8.4](https://docs.percona.com/percona-server/8.4/upgrade-procedures.md)
 - [Upgrading from plugins to components](https://docs.percona.com/percona-server/8.4/upgrade-components.md)
+- [Use the Percona encrypted keyring file component](https://docs.percona.com/percona-server/8.4/use-percona-keyring-encrypted-file.md)
 - [Use an APT repository to install Percona Server for MySQL 8.4](https://docs.percona.com/percona-server/8.4/apt-repo.md)
 - [Use Docker Compose and named volumes](https://docs.percona.com/percona-server/8.4/docker-compose.md)
 - [Use Percona Monitoring and Management (PMM) Advisors](https://docs.percona.com/percona-server/8.4/advisors.md)
@@ -7536,7 +7537,7 @@ Choose one of the following methods:
    ```yaml
    services:
      mysql:
-       image: percona/percona-server:8.4.11-12
+       image: percona/percona-server:8.4.13
        container_name: psmysql
        ports:
          - "3306:3306"
@@ -7549,7 +7550,7 @@ Choose one of the following methods:
      myvol:
    ```
 
-   To run the Docker ARM64 version of Percona Server for MySQL, use the `8.4.11-12-arm64` tag instead of `8.4.11-12` in the `image` line. If needed, you can replace the `secret` password with a [stronger password](#security-best-practices).
+   To run the Docker ARM64 version of Percona Server for MySQL, use the `8.4.13-arm64` tag instead of `8.4.13` in the `image` line. If needed, you can replace the `secret` password with a [stronger password](#security-best-practices).
 
 1. Start the container:
 
@@ -7569,29 +7570,29 @@ Choose one of the following methods:
 
 If you prefer to run the container manually, use the following. The command has the following options:
 
-| Option                             | Description                                                           |
-| ---------------------------------- | --------------------------------------------------------------------- |
-| `-d`                               | Runs the container in detached mode.                                  |
-| `-p 3306:3306`                     | Maps the container’s MySQL port (3306) to the same port on your host. |
-| `--name psmysql`                   | Container name (required for the connect step below).                 |
-| `-e MYSQL_ROOT_PASSWORD=secret`    | Sets the root password.                                               |
-| `-v myvol:/var/lib/mysql`          | Named volume for persistent storage.                                  |
-| `percona/percona-server:8.4.11-12` | Image and tag for the release.                                        |
+| Option                          | Description                                                           |
+| ------------------------------- | --------------------------------------------------------------------- |
+| `-d`                            | Runs the container in detached mode.                                  |
+| `-p 3306:3306`                  | Maps the container’s MySQL port (3306) to the same port on your host. |
+| `--name psmysql`                | Container name (required for the connect step below).                 |
+| `-e MYSQL_ROOT_PASSWORD=secret` | Sets the root password.                                               |
+| `-v myvol:/var/lib/mysql`       | Named volume for persistent storage.                                  |
+| `percona/percona-server:8.4.13` | Image and tag for the release.                                        |
 
-You must set at least one environment variable (for example `MYSQL_ROOT_PASSWORD`) or the instance refuses to initialize. For more on tags and images, see [percona/percona-server on the Docker Hub](https://hub.docker.com/r/percona/percona-server) . For ARM64, use the `8.4.11-12-arm64` tag instead of `8.4.11-12`.
+You must set at least one environment variable (for example `MYSQL_ROOT_PASSWORD`) or the instance refuses to initialize. For more on tags and images, see [percona/percona-server on the Docker Hub](https://hub.docker.com/r/percona/percona-server) . For ARM64, use the `8.4.13-arm64` tag instead of `8.4.13`.
 
 ```shell
 docker run -d -p 3306:3306 --name psmysql \
 --platform linux/amd64 \
 -e MYSQL_ROOT_PASSWORD=secret \
 -v myvol:/var/lib/mysql \
-percona/percona-server:8.4.11-12
+percona/percona-server:8.4.13
 ```
 
 Expected output
 
 ```text
-Unable to find image 'percona/percona-server:8.4.11-12' locally
+Unable to find image 'percona/percona-server:8.4.13' locally
 Pulling from percona/percona-server
 b902d6b6048a: Pull complete
 ...
@@ -7635,7 +7636,7 @@ Expected output
 ```text
 Welcome to the MySQL monitor.  Commands end with ; or \g.
 Your MySQL connection id is 10
-Server version: 8.4.11-12 Percona Server (GPL), Release 1, Revision 238b3c02
+Server version: 8.4.13 Percona Server (GPL), Release 1, Revision 238b3c02
 
 Copyright (c) 2009-2026 Percona LLC and/or its affiliates
 Copyright (c) 2000, 2026, Oracle and/or its affiliates.
@@ -8568,19 +8569,19 @@ If you installed Percona Server for MySQL using Docker, follow these steps:
 1. Remove the Docker image:
 
    ```shell
-   docker image rmi percona/percona-server:8.4.11-12
+   docker image rmi percona/percona-server:8.4.13
    ```
 
    If you are running the ARM64 version of Percona Server, use:
 
    ```shell
-   docker image rmi percona/percona-server:8.4.11-12-arm64
+   docker image rmi percona/percona-server:8.4.13-arm64
    ```
 
    Expected output
 
    ```text
-   Untagged: percona/percona-server:8.4.11-12
+   Untagged: percona/percona-server:8.4.13
    Untagged: percona/percona-server@sha256:4944f9b365e0dc88f41b3b704ff2a02d1459fd07763d7d1a444b263db8498e1f
    Deleted: sha256:b2588da614b1f382468fc9f44600863e324067a9cae57c204a30a2105d61d9d9
    ...
@@ -8820,7 +8821,7 @@ Do the following steps to select the software:
 1. Open [Percona Software Downloads](https://www.percona.com/downloads)
 1. Select a product, for example, Percona Server for MySQL
 1. In `Product Group`, select which product, for example, Percona Server 8.4
-1. In `Version`, select the version, for example, PERCONA-SERVER-8.4.11-12
+1. In `Version`, select the version, for example, PERCONA-SERVER-8.4.13-13
 1. In `Platform`, select the operating system, for example, DEBIAN GNU/LINUX 12.0 (“BOOKWORM”).
 
 The `Package Download Options` may mix `amd64` and `arm64` packages. Select the correct CPU architecture for your system.
@@ -9103,8 +9104,8 @@ If you wish to build your own Debian/Ubuntu (dpkg) packages of Percona Server fo
 Extract the source tarball:
 
 ```shell
-tar xfz Percona-Server-8.4.11-12-Linux.x86_64.ssl102.tar.gz
-cd Percona-Server-8.4.11-12
+tar xfz Percona-Server-8.4.13-13-Linux.x86_64.ssl102.tar.gz
+cd Percona-Server-8.4.13-13
 ```
 
 Copy the Debian packaging in the directory that Debian expects it to be in:
@@ -9128,7 +9129,7 @@ dpkg-buildpackage -S
 Use sbuild to build the binary package in a chroot:
 
 ```shell
-sbuild -d sid percona-server-8.4_8.4.11-12.dsc
+sbuild -d sid percona-server-8.4_8.4.13-13.dsc
 ```
 
 You can give different distribution options to `dch` and `sbuild` to build binary packages for all Debian and Ubuntu releases.
@@ -9141,35 +9142,35 @@ Note
 
 Download the packages from [Percona Product Downloads](https://www.percona.com/downloads) . If needed, [Instructions for the Percona Product Download](https://docs.percona.com/percona-server/8.4/download-instructions.md) are available.
 
-The following example downloads *Percona Server for MySQL* 8.4.11-12 release `x86_64` packages for Ubuntu 22.04:
+The following example downloads *Percona Server for MySQL* 8.4.13-13 release `x86_64` packages for Ubuntu 22.04:
 
 1. Use `wget` to download the tar file:
 
    The download filename includes a `<revision-identifier>` value. This value is *build-specific* and must be obtained from the [Percona Product Downloads](https://www.percona.com/downloads) page for the exact release you are installing. Select the product, version, and operating system, and find the link with the required `<revision identifier>` under the **Download all packages** button. For more details, see the [Instructions for Percona Product Downloads](https://docs.percona.com/percona-server/8.4/download-instructions.md).
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.11-12/binary/debian/jammy/x86_64/Percona-Server-8.4.11-12-<revision-identifier>-jammy-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.13-13/binary/debian/jammy/x86_64/Percona-Server-8.4.13-13-<revision-identifier>-jammy-x86_64-bundle.tar
    ```
 
 1. Unpack the download to get the packages:
 
    ```shell
-   tar xvf Percona-Server-8.4.11-12-<revision-identifier>-jammy-x86_64-bundle.tar
+   tar xvf Percona-Server-8.4.13-13-<revision-identifier>-jammy-x86_64-bundle.tar
    ```
 
    Expected output
 
    ```text
-   libperconaserverclient21_8.4.11-12-1.buster_amd64.deb
-   libperconaserverclient21-dev_8.4.11-12-1.buster_amd64.deb
-   percona-mysql-router_8.4.11-12-1.buster_amd64.deb
-   percona-server-client_8.4.11-12-1.buster_amd64.deb
-   percona-server-common_8.4.11-12-1.buster_amd64.deb
-   percona-server-dbg_8.4.11-12-1.buster_amd64.deb
-   percona-server-rocksdb_8.4.11-12-1.buster_amd64.deb
-   percona-server-server_8.4.11-12-1.buster_amd64.deb
-   percona-server-source_8.4.11-12-1.buster_amd64.deb
-   percona-server-test_8.4.11-12-1.buster_amd64.deb
+   libperconaserverclient21_8.4.13-13-1.buster_amd64.deb
+   libperconaserverclient21-dev_8.4.13-13-1.buster_amd64.deb
+   percona-mysql-router_8.4.13-13-1.buster_amd64.deb
+   percona-server-client_8.4.13-13-1.buster_amd64.deb
+   percona-server-common_8.4.13-13-1.buster_amd64.deb
+   percona-server-dbg_8.4.13-13-1.buster_amd64.deb
+   percona-server-rocksdb_8.4.13-13-1.buster_amd64.deb
+   percona-server-server_8.4.13-13-1.buster_amd64.deb
+   percona-server-source_8.4.13-13-1.buster_amd64.deb
+   percona-server-test_8.4.13-13-1.buster_amd64.deb
    ```
 
 1. Download the `percona-telemetry-agent` package for your distribution into the same directory. The `percona-server-server` package depends on it, but the bundle does not include it, and the distribution repositories do not provide it. For example, for Ubuntu 22.04:
@@ -9580,20 +9581,20 @@ Download the packages from [Percona Product Downloads](https://www.percona.com/d
 
 The RPM builds for *RHEL* 8 and *RHEL* 9 contain ARM packages with the aarch64.rpm extension. This means that Percona Server for MySQL is available for users on ARM-based systems.
 
-The following example downloads *Percona Server for MySQL* 8.4.11-12 release `x86_64` packages for *RHEL* 8.
+The following example downloads *Percona Server for MySQL* 8.4.13-13 release `x86_64` packages for *RHEL* 8.
 
 1. Use `wget` to download the tar file.
 
    The download filename includes a `<revision-identifier>` value. This value is *build-specific* and must be obtained from the [Percona Product Downloads](https://www.percona.com/downloads) page for the exact release you are installing. Select the product, version, and operating system, and find the link with the required `<revision identifier>` under the **Download all packages** button. For more details, see the [Instructions for Percona Product Downloads](https://docs.percona.com/percona-server/8.4/download-instructions.md).
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.11-12/binary/redhat/8/x86_64/Percona-Server-8.4.11-12-<revision identifier>-el8-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.13-13/binary/redhat/8/x86_64/Percona-Server-8.4.13-13-<revision identifier>-el8-x86_64-bundle.tar
    ```
 
 1. Unpack the bundle to get the packages:
 
    ```shell
-   tar xvf Percona-Server-8.4.11-12-<revision identifier>-el8-x86_64-bundle.tar
+   tar xvf Percona-Server-8.4.13-13-<revision identifier>-el8-x86_64-bundle.tar
    ```
 
 1. To view a list of packages, run the following command:
@@ -9607,23 +9608,23 @@ The following example downloads *Percona Server for MySQL* 8.4.11-12 release `x8
    Expected output
 
    ```text
-   percona-icu-data-files-8.4.11-12.1.el8.x86_64.rpm
-   percona-mysql-router-8.4.11-12.1.el8.x86_64.rpm
-   percona-mysql-router-debuginfo-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-client-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-client-debuginfo-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-debuginfo-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-debugsource-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-devel-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-rocksdb-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-rocksdb-debuginfo-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-server-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-server-debuginfo-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-shared-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-shared-compat-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-shared-debuginfo-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-test-8.4.11-12.1.el8.x86_64.rpm
-   percona-server-test-debuginfo-8.4.11-12.1.el8.x86_64.rpm
+   percona-icu-data-files-8.4.13-13.1.el8.x86_64.rpm
+   percona-mysql-router-8.4.13-13.1.el8.x86_64.rpm
+   percona-mysql-router-debuginfo-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-client-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-client-debuginfo-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-debuginfo-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-debugsource-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-devel-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-rocksdb-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-rocksdb-debuginfo-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-server-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-server-debuginfo-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-shared-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-shared-compat-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-shared-debuginfo-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-test-8.4.13-13.1.el8.x86_64.rpm
+   percona-server-test-debuginfo-8.4.13-13.1.el8.x86_64.rpm
    ```
 
 1. Install `jemalloc` with the following command, if needed. See [When to install jemalloc](#when-to-install-jemalloc) for guidance:
@@ -9647,7 +9648,7 @@ The following example downloads *Percona Server for MySQL* 8.4.11-12 release `x8
 1. Install the packages with `dnf localinstall`. Unlike `rpm -ivh`, `dnf` also installs the required packages from your distribution repositories, for example, `libaio` and `libatomic`:
 
    ```shell
-   sudo dnf localinstall ./percona-server-server-8.4.11-12.1.el8.x86_64.rpm ./percona-server-client-8.4.11-12.1.el8.x86_64.rpm ./percona-server-shared-8.4.11-12.1.el8.x86_64.rpm ./percona-icu-data-files-8.4.11-12.1.el8.x86_64.rpm ./percona-telemetry-agent-*.rpm
+   sudo dnf localinstall ./percona-server-server-8.4.13-13.1.el8.x86_64.rpm ./percona-server-client-8.4.13-13.1.el8.x86_64.rpm ./percona-server-shared-8.4.13-13.1.el8.x86_64.rpm ./percona-icu-data-files-8.4.13-13.1.el8.x86_64.rpm ./percona-telemetry-agent-*.rpm
    ```
 
    Note
@@ -9754,7 +9755,7 @@ For all other cases, use [APT](https://docs.percona.com/percona-server/8.4/apt-r
 
 This page installs the glibc 2.35 tarball on Ubuntu 26.04 (`x86_64`). For other operating systems, select a tarball on the [binary tarball file names](https://docs.percona.com/percona-server/8.4/binary-tarball-names.md) page. Package names for other libraries are on the [Operating system libraries](https://docs.percona.com/percona-server/8.4/os-libraries.md) page.
 
-Generic binary tarballs are built for `x86_64`. Percona publishes ARM64 (`aarch64`) builds as [APT](https://docs.percona.com/percona-server/8.4/apt-repo.md) and [DNF](https://docs.percona.com/percona-server/8.4/yum-repo.md) packages, as [Docker](https://docs.percona.com/percona-server/8.4/docker.md) images (use the `8.4.11-12-arm64` tag), and as [source](https://docs.percona.com/percona-server/8.4/compile-percona-server.md) that you can compile on the target host.
+Generic binary tarballs are built for `x86_64`. Percona publishes ARM64 (`aarch64`) builds as [APT](https://docs.percona.com/percona-server/8.4/apt-repo.md) and [DNF](https://docs.percona.com/percona-server/8.4/yum-repo.md) packages, as [Docker](https://docs.percona.com/percona-server/8.4/docker.md) images (use the `8.4.13-arm64` tag), and as [source](https://docs.percona.com/percona-server/8.4/compile-percona-server.md) that you can compile on the target host.
 
 ## Install on Ubuntu 26.04
 
@@ -9794,8 +9795,8 @@ Generic binary tarballs are built for `x86_64`. Percona publishes ARM64 (`aarch6
 1. Download the tarball and its checksum file:
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.11-12/binary/tarball/Percona-Server-8.4.11-12-Linux.x86_64.glibc2.35.tar.gz
-   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.11-12/binary/tarball/Percona-Server-8.4.11-12-Linux.x86_64.glibc2.35.tar.gz.sha256sum
+   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.13-13/binary/tarball/Percona-Server-8.4.13-13-Linux.x86_64.glibc2.35.tar.gz
+   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.13-13/binary/tarball/Percona-Server-8.4.13-13-Linux.x86_64.glibc2.35.tar.gz.sha256sum
    ```
 
    Expected output
@@ -9814,7 +9815,7 @@ Generic binary tarballs are built for `x86_64`. Percona publishes ARM64 (`aarch6
 1. Verify the tarball:
 
    ```shell
-   sha256sum -c Percona-Server-8.4.11-12-Linux.x86_64.glibc2.35.tar.gz.sha256sum
+   sha256sum -c Percona-Server-8.4.13-13-Linux.x86_64.glibc2.35.tar.gz.sha256sum
    ```
 
    Expected output
@@ -9826,8 +9827,8 @@ Generic binary tarballs are built for `x86_64`. Percona publishes ARM64 (`aarch6
 1. Extract the tarball and create the `/usr/local/mysql` link:
 
    ```shell
-   sudo tar -xzf Percona-Server-8.4.11-12-Linux.x86_64.glibc2.35.tar.gz -C /usr/local
-   sudo ln -s /usr/local/Percona-Server-8.4.11-12-Linux.x86_64.glibc2.35 /usr/local/mysql
+   sudo tar -xzf Percona-Server-8.4.13-13-Linux.x86_64.glibc2.35.tar.gz -C /usr/local
+   sudo ln -s /usr/local/Percona-Server-8.4.13-13-Linux.x86_64.glibc2.35 /usr/local/mysql
    ```
 
    Expected output
@@ -9985,7 +9986,7 @@ Run the following command to find the CPU architecture, and select the matching 
 uname -m
 ```
 
-Generic binary tarballs are built for `x86_64`. If this command prints `aarch64`, Percona does not publish a tarball for that CPU. Use an [APT](https://docs.percona.com/percona-server/8.4/apt-repo.md) or [DNF](https://docs.percona.com/percona-server/8.4/yum-repo.md) package, a [Docker](https://docs.percona.com/percona-server/8.4/docker.md) image with the `8.4.11-12-arm64` tag, or [compile from source](https://docs.percona.com/percona-server/8.4/compile-percona-server.md).
+Generic binary tarballs are built for `x86_64`. If this command prints `aarch64`, Percona does not publish a tarball for that CPU. Use an [APT](https://docs.percona.com/percona-server/8.4/apt-repo.md) or [DNF](https://docs.percona.com/percona-server/8.4/yum-repo.md) package, a [Docker](https://docs.percona.com/percona-server/8.4/docker.md) image with the `8.4.13-arm64` tag, or [compile from source](https://docs.percona.com/percona-server/8.4/compile-percona-server.md).
 
 Ubuntu 26.04 reports glibc 2.43. Use the glibc 2.35 tarball on that release. The steps are on the [Install from a binary tarball](https://docs.percona.com/percona-server/8.4/binary-tarball-install.md) page.
 
@@ -9993,15 +9994,15 @@ The tarball links shared libraries from the operating system it was built on. Pa
 
 ## Binary tarball file name organization
 
-The following lists the platform and the associated full binary file name used by Percona Server for MySQL tar files 8.4.11-12.
+The following lists the platform and the associated full binary file name used by Percona Server for MySQL tar files 8.4.13-13.
 
 | Platform             | Percona Server for MySQL tarball name                  | glibc2 version |
 | -------------------- | ------------------------------------------------------ | -------------- |
-| Ubuntu 22.04         | Percona-Server-8.4.11-12-Linux.x86_64.glibc2.35.tar.gz | glibc2.35      |
-| Ubuntu 20.04         | Percona-Server-8.4.11-12-Linux.x86_64.glibc2.31.tar.gz | glibc2.31      |
-| Red Hat Enterprise 9 | Percona-Server-8.4.11-12-Linux.x86_64.glibc2.34.tar.gz | glibc2.34      |
-| Red Hat Enterprise 8 | Percona-Server-8.4.11-12-Linux.x86_64.glibc2.28.tar.gz | glibc2.28      |
-| Red Hat Enterprise 7 | Percona-Server-8.4.11-12-Linux.x86_64.glibc2.17.tar.gz | glibc2.17      |
+| Ubuntu 22.04         | Percona-Server-8.4.13-13-Linux.x86_64.glibc2.35.tar.gz | glibc2.35      |
+| Ubuntu 20.04         | Percona-Server-8.4.13-13-Linux.x86_64.glibc2.31.tar.gz | glibc2.31      |
+| Red Hat Enterprise 9 | Percona-Server-8.4.13-13-Linux.x86_64.glibc2.34.tar.gz | glibc2.34      |
+| Red Hat Enterprise 8 | Percona-Server-8.4.13-13-Linux.x86_64.glibc2.28.tar.gz | glibc2.28      |
+| Red Hat Enterprise 7 | Percona-Server-8.4.13-13-Linux.x86_64.glibc2.17.tar.gz | glibc2.17      |
 
 The types of files are as follows:
 
@@ -10108,13 +10109,13 @@ On Ubuntu 24.04 and later, `libaio1t64` provides `libaio.so.1t64`. The DEB packa
 Fetch and extract the source tarball. For example:
 
 ```shell
-wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.11-12/binary/tarball/Percona-Server-8.4.11-12-Linux.x86_64.glibc2.35.tar.gz
+wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.13-13/binary/tarball/Percona-Server-8.4.13-13-Linux.x86_64.glibc2.35.tar.gz
 ```
 
 Unpack the download to get the packages:
 
 ```shell
-tar xfz Percona-Server-8.4.11-12-Linux.x86_64.glibc2.35.tar.gz
+tar xfz Percona-Server-8.4.13-13-Linux.x86_64.glibc2.35.tar.gz
 ```
 
 To complete the installation, follow the instructions in [Compile Percona Server for MySQL from Source](https://docs.percona.com/percona-server/8.4/compile-percona-server.md).
@@ -10210,13 +10211,13 @@ Expected output
 
 ```text
 Initializing database
-2022-09-07T15:20:03.158128Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.4.11-12) initializing of server in progress as process 15
+2022-09-07T15:20:03.158128Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.4.13-13) initializing of server in progress as process 15
 2022-09-07T15:20:03.167764Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
 2022-09-07T15:20:03.530600Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
 2022-09-07T15:20:04.367600Z 0 [Warning] [MY-013829] [Server] Missing data directory for ICU regular expressions: /usr/lib64/mysql/private/.
 ...
 2022-09-07T15:20:13.706090Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/lib/mysql/mysqlx.sock
-2022-09-07T15:20:13.706136Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.11-12'  socket: '/var/lib/mysql/mysql.sock'  port: 3306  Percona Server (GPL), Release 21, Revision c59f87d2854.
+2022-09-07T15:20:13.706136Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13-13'  socket: '/var/lib/mysql/mysql.sock'  port: 3306  Percona Server (GPL), Release 21, Revision c59f87d2854.
 ```
 
 You can access the server when you see the `ready for connections` information in the log.
@@ -10296,7 +10297,7 @@ Expected output
 mysql: [Warning] Using a password on the command line interface can be insecure.
 Welcome to the MySQL monitor.  Commands end with ; or \g.
 Your MySQL connection id is 8
-Server version: 8.4.11-12 Percona Server (GPL), Release 21, Revision c59f87d2854
+Server version: 8.4.13-13 Percona Server (GPL), Release 21, Revision c59f87d2854
 
 Copyright (c) 2009-2022 Percona LLC and/or its affiliates
 Copyright (c) 2000, 2022, Oracle and/or its affiliates.
@@ -10426,9 +10427,9 @@ Expected output
  "Env": [
                 "MYSQL_ROOT_PASSWORD=root",
                 "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-                "PS_VERSION=8.4.11-12",
+                "PS_VERSION=8.4.13-13",
                 "OS_VER=el8",
-                "FULL_PERCONA_VERSION=8.4.11-12.el8"
+                "FULL_PERCONA_VERSION=8.4.13-13.el8"
                ]
 ...
 ```
@@ -11206,7 +11207,7 @@ Complete these checks before starting the upgrade process.
 - If you run the MySQL Shell upgrade checker, pass your configuration file with `--config-path`. Without this option, the checker does not check the configuration file:
 
   ```shell
-  mysqlsh -- util check-for-server-upgrade root@localhost:3306 --target-version=8.4.11-12 --config-path=/etc/my.cnf
+  mysqlsh -- util check-for-server-upgrade root@localhost:3306 --target-version=8.4.13 --config-path=/etc/my.cnf
   ```
 
   On Debian and Ubuntu, the server configuration is in `/etc/mysql/mysql.conf.d/mysqld.cnf`.
@@ -11646,16 +11647,16 @@ Use this method when you cannot use repositories or need to install from manuall
    - `percona-server-common`
    - `libperconaserverclient21`
 
-   The following example downloads Percona Server for MySQL 8.4.11-12 packages for Debian 12.0:
+   The following example downloads Percona Server for MySQL 8.4.13-13 packages for Debian 12.0:
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.11-12/binary/debian/bookworm/x86_64/Percona-Server-8.4.11-12-r57878ff8-bookworm-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.13-13/binary/debian/bookworm/x86_64/Percona-Server-8.4.13-13-r57878ff8-bookworm-x86_64-bundle.tar
    ```
 
 1. Unpack the bundle to get the packages:
 
    ```shell
-   tar xvf Percona-Server-8.4.11-12-r57878ff8-bookworm-x86_64-bundle.tar
+   tar xvf Percona-Server-8.4.13-13-r57878ff8-bookworm-x86_64-bundle.tar
    ```
 
    After you unpack the bundle, you should see the following packages:
@@ -11667,16 +11668,16 @@ Use this method when you cannot use repositories or need to install from manuall
    Expected output
 
    ```text
-   libperconaserverclient21-dev_8.4.11-12.bookworm_amd64.deb
-   percona-server-dbg_8.4.11-12.bookworm_amd64.deb
-   libperconaserverclient21_8.4.11-12.bookworm_amd64.deb      
-   percona-server-rocksdb_8.4.11-12.bookworm_amd64.deb
-   percona-mysql-router_8.4.11-12.bookworm_amd64.deb
-   percona-server-server_8.4.11-12.bookworm_amd64.deb
-   percona-server-client_8.4.11-12.bookworm_amd64.deb
-   percona-server-source_8.4.11-12.bookworm_amd64.deb
-   percona-server-common_8.4.11-12.bookworm_amd64.deb
-   percona-server-test_8.4.11-12.bookworm_amd64.deb
+   libperconaserverclient21-dev_8.4.13-13.bookworm_amd64.deb
+   percona-server-dbg_8.4.13-13.bookworm_amd64.deb
+   libperconaserverclient21_8.4.13-13.bookworm_amd64.deb      
+   percona-server-rocksdb_8.4.13-13.bookworm_amd64.deb
+   percona-mysql-router_8.4.13-13.bookworm_amd64.deb
+   percona-server-server_8.4.13-13.bookworm_amd64.deb
+   percona-server-client_8.4.13-13.bookworm_amd64.deb
+   percona-server-source_8.4.13-13.bookworm_amd64.deb
+   percona-server-common_8.4.13-13.bookworm_amd64.deb
+   percona-server-test_8.4.13-13.bookworm_amd64.deb
    ```
 
 1. Install Percona Server for MySQL:
@@ -11685,11 +11686,11 @@ Use this method when you cannot use repositories or need to install from manuall
    sudo dpkg -i *.deb
    ```
 
-   This command installs the packages from the bundle. Another option is to download or specify only the packages you need for running Percona Server for MySQL installation (`libperconaserverclient21_8.4.11-12.bookworm_amd64.deb`, `percona-server-client_8.4.11-12.bookworm_amd64.deb`, `percona-server-common_8.4.11-12.bookworm_amd64.deb`, and `percona-server-server_8.4.11-12.bookworm_amd64.deb`).
+   This command installs the packages from the bundle. Another option is to download or specify only the packages you need for running Percona Server for MySQL installation (`libperconaserverclient21_8.4.13-13.bookworm_amd64.deb`, `percona-server-client_8.4.13-13.bookworm_amd64.deb`, `percona-server-common_8.4.13-13.bookworm_amd64.deb`, and `percona-server-server_8.4.13-13.bookworm_amd64.deb`).
 
    Warning
 
-   When installing packages manually, you must resolve all the dependencies and install missing packages yourself. At least the following packages should be installed before installing Percona Server for MySQL 8.4.11-12: * `libmecab2` * `libjemalloc1` * `zlib1g-dev` * `libaio1`
+   When installing packages manually, you must resolve all the dependencies and install missing packages yourself. At least the following packages should be installed before installing Percona Server for MySQL 8.4.13-13: * `libmecab2` * `libjemalloc1` * `zlib1g-dev` * `libaio1`
 
 1. The mysqld binary automatically runs the upgrade process if needed. To find more information, see [MySQL Upgrade Process](https://dev.mysql.com/doc/refman/8.4/en/upgrading-what-is-upgraded.html) .
 
@@ -11699,7 +11700,7 @@ Use this method when you cannot use repositories or need to install from manuall
    sudo service mysql restart
    ```
 
-After the service has been successfully restarted, use the new Percona Server for MySQL 8.4.11-12.
+After the service has been successfully restarted, use the new Percona Server for MySQL 8.4.13-13.
 
 **Red Hat-derived distributions**
 
@@ -11712,10 +11713,10 @@ After the service has been successfully restarted, use the new Percona Server fo
    Expected output
 
    ```text
-   percona-server-shared-8.4.11-12.el9.x86_64
-   percona-server-shared-compat-8.4.11-12.el9.x86_64
-   percona-server-client-8.4.11-12.el9.x86_64
-   percona-server-server-8.4.11-12.el9.x86_64
+   percona-server-shared-8.4.13-13.el9.x86_64
+   percona-server-shared-compat-8.4.13-13.el9.x86_64
+   percona-server-client-8.4.13-13.el9.x86_64
+   percona-server-server-8.4.13-13.el9.x86_64
    ```
 
    You may have the `shared-compat` package, which is required for compatibility.
@@ -11734,16 +11735,16 @@ After the service has been successfully restarted, use the new Percona Server fo
    rpm -qa | grep '^mysql-' | xargs rpm -e --nodeps
    ```
 
-1. Download the packages of the desired series for your architecture from the [download page](https://www.percona.com/downloads) . The easiest way is to download the bundle which contains all the packages. The following example downloads Percona Server for MySQL 8.4.11-12 packages for RHEL 9:
+1. Download the packages of the desired series for your architecture from the [download page](https://www.percona.com/downloads) . The easiest way is to download the bundle which contains all the packages. The following example downloads Percona Server for MySQL 8.4.13-13 packages for RHEL 9:
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.11-12/binary/redhat/9/x86_64/Percona-Server-8.4.11-12-r9927a2fb-el9-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.13-13/binary/redhat/9/x86_64/Percona-Server-8.4.13-13-r9927a2fb-el9-x86_64-bundle.tar
    ```
 
 1. Unpack the bundle to get the packages:
 
    ```shell
-   tar xvf Percona-Server-8.4.11-12-r9927a2fb-el9-x86_64-bundle.tar
+   tar xvf Percona-Server-8.4.13-13-r9927a2fb-el9-x86_64-bundle.tar
    ```
 
    After you unpack the bundle, you should see the following packages:
@@ -11755,13 +11756,13 @@ After the service has been successfully restarted, use the new Percona Server fo
 1. Install Percona Server for MySQL:
 
    ```shell
-   sudo rpm -ivh percona-server-server-8.4.11-12.el9.x86_64.rpm \
-   percona-server-client-8.4.11-12.el9.x86_64.rpm \
-   percona-server-shared-8.4.11-12.el9.x86_64.rpm \
-   percona-server-shared-compat-8.4.11-12.el9.x86_64.rpm
+   sudo rpm -ivh percona-server-server-8.4.13-13.el9.x86_64.rpm \
+   percona-server-client-8.4.13-13.el9.x86_64.rpm \
+   percona-server-shared-8.4.13-13.el9.x86_64.rpm \
+   percona-server-shared-compat-8.4.13-13.el9.x86_64.rpm
    ```
 
-   This command installs only packages required to run the Percona Server for MySQL 8.4.11-12.
+   This command installs only packages required to run the Percona Server for MySQL 8.4.13-13.
 
    You can install all the packages (for debugging, testing, etc.) with:
 
@@ -11785,7 +11786,7 @@ After the service has been successfully restarted, use the new Percona Server fo
    sudo service mysql restart
    ```
 
-After the service has been successfully restarted, you can use the new Percona Server for MySQL 8.4.11-12.
+After the service has been successfully restarted, you can use the new Percona Server for MySQL 8.4.13-13.
 
 ## Post-upgrade validation
 
@@ -12665,9 +12666,9 @@ Expected output
 
 ```text
 Enter password:
-mysql Ver 8.4.11-12 for debian-linux-gnu on x86_64 (Percona Server (GPL), Release '10', Revision 'f446c04')
+mysql Ver 8.4.13-13 for debian-linux-gnu on x86_64 (Percona Server (GPL), Release '10', Revision 'f446c04')
 ...
-Server version      8.4.11-12
+Server version      8.4.13-13
 Protocol version    10
 Connection          Localhost via UNIX socket
 UNIX socket         /var/run/mysqld/mysqld.sock
@@ -13304,7 +13305,7 @@ Add the mysqld profile with the following procedure:
 1. Download the current version of the AppArmor:
 
    ```shell
-   $ wget https://raw.githubusercontent.com/percona/percona-server/release-8.4.11-12/build-ps/debian/percona-server-server.install
+   $ wget https://raw.githubusercontent.com/percona/percona-server/release-8.4.13-13/build-ps/debian/percona-server-server.install
    ```
 
    Expected output
@@ -22322,6 +22323,8 @@ Percona Server supports the following keyring components:
 
 [Use the keyring file component](https://docs.percona.com/percona-server/8.4/use-keyring-file.md)
 
+[Use the Percona encrypted keyring file component](https://docs.percona.com/percona-server/8.4/use-percona-keyring-encrypted-file.md)
+
 [Use the keyring vault component](https://docs.percona.com/percona-server/8.4/use-keyring-vault-component.md)
 
 [Use the Key Management Interoperability Protocol (KMIP)](https://docs.percona.com/percona-server/8.4/using-kmip.md)
@@ -22630,36 +22633,42 @@ The keyring remains loaded and the keyring files on disk are unchanged. To remov
 
 # Use the keyring file component
 
-The `keyring_file` component is part of the component-based MySQL infrastructure which extends the server capabilities.
+The `component_keyring_file` component stores encryption keys in a local file on the server filesystem. Percona Server for MySQL uses this component for [data at rest encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md), including InnoDB tablespace encryption and encrypted redo and undo logs. Other server features that need a keyring, such as the audit log filter component, can also use it.
+
+For a password-protected encrypted keyring file, see [Use the Percona encrypted keyring file component](https://docs.percona.com/percona-server/8.4/use-percona-keyring-encrypted-file.md) (`component_percona_keyring_encrypted_file`).
+
+In Percona Server for MySQL 8.4, the supported keyring model is component-based. The legacy `keyring_file` plugin is not available.
 
 Important
 
-Percona Server for MySQL 8.4 does not support the `keyring_file` plugin.
+Percona Server for MySQL 8.4 does not support the `keyring_file` plugin. Use `component_keyring_file` instead.
 
-See the MySQL documentation on the [component installation](https://dev.mysql.com/doc/refman/8.4/en/keyring-component-installation.html) and on the [keyring_file component usage](https://dev.mysql.com/doc/refman/8.4/en/keyring-file-component.html) for more information.
+Enable only one keyring at a time. Do not load legacy keyring plugins (such as `keyring_file` or `keyring_vault`) together with a keyring component.
 
-Install a keyring component through a manifest file. During startup, the server reads the manifest. Each component reads a corresponding configuration file during initialization.
+If you already have data encrypted with a legacy keyring plugin, plan a migration before switching to the component keyring. Keys and encrypted data from the old plugin are not readable by the new component without migration. See [Upgrade components](https://docs.percona.com/percona-server/8.4/upgrade-components.md) and [Get Started with component keyring](https://docs.percona.com/percona-server/8.4/quickstart-component-keyring.md).
 
-Do not load keyring components with either of the following methods:
+For a step-by-step setup walkthrough, see [Get Started with component keyring](https://docs.percona.com/percona-server/8.4/quickstart-component-keyring.md).
 
-| Method                        | Why it fails                                                                                              |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `--early-plugin-load` option  | Loads plugins only, not components                                                                        |
-| `INSTALL COMPONENT` statement | Registers components in the `mysql.component` table, which the server loads after `InnoDB` initialization |
+A keyring component loads at server startup from a manifest file. The component reads a JSON configuration file during initialization. Do not load a keyring component with `INSTALL COMPONENT`. InnoDB needs the keyring before the `mysql.component` table is available.
 
-Components that `InnoDB` requires at startup must load earlier.
+## Available keyring components
 
-Create a global manifest file named `mysqld.my` in the installation directory. Optionally, create a local manifest file with the same name in a data directory.
+Percona Server provides the following keyring components:
 
-To install a keyring component, complete the following steps:
+| Component                 | Backend                                                |
+| ------------------------- | ------------------------------------------------------ |
+| `component_keyring_file`  | Local file on disk                                     |
+| `component_keyring_kmip`  | Key Management Interoperability Protocol (KMIP) server |
+| `component_keyring_kms`   | Cloud Key Management Service (KMS)                     |
+| `component_keyring_vault` | HashiCorp Vault                                        |
 
-1. Write a manifest in valid JSON format
+Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a `.cnf`
 
-Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a `.cnf` extension. For example, `component_keyring_vault` reads `component_keyring_vault.cnf`.
+Create a global manifest file named `mysqld.my` in the directory that contains the `mysqld` binary. For multiple instances on one host, create a local manifest file with the same name in each data directory.
+
+If the manifest file does not exist, the server does not load the keyring component. During startup, the server reads the global manifest from the installation directory. The global manifest can list the component directly or point to a local manifest in the data directory.
 
 ## Manifest files
-
-### Manifest fields
 
 The manifest is a JavaScript Object Notation (JSON) object with the following fields:
 
@@ -22753,7 +22762,7 @@ The query returns one row per status field. The `Component_status` field reports
 
 ### Rotate the master key
 
-The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence to limit the volume of data wrapped by any single master key.
+The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence. Scheduled rotation limits the volume of data wrapped by any single master key. See [Data at Rest Encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md) for the role of the master key.
 
 Run the following statement to rotate the master key:
 
@@ -22808,77 +22817,217 @@ Warning
 
 Configure exactly one keyring per server instance. Percona Server does not support multiple keyring plugins, multiple keyring components, or any combination of plugin and component. Such configurations risk data loss.
 
-An example of a manifest and a configuration file is the following:
+## Manifest file
 
-An example of `./bin/mysqld.my`:
+The manifest tells the server to load `component_keyring_file` at startup. Create a file named `mysqld.my` in JSON format.
 
-```json
-{
-    "components": "file://component_keyring_file"
-}
-```
+The server reads a global manifest from the directory that contains the `mysqld` binary. The path depends on your install method. Package installs on Linux often use `/usr/sbin/mysqld.my`. Tarball installs, containers, and custom builds may use another directory. Confirm the `mysqld` binary location before you create the manifest. You can also use a local manifest in the data directory when multiple instances on the same host need different keyring components.
 
-An example of `/lib/plugin/component_keyring_file.cnf`:
+The following example is a global manifest file that does not use local manifests:
 
 ```json
 {
-    "path": "/var/lib/mysql-keyring/keyring_file", "read_only": false
+  "read_local_manifest": false,
+  "components": "file://component_keyring_file"
 }
 ```
 
-## Verify the keyring component
+The following is an example of a global manifest file that points to a local manifest file:
 
-After you start Percona Server for MySQL, confirm that the keyring component loaded and initialized. Query the `performance_schema.keyring_component_status` table:
+```json
+{
+  "read_local_manifest": true
+}
+```
+
+The following is an example of a local manifest file:
+
+```json
+{
+  "components": "file://component_keyring_file"
+}
+```
+
+When `read_local_manifest` is `true`, the global manifest contains only that setting. The server reads the component list from `mysqld.my` in the data directory.
+
+After you create or change a manifest, restart the server. Loading a keyring component from a manifest is not supported at runtime with `INSTALL COMPONENT`; InnoDB needs the keyring during startup.
+
+## Configuration file
+
+The component reads settings from a JSON configuration file named `component_keyring_file.cnf`.
+
+By default, the global configuration file is in the plugin directory. Confirm the path with:
+
+```sql
+SELECT @@plugin_dir;
+```
+
+Typical locations are `/usr/lib64/mysql/plugin` on RHEL-style systems and `/usr/lib/mysql/plugin` on Debian and Ubuntu.
+
+You can also place a local configuration file in the data directory when `read_local_config` is enabled in the global file. This pattern is useful when several server instances share one installation but need separate keyring files.
+
+The configuration settings are either in a global configuration file or a local configuration file.
+
+The `component_keyring_file.cnf` file supports the following options:
+
+- `read_local_config` [optional] — use only in the global configuration file. Indicates whether the component should read configuration from a local file in the data directory. Allowed values are `true` or `false`. If you omit this option, the component uses only the global configuration file.
+
+  When `read_local_config` appears in the global file along with other items, the component evaluates it first:
+
+  - `false` — the component uses the other items in the global file and ignores the local configuration file.
+  - `true` — the component ignores the other items in the global file and reads the local configuration file instead.
+
+- `path` — the full path to the keyring data file. The component creates this file on first use if it does not exist. The directory must exist and be writable by the MySQL server user. Use a dedicated directory with restricted permissions, not the data directory itself.
+
+- `read_only` [optional] — when `true`, the keyring cannot be modified at runtime (no new keys and no key removal). The default is `false`. Set `read_only` to `true` on replicas or read-only nodes where keys should not change.
+
+Example of a configuration file in JSON format
+
+```json
+{
+  "path": "/var/lib/mysql-keyring/component_keyring_file",
+  "read_only": false
+}
+```
+
+Protect the keyring data file
+
+The file at `path` holds the keys that decrypt your data. Restrict filesystem access to the keyring directory and include the keyring file in your backup and restore procedures.
+
+If the keyring file is lost, corrupted, or replaced, encrypted tablespaces, redo logs, and undo logs that depend on those keys are **unrecoverable**. Do not delete or manually edit the keyring file to rotate keys. Use [Rotate the master encryption key](https://docs.percona.com/percona-server/8.4/rotate-master-key.md) instead.
+
+## Verify the component is loaded
+
+After a restart, confirm that the keyring is active:
 
 ```sql
 SELECT * FROM performance_schema.keyring_component_status;
 ```
 
-The query returns one row for each status key that the loaded component reports. The `Component_status` row indicates the result of initialization:
+When the component loaded successfully, the result includes:
 
-| `Component_status` value | Meaning                                                                               | Recovery                                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `Active`                 | The component loaded and initialized successfully                                     | None                                                                                                  |
-| `Disabled`               | The component loaded but failed to initialize, typically due to a configuration error | Review the server error log, correct the configuration file, then run `ALTER INSTANCE RELOAD KEYRING` |
+| STATUS_KEY       | Expected value                                   |
+| ---------------- | ------------------------------------------------ |
+| Component_name   | `component_keyring_file`                         |
+| Component_status | `Active`                                         |
+| Data_file        | The `path` value from your configuration file    |
+| Read_only        | `Yes` or `No`, matching your `read_only` setting |
 
-If a keyring component fails to load entirely, the server does not start. Check the server error log for diagnostic messages.
+Example:
 
-For the complete list of status keys that each component reports, see [keyring_component_status Table](https://dev.mysql.com/doc/refman/%7B%7Bvers%7D%7D/en/performance-schema-keyring-component-status-table.html) in the MySQL Reference Manual.
+```text
++---------------------+-----------------------------------------------+
+| STATUS_KEY          | STATUS_VALUE                                  |
++---------------------+-----------------------------------------------+
+| Component_name      | component_keyring_file                        |
+| Component_status    | Active                                        |
+| Data_file           | /var/lib/mysql-keyring/component_keyring_file |
+| Read_only           | No                                            |
++---------------------+-----------------------------------------------+
+```
 
-## Related topics
+An `Active` status means the keyring is ready. It does not mean your data is encrypted yet. Enable encryption separately for tables, tablespaces, and logs. See [Data at Rest Encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md).
 
-- [Keyring components overview](https://docs.percona.com/percona-server/8.4/keyring-components-plugins-overview.md)
+If the server starts but the component is missing or inactive, check the error log (`SELECT @@log_error;`) for JSON syntax errors in the manifest or configuration file, missing component libraries in `@@plugin_dir`, or permission problems on the manifest, configuration, or keyring paths.
+
+## Use the keyring with encryption
+
+With `component_keyring_file` active, you can enable transparent data encryption (TDE) for:
+
+- Individual tables and schema defaults — see [Encrypt file-per-table tablespace](https://docs.percona.com/percona-server/8.4/encrypt-file-per-table-tablespace.md) and [Encrypt schema or general tablespace](https://docs.percona.com/percona-server/8.4/encrypt-tablespaces.md)
+- The system tablespace — see [Encrypt system tablespace](https://docs.percona.com/percona-server/8.4/encrypt-system-tablespace.md)
+- Redo and undo logs — see [Log encryption](https://docs.percona.com/percona-server/8.4/encrypt-logs.md)
+- Binary and relay logs — see [Encrypt binary log files and relay log files](https://docs.percona.com/percona-server/8.4/encrypt-binary-relay-log-files.md)
+
+To confirm encryption settings after you enable them, see [Verify encryption](https://docs.percona.com/percona-server/8.4/verify-encryption.md).
+
+## Operational notes
+
+- **Backups** — back up the keyring file together with encrypted data. Restoring encrypted tablespaces or logs without the matching keyring file fails.
+- **Cloning and migration** — when you move an instance to new hardware or copy a datadir, copy the keyring file to the new host before starting the server with encrypted data.
+- **Percona XtraDB Cluster (PXC)** — the keyring file is not replicated. Copy the keyring file from the bootstrap node to other nodes before they start with encrypted data.
+- **Master key rotation** — use `ALTER INSTANCE ROTATE INNODB MASTER KEY` to rotate the InnoDB master key. See [Rotate the master encryption key](https://docs.percona.com/percona-server/8.4/rotate-master-key.md).
+- **Permissions** — the MySQL server user needs read access to the manifest and configuration files and read/write access to the keyring directory. A typical layout is `root:root` with mode `644` on the manifest, `640` on the configuration file, and `750` on the keyring directory owned by the MySQL user.
+
+## Uninstall the component
+
+To stop using the file keyring:
+
+1. Remove or rename the manifest entry for `file://component_keyring_file` in `mysqld.my`.
+1. Remove or rename `component_keyring_file.cnf`.
+1. Restart the server.
+
+Do not delete the keyring data file if any data on the instance was encrypted with it. You need that file to decrypt existing encrypted tablespaces and logs.
+
+See also
+
+[Keyring components overview](https://docs.percona.com/percona-server/8.4/keyring-components-plugins-overview.md)
+
+[Use the Percona encrypted keyring file component](https://docs.percona.com/percona-server/8.4/use-percona-keyring-encrypted-file.md)
+
+[Get Started with component keyring](https://docs.percona.com/percona-server/8.4/quickstart-component-keyring.md)
+
+[Data at Rest Encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md)
+
+[Upgrade components](https://docs.percona.com/percona-server/8.4/upgrade-components.md)
+
+[Rotate the master encryption key](https://docs.percona.com/percona-server/8.4/rotate-master-key.md)
+
+# Use the Percona encrypted keyring file component
+
+The `component_percona_keyring_encrypted_file` component stores encryption keys in a password-protected file on the server filesystem. The component is part of Percona Server for MySQL. After you load the keyring, you use the component for [data at rest encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md) the same way as other keyring components.
+
+The [Use the keyring file component](https://docs.percona.com/percona-server/8.4/use-keyring-file.md) page documents `component_keyring_file`. That component stores keyring data as plaintext JSON on disk. The `component_percona_keyring_encrypted_file` component encrypts the keyring file with a password that you provide.
+
+Percona Server includes a separate component with its own on-disk format. A keyring file from MySQL Enterprise `component_keyring_encrypted_file` does not work with `component_percona_keyring_encrypted_file`.
+
+Important
+
+Load only one keyring at a time. Do not load `component_percona_keyring_encrypted_file` with `component_keyring_file`, legacy keyring plugins, or another keyring component.
+
+Plan a migration before you switch keyrings if encrypted data already exists on the server. See [Upgrade components](https://docs.percona.com/percona-server/8.4/upgrade-components.md) and [Migrate keyring data](#migrate-keyring-data).
+
+See [Get Started with component keyring](https://docs.percona.com/percona-server/8.4/quickstart-component-keyring.md) for a walkthrough of the unencrypted file keyring.
+
+## Version changes
+
+Percona Server for MySQL 8.4 includes `component_percona_keyring_encrypted_file` from release 8.4.13-13.
+
+## Choose a file-based keyring component
+
+| Component                                  | Keyring file on disk     | Password required | Percona Server |
+| ------------------------------------------ | ------------------------ | ----------------- | -------------- |
+| `component_keyring_file`                   | Plaintext JSON           | No                | Yes            |
+| `component_percona_keyring_encrypted_file` | Encrypted (PBKDF2 + AES) | Yes               | Yes            |
+
+For key storage outside a local file, see these pages:
+
 - [Use the keyring vault component](https://docs.percona.com/percona-server/8.4/use-keyring-vault-component.md)
-- [Use the Key Management Interoperability Protocol (KMIP)](https://docs.percona.com/percona-server/8.4/using-kmip.md)
-- [Use the Amazon Key Management Service (AWS KMS)](https://docs.percona.com/percona-server/8.4/using-amz-kms.md)
-- [Data at rest encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md)
+- [Use AWS KMS](https://docs.percona.com/percona-server/8.4/using-amz-kms.md)
+- [Use KMIP](https://docs.percona.com/percona-server/8.4/using-kmip.md)
 
-# Use the keyring vault component
+## Component installation
 
-The `keyring_vault` component connects Percona Server to a [HashiCorp Vault](https://www.hashicorp.com/en/products/vault) server. The component stores and retrieves the encryption keys that protect data at rest.
+A keyring component loads at server startup from a manifest file. The component reads a JSON configuration file during initialization. Do not load a keyring component with `INSTALL COMPONENT`. InnoDB needs the keyring before the `mysql.component` table is available.
 
-Install a keyring component through a manifest file. During startup, the server reads the manifest. Each component reads a corresponding configuration file during initialization.
+## Available keyring components
 
-Do not load keyring components with either of the following methods:
+Percona Server provides the following keyring components:
 
-| Method                        | Why it fails                                                                                              |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `--early-plugin-load` option  | Loads plugins only, not components                                                                        |
-| `INSTALL COMPONENT` statement | Registers components in the `mysql.component` table, which the server loads after `InnoDB` initialization |
+| Component                 | Backend                                                |
+| ------------------------- | ------------------------------------------------------ |
+| `component_keyring_file`  | Local file on disk                                     |
+| `component_keyring_kmip`  | Key Management Interoperability Protocol (KMIP) server |
+| `component_keyring_kms`   | Cloud Key Management Service (KMS)                     |
+| `component_keyring_vault` | HashiCorp Vault                                        |
 
-Components that `InnoDB` requires at startup must load earlier.
+Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a `.cnf`
 
-Create a global manifest file named `mysqld.my` in the installation directory. Optionally, create a local manifest file with the same name in a data directory.
+Create a global manifest file named `mysqld.my` in the directory that contains the `mysqld` binary. For multiple instances on one host, create a local manifest file with the same name in each data directory.
 
-To install a keyring component, complete the following steps:
-
-1. Write a manifest in valid JSON format
-
-Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a `.cnf` extension. For example, `component_keyring_vault` reads `component_keyring_vault.cnf`.
+If the manifest file does not exist, the server does not load the keyring component. During startup, the server reads the global manifest from the installation directory. The global manifest can list the component directly or point to a local manifest in the data directory.
 
 ## Manifest files
-
-### Manifest fields
 
 The manifest is a JavaScript Object Notation (JSON) object with the following fields:
 
@@ -22972,7 +23121,594 @@ The query returns one row per status field. The `Component_status` field reports
 
 ### Rotate the master key
 
-The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence to limit the volume of data wrapped by any single master key.
+The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence. Scheduled rotation limits the volume of data wrapped by any single master key. See [Data at Rest Encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md) for the role of the master key.
+
+Run the following statement to rotate the master key:
+
+```sql
+ALTER INSTANCE ROTATE INNODB MASTER KEY;
+```
+
+The statement generates a master key and stores the key in the keyring. The server then wraps subsequent tablespace keys with the stored key.
+
+The rotation operation is fast. The server does not re-encrypt the tablespace data.
+
+Earlier master keys must remain in the keyring. Deleting an earlier master key prevents the server from reading data that was wrapped with that key.
+
+For required privileges and the full rotation procedure, see [Rotate the master encryption key](https://docs.percona.com/percona-server/8.4/rotate-master-key.md).
+
+### Monitor the keyring
+
+Use the query in [Verify the installation](#verify-the-installation) to inspect the keyring at runtime. Configure alerts on `Component_status` transitions to `Disabled`. Watch the server error log for keyring-related errors. The server writes manifest parse errors, configuration parse errors, and backend connection errors to the error log.
+
+### Back up and restore
+
+A backup of an encrypted tablespace requires keyring access on the destination host. The destination host must read the same key material that encrypted the backup.
+
+The following table summarizes the keyring requirement for each backend:
+
+| Backend                   | Backup requirement                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `component_keyring_file`  | Copy the keyring file alongside the data backup. The destination host must read the same key material.              |
+| `component_keyring_vault` | Configure the destination host to authenticate with the same Vault server and access the same `secret_mount_point`. |
+| `component_keyring_kmip`  | Configure the destination host to authenticate with the same KMIP server and access the same key namespace.         |
+| `component_keyring_kms`   | Configure the destination host with credentials and permissions for the same cloud KMS keys.                        |
+
+Test a restore on a separate host before relying on the backup. A restore that runs on the original host can succeed even when the keyring configuration is incorrect.
+
+## Replace or remove a keyring component
+
+To replace a keyring component:
+
+1. Stop the `mysqld` process.
+1. Edit the manifest file to reference the replacement component.
+1. Create the configuration file for the replacement component.
+1. Start the `mysqld` process.
+
+To remove the keyring:
+
+1. Confirm that no encrypted tablespaces exist on the server. A server with encrypted tablespaces cannot start without a keyring.
+1. Stop the `mysqld` process.
+1. Delete the manifest file.
+1. Start the `mysqld` process.
+
+Warning
+
+Configure exactly one keyring per server instance. Percona Server does not support multiple keyring plugins, multiple keyring components, or any combination of plugin and component. Such configurations risk data loss.
+
+## Manifest file
+
+The manifest tells the server to load `component_percona_keyring_encrypted_file` at startup. Create a file named `mysqld.my` in JSON format.
+
+The server reads a global manifest from the directory that contains the `mysqld` binary. The path depends on your install method. Package installs on Linux often use `/usr/sbin/mysqld.my`. Tarball installs, containers, and custom builds may use another directory. Confirm the `mysqld` binary location before you create the manifest. You can place a local manifest in the data directory if multiple instances on one host need different keyring components.
+
+**Global manifest only**
+
+```json
+{
+  "read_local_manifest": false,
+  "components": "file://component_percona_keyring_encrypted_file"
+}
+```
+
+**Global and local manifests**
+
+Global manifest in the directory that contains the `mysqld` binary:
+
+```json
+{
+  "read_local_manifest": true
+}
+```
+
+Local manifest in the data directory:
+
+```json
+{
+  "components": "file://component_percona_keyring_encrypted_file"
+}
+```
+
+Restart the server after you create or change a manifest.
+
+## Configuration file
+
+The component reads settings from a JSON configuration file named `component_percona_keyring_encrypted_file.cnf`. The global configuration file is in the plugin directory by default. Confirm the path with the following statement:
+
+```sql
+SELECT @@plugin_dir;
+```
+
+Typical paths:
+
+- `/usr/lib64/mysql/plugin` on RHEL-style systems
+- `/usr/lib/mysql/plugin` on Debian and Ubuntu
+
+You can place a local configuration file in the data directory when you set `read_local_config` in the global file.
+
+The `component_percona_keyring_encrypted_file.cnf` file supports the following options. Option order in the JSON file does not matter. Place `read_local_config` only in the global configuration file in the plugin directory. Place `path`, `read_only`, and `password` or `password_file` in the global file or in the local file in the data directory, depending on `read_local_config`.
+
+- `password`: Password for encryption and decryption of the keyring file. Specify `password` or `password_file`, not both. The password must not be empty.
+
+- `password_file`: Path to a file that contains the password. Specify `password_file` or `password`, not both. Use this option to keep secrets out of the component configuration file. See [File permissions](#file-permissions).
+
+- `path`: Absolute path to the keyring data file. The component creates this file on first use if the file does not exist. The directory must exist. The path must not point to the MySQL data directory or to a location inside the data directory. Use a dedicated directory with restricted permissions. Relative paths are not supported. See [File permissions](#file-permissions).
+
+- `read_local_config` \[optional\]: Use this option only in the global configuration file. The option controls whether the component reads configuration from a local file in the data directory. Allowed values are `true` or `false`. If you omit this option, the component uses only the global configuration file.
+
+  If the global file includes `read_local_config` and other items, the component checks `read_local_config` first:
+
+  - `false`: The component uses the other items in the global file. The component ignores the local configuration file.
+  - `true`: The component ignores the other items in the global file. The component reads the local configuration file.
+
+- `read_only`: When `true`, the keyring rejects runtime changes. The keyring does not accept new keys or key removal. When `false`, the keyring accepts key changes. This option is mandatory.
+
+**Inline password**
+
+```json
+{
+  "path": "/var/lib/mysql-keyring/component_percona_keyring_encrypted_file",
+  "read_only": false,
+  "password": "your-strong-password"
+}
+```
+
+**Password file**
+
+```json
+{
+  "path": "/var/lib/mysql-keyring/component_percona_keyring_encrypted_file",
+  "read_only": false,
+  "password_file": "/var/lib/mysql-keyring/keyring.password"
+}
+```
+
+Protect the keyring file and password
+
+You need the encrypted keyring file at `path` and the correct password to access keys. See [File permissions](#file-permissions). Include the keyring file, password, and password file in backup and restore procedures.
+
+Encrypted tablespaces, redo logs, and undo logs become unrecoverable if the keyring file is lost, corrupted, or opened with the wrong password. Do not delete or edit the keyring file manually to rotate keys. Use [Rotate the master encryption key](https://docs.percona.com/percona-server/8.4/rotate-master-key.md) to rotate keys.
+
+## File permissions
+
+The MySQL server user needs read access to the manifest, configuration file, and password file. The user needs read and write access to the keyring directory. Set ownership and permissions before you restart the server.
+
+**Manifest**
+
+```bash
+sudo chown root:root /usr/sbin/mysqld.my
+sudo chmod 644 /usr/sbin/mysqld.my
+```
+
+Adjust the path if your manifest is not in `/usr/sbin`.
+
+**Configuration file**
+
+```bash
+cd /usr/lib64/mysql/plugin
+sudo chown root:root component_percona_keyring_encrypted_file.cnf
+sudo chmod 640 component_percona_keyring_encrypted_file.cnf
+```
+
+Adjust the path for your `@@plugin_dir` value. If you use inline `password`, use mode `640` or tighter on the configuration file.
+
+**Keyring directory**
+
+The component creates the keyring data file at `path` on first use. Use an absolute path to a dedicated directory outside the MySQL data directory. The directory must exist and the MySQL user must have read and write access.
+
+For example:
+
+```bash
+sudo chown mysql:mysql /var/lib/mysql-keyring
+sudo chmod 750 /var/lib/mysql-keyring
+```
+
+**Password file**
+
+When you set `password_file`, the MySQL server user must be able to read the file:
+
+```bash
+sudo chown mysql:mysql /var/lib/mysql-keyring/keyring.password
+sudo chmod 600 /var/lib/mysql-keyring/keyring.password
+```
+
+## On-disk format
+
+The keyring payload is JSON. The file on disk is encrypted. Each write uses the following steps:
+
+- PBKDF2-HMAC-SHA256 derives a 256-bit AES key from the password
+- The component generates a random salt and initialization vector (IV)
+- AES encrypts the JSON payload
+
+The file starts with a version 1 header:
+
+```text
+[version:1 byte][salt:32 bytes][iterations:4 bytes, big-endian][iv:16 bytes][ciphertext]
+```
+
+The default PBKDF2 iteration count is 600000. During writes, the component can create a `.backup` file next to the keyring data file for rollback.
+
+## Verify the component is loaded
+
+Restart the server. Run the following statement to confirm that the keyring is active:
+
+```sql
+SELECT * FROM performance_schema.keyring_component_status;
+```
+
+If the component loaded successfully, the result includes the following values:
+
+| STATUS_KEY       | Expected value                                     |
+| ---------------- | -------------------------------------------------- |
+| Component_name   | `component_percona_keyring_encrypted_file`         |
+| Component_status | `Active`                                           |
+| Data_file        | The `path` value from the configuration file       |
+| Read_only        | `Yes` or `No`, matching the `read_only` setting    |
+| Password         | `<SET>` with inline `password`; `<NONE>` otherwise |
+| Password_file    | File path with `password_file`; `<NONE>` otherwise |
+
+Example output:
+
+```text
++---------------------+---------------------------------------------------------------+
+| STATUS_KEY          | STATUS_VALUE                                                  |
++---------------------+---------------------------------------------------------------+
+| Component_name      | component_percona_keyring_encrypted_file                      |
+| Author              | Percona                                                       |
+| Component_status    | Active                                                        |
+| Data_file           | /var/lib/mysql-keyring/component_percona_keyring_encrypted_file |
+| Read_only           | No                                                            |
+| Password            | <SET>                                                         |
+| Password_file       | <NONE>                                                        |
++---------------------+---------------------------------------------------------------+
+```
+
+The `Active` status means the keyring is ready. The `Active` status does not mean data is encrypted. Enable encryption separately for tables, tablespaces, and logs. See [Data at Rest Encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md).
+
+If startup fails, check the error log with `SELECT @@log_error;`. Common causes:
+
+- Missing or empty password
+- Both `password` and `password_file` are set
+- The MySQL server user cannot read the password file
+- JSON syntax errors in the manifest or configuration file
+- Wrong password for an existing keyring file
+
+## Reload the keyring configuration
+
+You can reload the keyring after you change the component configuration file. You do not need a full server restart. Run the following statement:
+
+```sql
+ALTER INSTANCE RELOAD KEYRING;
+```
+
+Reload succeeds when the updated configuration is valid and the password decrypts the existing keyring file. Reload fails when the password is wrong. After a failed reload, the component can report `Disabled` in `keyring_component_status`.
+
+## Change the keyring password
+
+The password in the `component_percona_keyring_encrypted_file` configuration encrypts the keyring data file. Changing `password` or the contents of `password_file` does not re-encrypt an existing keyring file with the new password.
+
+To change the password, migrate the keys temporarily from `component_percona_keyring_encrypted_file` to the unencrypted `component_keyring_file`, configure `component_percona_keyring_encrypted_file` with the new password, and migrate the keys back to a new encrypted keyring file.
+
+Warning
+
+Stop the MySQL server before you start the migration and keep the server stopped until the migration is complete.
+
+`component_keyring_file` stores the intermediate keyring data in an unencrypted file. Protect the file from unauthorized access and remove it after you successfully migrate the keys back to `component_percona_keyring_encrypted_file`.
+
+1. Before you stop the server, check the directory where the keyring component libraries are installed:
+
+   ```sql
+   SELECT @@plugin_dir;
+   ```
+
+   Use this directory as the value of `--component-dir` in the migration commands.
+
+1. Stop the MySQL server:
+
+   ```bash
+   sudo systemctl stop mysql
+   ```
+
+1. Configure `component_keyring_file` as the temporary destination for the first migration.
+
+   The `mysql_migrate_keyring` utility must be able to load the configuration for both the source and destination keyring components.
+
+   If the component uses a local configuration file, set `"read_local_config": true` in its global configuration file and place the local configuration file in the directory that you specify with `--source-keyring-configuration-dir` or `--destination-keyring-configuration-dir`.
+
+   Configure `component_keyring_file` to use a temporary keyring data file that does not already exist. Use an absolute path outside the MySQL data directory. For example:
+
+   ```json
+   {
+     "path": "/var/lib/mysql-keyring/keyring_file_plain",
+     "read_only": false
+   }
+   ```
+
+1. Migrate the keys from `component_percona_keyring_encrypted_file` to `component_keyring_file`:
+
+   ```bash
+   mysql_migrate_keyring \
+     --component-dir=<component_directory> \
+     --source-keyring=component_percona_keyring_encrypted_file \
+     --source-keyring-configuration-dir=<encrypted_keyring_configuration_directory> \
+     --destination-keyring=component_keyring_file \
+     --destination-keyring-configuration-dir=<keyring_file_configuration_directory>
+   ```
+
+   Replace:
+
+   - `<component_directory>` with the directory that contains the keyring component libraries.
+   - `<encrypted_keyring_configuration_directory>` with the directory that contains the local configuration for `component_percona_keyring_encrypted_file`.
+   - `<keyring_file_configuration_directory>` with the directory that contains the local configuration for `component_keyring_file`.
+
+   Verify that the migration completes successfully before you continue.
+
+1. Update the `component_percona_keyring_encrypted_file` configuration with the new password.
+
+   If you configure the password directly, replace the existing `password` value:
+
+   ```json
+   {
+     "path": "/var/lib/mysql-keyring/component_percona_keyring_encrypted_file",
+     "read_only": false,
+     "password": "new-strong-password"
+   }
+   ```
+
+   If you use `password_file`, replace the password stored in the file specified by `password_file`.
+
+   Keep the existing `path` value unless you also intend to change the location of the encrypted keyring data file.
+
+1. Move the existing encrypted keyring data file to a secure backup location.
+
+   The `path` configured for `component_percona_keyring_encrypted_file` must not contain the old encrypted keyring file when you migrate the keys back. The second migration creates a new encrypted keyring file at this location.
+
+   For example:
+
+   ```bash
+   sudo mv \
+     /var/lib/mysql-keyring/component_percona_keyring_encrypted_file \
+     /secure/backup/location/component_percona_keyring_encrypted_file.old
+   ```
+
+   Important
+
+   Verify that the migration to `component_keyring_file` completed successfully before you move the existing encrypted keyring file.
+
+   Keep the original encrypted keyring file and the old password until you verify that the migration with the new password succeeded and that the server can access the encrypted data.
+
+1. Migrate the keys from the temporary `component_keyring_file` back to `component_percona_keyring_encrypted_file`:
+
+   ```bash
+   mysql_migrate_keyring \
+     --verbose \
+     --component-dir=<component_directory> \
+     --source-keyring=component_keyring_file \
+     --source-keyring-configuration-dir=<keyring_file_configuration_directory> \
+     --destination-keyring=component_percona_keyring_encrypted_file \
+     --destination-keyring-configuration-dir=<encrypted_keyring_configuration_directory>
+   ```
+
+   The migration reads the keys from the temporary unencrypted keyring and creates a new encrypted keyring data file at the `path` configured for `component_percona_keyring_encrypted_file`. The component uses the new `password` or `password_file` value to encrypt the file.
+
+1. Remove the temporary unencrypted keyring data file and clean up the temporary `component_keyring_file` configuration after the migration completes successfully.
+
+   Remove the configuration file only if you created it for this migration. If you modified an existing `component_keyring_file` configuration, restore its previous settings instead.
+
+   ```bash
+   sudo rm /var/lib/mysql-keyring/keyring_file_plain
+   sudo rm <keyring_file_configuration_directory>/component_keyring_file.cnf
+   ```
+
+1. Start the MySQL server:
+
+   ```bash
+   sudo systemctl start mysql
+   ```
+
+1. Verify that `component_percona_keyring_encrypted_file` is active:
+
+   ```sql
+   SELECT STATUS_KEY, STATUS_VALUE
+   FROM performance_schema.keyring_component_status
+   WHERE STATUS_KEY IN ('Component_name', 'Component_status');
+   ```
+
+   Verify that `Component_name` is `component_percona_keyring_encrypted_file` and `Component_status` is `Active`.
+
+   Verify that encrypted tables and other encrypted data that use keys from the keyring remain accessible.
+
+After you verify the new encrypted keyring and encrypted data, securely remove the backup of the old encrypted keyring file when you no longer need it.
+
+## Use the keyring with encryption
+
+You can enable transparent data encryption (TDE) when `component_percona_keyring_encrypted_file` is active. TDE applies to the following objects:
+
+- Individual tables and schema defaults: [Encrypt file-per-table tablespace](https://docs.percona.com/percona-server/8.4/encrypt-file-per-table-tablespace.md) and [Encrypt schema or general tablespace](https://docs.percona.com/percona-server/8.4/encrypt-tablespaces.md)
+- System tablespace: [Encrypt system tablespace](https://docs.percona.com/percona-server/8.4/encrypt-system-tablespace.md)
+- Redo and undo logs: [Log encryption](https://docs.percona.com/percona-server/8.4/encrypt-logs.md)
+- Binary and relay logs: [Encrypt binary log files and relay log files](https://docs.percona.com/percona-server/8.4/encrypt-binary-relay-log-files.md)
+
+See [Verify encryption](https://docs.percona.com/percona-server/8.4/verify-encryption.md) to confirm encryption settings.
+
+## Migrate keyring data
+
+The `mysql_migrate_keyring` utility copies keys between `component_percona_keyring_encrypted_file` and `component_keyring_file`. Both components need valid configuration files in the configuration directory that you pass to the utility. See [Use the keyring file component](https://docs.percona.com/percona-server/8.4/use-keyring-file.md) for `component_keyring_file` details.
+
+Follow these steps:
+
+1. Stop the server.
+1. Create configuration files for the source and destination keyring components.
+1. Run `mysql_migrate_keyring`.
+1. Update the manifest to load the destination component.
+1. Start the server.
+1. Verify keys and encrypted data.
+
+The following example migrates from the encrypted Percona keyring to the unencrypted file keyring:
+
+```bash
+mysql_migrate_keyring \
+  --component-dir=/usr/lib64/mysql/plugin \
+  --source-keyring=component_percona_keyring_encrypted_file \
+  --source-keyring-configuration-dir=/var/lib/mysql \
+  --destination-keyring=component_keyring_file \
+  --destination-keyring-configuration-dir=/var/lib/mysql
+```
+
+To migrate in the other direction, swap the `--source-keyring` and `--destination-keyring` values. The destination encrypted keyring configuration must include `path`, `read_only`, and `password` or `password_file`. Keep the server stopped during migration. Update `mysqld.my` to reference the destination component before you restart.
+
+## Operational notes
+
+These notes apply after you load the component and use it for data at rest encryption. They cover backups, instance moves, clusters, key rotation, and compliance.
+
+- Backups: Include the encrypted keyring file, password, and encrypted data in the same backup plan. Restore fails for encrypted tablespaces or logs without the keyring file and password.
+- Cloning and migration: Copy the keyring file when you move an instance to new hardware. Use the same password in the component configuration on the new host before you start the server.
+- Percona XtraDB Cluster (PXC): The keyring file is not replicated. Copy the keyring file from the bootstrap node to other nodes. Each node must use the same password in the component configuration.
+- Master key rotation: Run `ALTER INSTANCE ROTATE INNODB MASTER KEY` to rotate the InnoDB master key. See [Rotate the master encryption key](https://docs.percona.com/percona-server/8.4/rotate-master-key.md).
+- Compliance: A password-protected local keyring file protects keys at rest on the host. A local keyring file is not a substitute for a dedicated key management system or a hardware security module (HSM) when regulations require one.
+
+## Uninstall the component
+
+Follow these steps to stop use of the encrypted file keyring:
+
+1. Remove or rename the manifest entry for `file://component_percona_keyring_encrypted_file` in `mysqld.my`.
+1. Remove or rename `component_percona_keyring_encrypted_file.cnf`.
+1. Restart the server.
+
+Do not delete the keyring data file if encrypted data exists on the instance. You need the keyring data file and the correct password to decrypt encrypted tablespaces and logs.
+
+See also
+
+[Keyring components overview](https://docs.percona.com/percona-server/8.4/keyring-components-plugins-overview.md)
+
+[Use the keyring file component](https://docs.percona.com/percona-server/8.4/use-keyring-file.md)
+
+[Get Started with component keyring](https://docs.percona.com/percona-server/8.4/quickstart-component-keyring.md)
+
+[Data at Rest Encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md)
+
+[Upgrade components](https://docs.percona.com/percona-server/8.4/upgrade-components.md)
+
+[Rotate the master encryption key](https://docs.percona.com/percona-server/8.4/rotate-master-key.md)
+
+# Use the keyring vault component
+
+The `keyring_vault` component connects Percona Server to a [HashiCorp Vault](https://www.hashicorp.com/en/products/vault) server. The component stores and retrieves the encryption keys that protect data at rest.
+
+A keyring component loads at server startup from a manifest file. The component reads a JSON configuration file during initialization. Do not load a keyring component with `INSTALL COMPONENT`. InnoDB needs the keyring before the `mysql.component` table is available.
+
+## Available keyring components
+
+Percona Server provides the following keyring components:
+
+| Component                 | Backend                                                |
+| ------------------------- | ------------------------------------------------------ |
+| `component_keyring_file`  | Local file on disk                                     |
+| `component_keyring_kmip`  | Key Management Interoperability Protocol (KMIP) server |
+| `component_keyring_kms`   | Cloud Key Management Service (KMS)                     |
+| `component_keyring_vault` | HashiCorp Vault                                        |
+
+Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a `.cnf`
+
+Create a global manifest file named `mysqld.my` in the directory that contains the `mysqld` binary. For multiple instances on one host, create a local manifest file with the same name in each data directory.
+
+If the manifest file does not exist, the server does not load the keyring component. During startup, the server reads the global manifest from the installation directory. The global manifest can list the component directly or point to a local manifest in the data directory.
+
+## Manifest files
+
+The manifest is a JavaScript Object Notation (JSON) object with the following fields:
+
+| Field                 | Type    | Required    | Description                                                                                                                                                          |
+| --------------------- | ------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `components`          | string  | Conditional | URL-style locator for the component to load. The format is `file://<component_name>`. Required when the manifest declares the component directly.                    |
+| `read_local_manifest` | boolean | No          | When `true`, the global manifest delegates to the local manifest in the data directory. When `false` or absent, the global manifest declares the component directly. |
+
+### Manifest examples
+
+Replace `<component_name>` in the following examples with one of the available components.
+
+The following example shows a global manifest that loads a component directly:
+
+```json
+{
+  "components": "file://<component_name>"
+}
+```
+
+The following example shows a global manifest that delegates to the local manifest:
+
+```json
+{
+  "read_local_manifest": true
+}
+```
+
+The following example shows a local manifest:
+
+```json
+{
+  "components": "file://<component_name>"
+}
+```
+
+### Manifest locations
+
+Percona Server reads two manifest files at startup:
+
+| Manifest        | Location                                        | Purpose                                                                                       |
+| --------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Global manifest | The directory that contains the `mysqld` binary | Default manifest for the server installation                                                  |
+| Local manifest  | Data directory                                  | Per-instance override for hosts that run multiple instances with different keyring components |
+
+Both files use the name `mysqld.my`. The global manifest declares the component directly or delegates to the local manifest.
+
+### Why the manifest is the only supported load path
+
+The keyring must load before `InnoDB` opens an encrypted page. Any mechanism that depends on the Structured Query Language (SQL) layer therefore loads the keyring too late.
+
+A `mysqld` startup proceeds in the following order:
+
+1. `mysqld` parses startup configuration and reads the manifest file from the server installation directory.
+1. The server loads each component named in the manifest.
+1. `InnoDB` initializes, replays the redo log, and opens tablespaces.
+1. The SQL layer accepts connections.
+
+The keyring must load between steps 1 and 3. The following table explains why each alternative mechanism fails to load the keyring within this window:
+
+| Mechanism                                                                               | Reason for failure                                                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`INSTALL COMPONENT`](https://docs.percona.com/percona-server/8.4/install-component.md) | The statement runs as SQL and cannot execute until step 4. The registration record lives in `mysql.component`, an `InnoDB` table that the server reads only after `InnoDB` initializes. The system tablespace cannot decrypt without the keyring, which creates a circular dependency. Crash recovery also runs before the SQL layer, so the encrypted redo log must remain readable without SQL. |
+| `--early-plugin-load`                                                                   | The flag applies to legacy keyring plugins, not components. Plugins and components load through separate subsystems. The flag cannot locate component entry points.                                                                                                                                                                                                                               |
+
+A component registered through `INSTALL COMPONENT` on a running server does not persist across restarts. On the next restart, `InnoDB` cannot unwrap tablespace keys because no manifest file exists on disk. A missing or malformed `mysqld.my` therefore prevents startup for any instance with encrypted tablespaces.
+
+## Install a keyring component
+
+To install a keyring component:
+
+1. Stop the `mysqld` process.
+1. Create the manifest file at the chosen location. Use one of the examples in [Manifest examples](#manifest-examples) as a template.
+1. Create the configuration file in the same directory as the manifest that declares the component. The name of the configuration file matches the component name with a `.cnf` extension.
+1. Populate the configuration file with parameters for the chosen component. The required parameters depend on the component.
+1. Set the file ownership of the manifest file and the configuration file to the `mysql` user.
+1. Restrict read access on the configuration file to the `mysql` user. The configuration file may contain credentials.
+1. Start the `mysqld` process.
+
+## Verify the installation
+
+Connect to the server and run the following query:
+
+```sql
+SELECT * FROM performance_schema.keyring_component_status;
+```
+
+The query returns one row per status field. The `Component_status` field reports `Active` when the component loaded. The `Component_status` field reports `Disabled` when the component failed to load. Inspect the server error log to identify the cause of any failure.
+
+## Operate the keyring
+
+### Rotate the master key
+
+The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence. Scheduled rotation limits the volume of data wrapped by any single master key. See [Data at Rest Encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md) for the role of the master key.
 
 Run the following statement to rotate the master key:
 
@@ -23349,28 +24085,26 @@ KMIP enables communication between key management systems and the database serve
 
 ## Component installation
 
-Install a keyring component through a manifest file. During startup, the server reads the manifest. Each component reads a corresponding configuration file during initialization.
+A keyring component loads at server startup from a manifest file. The component reads a JSON configuration file during initialization. Do not load a keyring component with `INSTALL COMPONENT`. InnoDB needs the keyring before the `mysql.component` table is available.
 
-Do not load keyring components with either of the following methods:
+## Available keyring components
 
-| Method                        | Why it fails                                                                                              |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `--early-plugin-load` option  | Loads plugins only, not components                                                                        |
-| `INSTALL COMPONENT` statement | Registers components in the `mysql.component` table, which the server loads after `InnoDB` initialization |
+Percona Server provides the following keyring components:
 
-Components that `InnoDB` requires at startup must load earlier.
+| Component                 | Backend                                                |
+| ------------------------- | ------------------------------------------------------ |
+| `component_keyring_file`  | Local file on disk                                     |
+| `component_keyring_kmip`  | Key Management Interoperability Protocol (KMIP) server |
+| `component_keyring_kms`   | Cloud Key Management Service (KMS)                     |
+| `component_keyring_vault` | HashiCorp Vault                                        |
 
-Create a global manifest file named `mysqld.my` in the installation directory. Optionally, create a local manifest file with the same name in a data directory.
+Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a `.cnf`
 
-To install a keyring component, complete the following steps:
+Create a global manifest file named `mysqld.my` in the directory that contains the `mysqld` binary. For multiple instances on one host, create a local manifest file with the same name in each data directory.
 
-1. Write a manifest in valid JSON format
-
-Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a `.cnf` extension. For example, `component_keyring_vault` reads `component_keyring_vault.cnf`.
+If the manifest file does not exist, the server does not load the keyring component. During startup, the server reads the global manifest from the installation directory. The global manifest can list the component directly or point to a local manifest in the data directory.
 
 ## Manifest files
-
-### Manifest fields
 
 The manifest is a JavaScript Object Notation (JSON) object with the following fields:
 
@@ -23464,7 +24198,7 @@ The query returns one row per status field. The `Component_status` field reports
 
 ### Rotate the master key
 
-The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence to limit the volume of data wrapped by any single master key.
+The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence. Scheduled rotation limits the volume of data wrapped by any single master key. See [Data at Rest Encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md) for the role of the master key.
 
 Run the following statement to rotate the master key:
 
@@ -23652,28 +24386,26 @@ Complete the following before you install the AWS KMS component:
 - Create an AWS user with an access key and a secret key.
 - Create a KMS key. Reference the key by its identifier, alias, or Amazon Resource Name (ARN). Each key can have any number of aliases.
 
-Install a keyring component through a manifest file. During startup, the server reads the manifest. Each component reads a corresponding configuration file during initialization.
+A keyring component loads at server startup from a manifest file. The component reads a JSON configuration file during initialization. Do not load a keyring component with `INSTALL COMPONENT`. InnoDB needs the keyring before the `mysql.component` table is available.
 
-Do not load keyring components with either of the following methods:
+## Available keyring components
 
-| Method                        | Why it fails                                                                                              |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `--early-plugin-load` option  | Loads plugins only, not components                                                                        |
-| `INSTALL COMPONENT` statement | Registers components in the `mysql.component` table, which the server loads after `InnoDB` initialization |
+Percona Server provides the following keyring components:
 
-Components that `InnoDB` requires at startup must load earlier.
+| Component                 | Backend                                                |
+| ------------------------- | ------------------------------------------------------ |
+| `component_keyring_file`  | Local file on disk                                     |
+| `component_keyring_kmip`  | Key Management Interoperability Protocol (KMIP) server |
+| `component_keyring_kms`   | Cloud Key Management Service (KMS)                     |
+| `component_keyring_vault` | HashiCorp Vault                                        |
 
-Create a global manifest file named `mysqld.my` in the installation directory. Optionally, create a local manifest file with the same name in a data directory.
+Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a `.cnf`
 
-To install a keyring component, complete the following steps:
+Create a global manifest file named `mysqld.my` in the directory that contains the `mysqld` binary. For multiple instances on one host, create a local manifest file with the same name in each data directory.
 
-1. Write a manifest in valid JSON format
-
-Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a `.cnf` extension. For example, `component_keyring_vault` reads `component_keyring_vault.cnf`.
+If the manifest file does not exist, the server does not load the keyring component. During startup, the server reads the global manifest from the installation directory. The global manifest can list the component directly or point to a local manifest in the data directory.
 
 ## Manifest files
-
-### Manifest fields
 
 The manifest is a JavaScript Object Notation (JSON) object with the following fields:
 
@@ -23767,7 +24499,7 @@ The query returns one row per status field. The `Component_status` field reports
 
 ### Rotate the master key
 
-The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence to limit the volume of data wrapped by any single master key.
+The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence. Scheduled rotation limits the volume of data wrapped by any single master key. See [Data at Rest Encryption](https://docs.percona.com/percona-server/8.4/data-at-rest-encryption.md) for the role of the master key.
 
 Run the following statement to rotate the master key:
 
@@ -32824,16 +33556,18 @@ This comparison table compares *Percona Server for MySQL 8.4* with *MySQL 8.4 Co
 | [PAM Authentication Plugin](https://docs.percona.com/percona-server/8.4/pam-plugin.md)         | Yes                          | Enterprise-Only             |
 | [Data Masking Component](https://docs.percona.com/percona-server/8.4/data-masking-overview.md) | Yes                          | Enterprise-Only             |
 
-| Encryption Features                                                                                               | Percona Server for MySQL 8.4 | MySQL 8.4 Community Edition |
-| ----------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------- |
-| Storing Keyring in a File                                                                                         | Yes                          | Yes                         |
-| Storing Keyring in Hashicorp Vault                                                                                | Yes                          | Enterprise-Only             |
-| Encrypt InnoDB Data                                                                                               | Yes                          | Yes                         |
-| Encrypt InnoDB Logs                                                                                               | Yes                          | Yes                         |
-| Encrypt Built-In InnoDB Tablespaces (General, System, Undo, Temp)                                                 | Yes                          | Yes                         |
-| [Encrypt Binary Logs](https://docs.percona.com/percona-server/8.4/encrypt-binary-relay-log-files.md)              | Yes                          | No                          |
-| [Encrypt Temporary Files](https://docs.percona.com/percona-server/8.4/encrypt-temporary-files.md)                 | Yes                          | No                          |
-| [Enforce Encryption](https://docs.percona.com/percona-server/8.4/encrypt-tablespaces.md#default_table_encryption) | Yes                          | No                          |
+| Encryption Features                                                                                                             | Percona Server for MySQL 8.4 | MySQL 8.4 Community Edition |
+| ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------- |
+| Storing Keyring in a File                                                                                                       | Yes                          | Yes                         |
+| [Storing Keyring in an Encrypted Local File](https://docs.percona.com/percona-server/8.4/use-percona-keyring-encrypted-file.md) | Yes                          | Enterprise Only             |
+| Storing Keyring in Hashicorp Vault                                                                                              | Yes                          | Enterprise Only             |
+| Storing Keyring in Hashicorp Vault                                                                                              | Yes                          | Enterprise-Only             |
+| Encrypt InnoDB Data                                                                                                             | Yes                          | Yes                         |
+| Encrypt InnoDB Logs                                                                                                             | Yes                          | Yes                         |
+| Encrypt Built-In InnoDB Tablespaces (General, System, Undo, Temp)                                                               | Yes                          | Yes                         |
+| [Encrypt Binary Logs](https://docs.percona.com/percona-server/8.4/encrypt-binary-relay-log-files.md)                            | Yes                          | No                          |
+| [Encrypt Temporary Files](https://docs.percona.com/percona-server/8.4/encrypt-temporary-files.md)                               | Yes                          | No                          |
+| [Enforce Encryption](https://docs.percona.com/percona-server/8.4/encrypt-tablespaces.md#default_table_encryption)               | Yes                          | No                          |
 
 | Operational Improvements                                                                                                                                | Percona Server for MySQL 8.4 | MySQL 8.4 Community Edition |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------- |
@@ -32863,7 +33597,7 @@ A version number identifies the innovation product release. The product contains
 
 Percona uses semantic version numbering, which follows the pattern of base version and build version. Percona assigns unique, non-negative integers in increasing order for each version release. The version number combines the base [MySQL 8.4](https://dev.mysql.com/doc/relnotes/mysql/8.4/en/) version number and the minor build version.
 
-The version numbers for Percona Server for MySQL 8.4.11-12 define the following information:
+The version numbers for Percona Server for MySQL 8.4.13-13 define the following information:
 
 - Base version - the leftmost numbers indicate [MySQL 8.4](https://dev.mysql.com/doc/relnotes/mysql/8.4/en/) version used as a base.
 - Minor build version - an internal number that increases by one every time Percona Server for MySQL is released.
@@ -32937,7 +33671,7 @@ The following JSON shows a typical installation-time payload:
 "createTime" : "2026-03-26T15:43:18Z",
 "metrics":
 [{"key" : "deployment","value" : "PACKAGE"},
-{"key" : "pillar_version","value" : "8.4.11-12"},
+{"key" : "pillar_version","value" : "8.4.13-13"},
 {"key" : "OS","value" : "Oracle Linux Server 10"},
 {"key" : "hardware_arch","value" : "x86_64 x86_64"}]}]
 ```
@@ -33021,7 +33755,7 @@ Metrics files use JSON. Percona may extend the schema in future releases. Produc
 ```json
 {
   "db_instance_id": "e83c568c-e140-11ee-8320-7e207666b18a",
-  "pillar_version": "8.4.11-12",
+  "pillar_version": "8.4.13-13",
   "active_plugins": [
     "binlog",
     "caching_sha2_password",
@@ -33122,7 +33856,7 @@ The agent reads these environment variables at startup. Restart the service afte
         },
         {
           "key": "pillar_version",
-          "value": "8.4.11-12"
+          "value": "8.4.13-13"
         }
       ]
     }
@@ -33433,6 +34167,7 @@ While AI accelerates the documentation process and enhances productivity, the te
 
 # Percona Server for MySQL 8.4 release notes index
 
+- [Percona Server for MySQL 8.4.13-13 (2026-11-30)](https://docs.percona.com/percona-server/8.4/release-notes/8.4.13-13.md)
 - [Percona Server for MySQL 8.4.11-12 (2026-11-12)](https://docs.percona.com/percona-server/8.4/release-notes/8.4.11-12.md)
 - [Percona Server for MySQL 8.4.11-11 (2026-08-20)](https://docs.percona.com/percona-server/8.4/release-notes/8.4.11-11.md)
 - [Percona Server for MySQL 8.4.10-10 (2026-06-30)](https://docs.percona.com/percona-server/8.4/release-notes/8.4.10-10.md)
@@ -33445,6 +34180,71 @@ While AI accelerates the documentation process and enhances productivity, the te
 - [Percona Server for MySQL 8.4.2-2 (2024-11-04)](https://docs.percona.com/percona-server/8.4/release-notes/8.4.2-2.md)
 - [Percona Server for MySQL 8.4.1](https://docs.percona.com/percona-server/8.4/release-notes/8.4.1.md)
 - [Percona Server for MySQL 8.4.0-1 (2024-08-28)](https://docs.percona.com/percona-server/8.4/release-notes/8.4.0-1.md)
+
+# Percona Server for MySQL 8.4.13-13 (2026-11-30)
+
+Get started with [Quickstart Guide for Percona Server for MySQL](https://docs.percona.com/percona-server/8.4/quickstart-overview.md).
+
+[Percona Server for MySQL 8.4.13-13](https://www.percona.com/software/mysql-database/percona-server) includes all the features and bug fixes available in the MySQL 8.4.13 Community Edition in addition to enterprise-grade features developed by Percona.
+
+## Release highlights
+
+Improvements and bug fixes introduced by Oracle for MySQL 8.4.13 and included in Percona Server for MySQL are the following:
+
+- **Stale Adaptive Hash Index (AHI) Data Fix:** Resolved an issue where point lookups returned outdated data after a modified table’s tablespace was discarded and replaced with an older imported image. Outdated AHI entries are now safely bypassed as cache misses, forcing the system to perform a standard B-tree traversal.
+- **Failed Tablespace Import Cleanup:** Prevented an assertion error that could occur during page eviction if an `ALTER TABLE ... IMPORT TABLESPACE` command failed. The cleanup process now correctly preserves the index space identifier so that leftover AHI entries can be properly purged.
+- **Fatal Page Reorganization Mismatches:** Addressed a severe vulnerability where InnoDB would ignore size discrepancies during page reorganization without logging the necessary redo data, risking database corruption or recovery failures after a crash. These mismatches are now appropriately classified as fatal errors to prevent inconsistent states from persisting.
+- **Self-Referencing Foreign Keys:** Patched a bug that previously caused problems when attempting to rename columns bound by self-referencing foreign key constraints.
+
+Find the complete list of bug fixes and changes in the [MySQL 8.4.13 release notes](https://dev.mysql.com/doc/relnotes/mysql/8.4/en/news-8-4-13.html) .
+
+## New features
+
+- [PS-10110](https://perconadev.atlassian.net/browse/PS-10110): Added improved MyRocks statistics that can be shared with the query optimizer, helping it choose better query plans.
+- [PS-11106](https://perconadev.atlassian.net/browse/PS-11106): Added the [Keyring Encrypted File component](https://docs.percona.com/percona-server/8.4/release-notes/use-percona-keyring-encrypted-file.md).
+- [PS-11392](https://perconadev.atlassian.net/browse/PS-11392): Added support for Password-Based Key Derivation Function 2 (PBKDF2), a stronger method for protecting passwords, backported from version 9.7.
+- [PS-11419](https://perconadev.atlassian.net/browse/PS-11419): Added support for proxied users with long group names or IDs in the OpenID Connect (OIDC) plugin.
+
+## Improvements
+
+- [PS-10355](https://perconadev.atlassian.net/browse/PS-10355): Audit Log Filter logs query text in client character set instead of UTF-8, which produced invalid UTF-8 in JSON logs and audit_log_read()
+- [PS-10452](https://perconadev.atlassian.net/browse/PS-10452): Added a “dropping table” thread state so DROP TABLE operations are no longer shown as “checking permissions”.
+- [PS-11118](https://perconadev.atlassian.net/browse/PS-11118): Support for Regular Expressions (Regex) in Audit Log Component Filters.
+- [PS-11495](https://perconadev.atlassian.net/browse/PS-11495): Reduced contention on internal block mutexes, which improves performance under heavy concurrent workloads.
+- [PS-11568](https://perconadev.atlassian.net/browse/PS-11568): The OpenID (OIDC) authentication plugin ships with an installation script, so you no longer have to install and configure this plugin manually.
+- [PS-11929](https://perconadev.atlassian.net/browse/PS-11929): Improved how InnoDB tracks read-write lock holders, which reduces overhead and improves performance under heavy workloads.
+
+## Bug Fixes
+
+- [PS-8313](https://perconadev.atlassian.net/browse/PS-8313): Stopping replication on a semi-synchronous replica caused the source to log a spurious `[MY-013129]` error (“Got an error reading communication packets”, MY-001158) in the error log. The error no longer appears.
+- [PS-9704](https://perconadev.atlassian.net/browse/PS-9704): Fixed an issue where the LDAP authentication plugin could not handle usernames containing double quotes.
+- [PS-11273](https://perconadev.atlassian.net/browse/PS-11273): Fixed an issue where the server could cause a sudden exit during a failed or have an aborted startup when the `audit_log_filter` component was enabled.
+- [PS-11291](https://perconadev.atlassian.net/browse/PS-11291): Fixed telemetry tests that were failing on macOS.
+- [PS-11498](https://perconadev.atlassian.net/browse/PS-11498): Fixed an issue where the audit log filter recorded each disconnect event twice when the thread pool was enabled.
+- [PS-11547](https://perconadev.atlassian.net/browse/PS-11547): Removed the `libcoredumper` library from ARM packages.
+- [PS-11562](https://perconadev.atlassian.net/browse/PS-11562): Fixed an issue where `audit_log_read()` did not work when audit logs were stored outside the data directory.
+- [PS-11593](https://perconadev.atlassian.net/browse/PS-11593): Improved performance by reducing how often the server locks the access control (ACL) cache, which now happens only when external roles change.
+- [PS-11850](https://perconadev.atlassian.net/browse/PS-11850): Fixed an issue in InnoDB that could occur when the buffer pool was resized while pages were being read.
+- [PS-11897](https://perconadev.atlassian.net/browse/PS-11897): Fixed an issue where the OpenID Connect authentication client plugin kept using the token file setting from an earlier session.
+- [PS-11925](https://perconadev.atlassian.net/browse/PS-11925): Updated the KMIP client library with recent fixes, including reduced copying of key material in the `keyring_kmip` backend.
+- [PS-11926](https://perconadev.atlassian.net/browse/PS-11926): Added the missing `AUDIT_ADMIN` privilege check to the `audit_log_encryption_password_get()`, `audit_log_encryption_password_set()`, `audit_log_read()`, and `audit_log_read_bookmark()` UDFs, which previously could be called by any authenticated account.
+- [PS-11938](https://perconadev.atlassian.net/browse/PS-11938): The `asynchronous_connection_failover_add_managed()` function now rejects non-constant values for the managed type and managed name arguments, and returns an error instead.
+- [PS-11985](https://perconadev.atlassian.net/browse/PS-11985): Fixed incorrect access to Group Replication flow control status variables.
+- [PS-11991](https://perconadev.atlassian.net/browse/PS-11991): Fix versioning schema
+
+## Builds and packaging
+
+Percona Server for MySQL releases include a mixture of PGO and non-PGO builds. Where Profile-Guided Optimization (PGO) is enabled, the compiler uses runtime profiling data from representative workloads to guide optimization, which can improve throughput and reduce latency compared with non-PGO builds.
+
+- See [Profile-Guided Optimization (PGO) and non-PGO builds](https://docs.percona.com/percona-server/8.4/pgo.md) for benefits, considerations, and which build you receive for your platform.
+
+## Additional resources
+
+- Install [Percona Server for MySQL 8.4](https://docs.percona.com/percona-server/8.4/installation.md)
+- The [Percona Server for MySQL GitHub repository](https://github.com/percona/percona-server)
+- Download product binaries, packages, and tarballs at [Percona Software Downloads](https://www.percona.com/downloads)
+- [Contribute to the documentation](https://github.com/percona/psmysql-docs/blob/8.4/contributing.md)
+- For [training](https://www.percona.com/training) , contact [Percona Training - Start learning now](https://learn.percona.com/contact-me)
 
 # Percona Server for MySQL 8.4.11-12 (2026-11-12)
 

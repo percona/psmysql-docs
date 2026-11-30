@@ -32,7 +32,7 @@ The following JSON shows a typical installation-time payload:
 "createTime" : "2026-03-26T15:43:18Z",
 "metrics":
 [{"key" : "deployment","value" : "PACKAGE"},
-{"key" : "pillar_version","value" : "8.4.11-12"},
+{"key" : "pillar_version","value" : "8.4.13-13"},
 {"key" : "OS","value" : "Oracle Linux Server 10"},
 {"key" : "hardware_arch","value" : "x86_64 x86_64"}]}]
 ```
@@ -116,7 +116,7 @@ Metrics files use JSON. Percona may extend the schema in future releases. Produc
 ```json
 {
   "db_instance_id": "e83c568c-e140-11ee-8320-7e207666b18a",
-  "pillar_version": "8.4.11-12",
+  "pillar_version": "8.4.13-13",
   "active_plugins": [
     "binlog",
     "caching_sha2_password",
@@ -217,7 +217,7 @@ The agent reads these environment variables at startup. Restart the service afte
         },
         {
           "key": "pillar_version",
-          "value": "8.4.11-12"
+          "value": "8.4.13-13"
         }
       ]
     }

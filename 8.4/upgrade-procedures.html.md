@@ -173,16 +173,16 @@ Use this method when you cannot use repositories or need to install from manuall
    - `percona-server-common`
    - `libperconaserverclient21`
 
-   The following example downloads Percona Server for MySQL 8.4.11-12 packages for Debian 12.0:
+   The following example downloads Percona Server for MySQL 8.4.13-13 packages for Debian 12.0:
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.11-12/binary/debian/bookworm/x86_64/Percona-Server-8.4.11-12-r57878ff8-bookworm-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.13-13/binary/debian/bookworm/x86_64/Percona-Server-8.4.13-13-r57878ff8-bookworm-x86_64-bundle.tar
    ```
 
 1. Unpack the bundle to get the packages:
 
    ```shell
-   tar xvf Percona-Server-8.4.11-12-r57878ff8-bookworm-x86_64-bundle.tar
+   tar xvf Percona-Server-8.4.13-13-r57878ff8-bookworm-x86_64-bundle.tar
    ```
 
    After you unpack the bundle, you should see the following packages:
@@ -194,16 +194,16 @@ Use this method when you cannot use repositories or need to install from manuall
    Expected output
 
    ```text
-   libperconaserverclient21-dev_8.4.11-12.bookworm_amd64.deb
-   percona-server-dbg_8.4.11-12.bookworm_amd64.deb
-   libperconaserverclient21_8.4.11-12.bookworm_amd64.deb      
-   percona-server-rocksdb_8.4.11-12.bookworm_amd64.deb
-   percona-mysql-router_8.4.11-12.bookworm_amd64.deb
-   percona-server-server_8.4.11-12.bookworm_amd64.deb
-   percona-server-client_8.4.11-12.bookworm_amd64.deb
-   percona-server-source_8.4.11-12.bookworm_amd64.deb
-   percona-server-common_8.4.11-12.bookworm_amd64.deb
-   percona-server-test_8.4.11-12.bookworm_amd64.deb
+   libperconaserverclient21-dev_8.4.13-13.bookworm_amd64.deb
+   percona-server-dbg_8.4.13-13.bookworm_amd64.deb
+   libperconaserverclient21_8.4.13-13.bookworm_amd64.deb      
+   percona-server-rocksdb_8.4.13-13.bookworm_amd64.deb
+   percona-mysql-router_8.4.13-13.bookworm_amd64.deb
+   percona-server-server_8.4.13-13.bookworm_amd64.deb
+   percona-server-client_8.4.13-13.bookworm_amd64.deb
+   percona-server-source_8.4.13-13.bookworm_amd64.deb
+   percona-server-common_8.4.13-13.bookworm_amd64.deb
+   percona-server-test_8.4.13-13.bookworm_amd64.deb
    ```
 
 1. Install Percona Server for MySQL:
@@ -212,11 +212,11 @@ Use this method when you cannot use repositories or need to install from manuall
    sudo dpkg -i *.deb
    ```
 
-   This command installs the packages from the bundle. Another option is to download or specify only the packages you need for running Percona Server for MySQL installation (`libperconaserverclient21_8.4.11-12.bookworm_amd64.deb`, `percona-server-client_8.4.11-12.bookworm_amd64.deb`, `percona-server-common_8.4.11-12.bookworm_amd64.deb`, and `percona-server-server_8.4.11-12.bookworm_amd64.deb`).
+   This command installs the packages from the bundle. Another option is to download or specify only the packages you need for running Percona Server for MySQL installation (`libperconaserverclient21_8.4.13-13.bookworm_amd64.deb`, `percona-server-client_8.4.13-13.bookworm_amd64.deb`, `percona-server-common_8.4.13-13.bookworm_amd64.deb`, and `percona-server-server_8.4.13-13.bookworm_amd64.deb`).
 
    Warning
 
-   When installing packages manually, you must resolve all the dependencies and install missing packages yourself. At least the following packages should be installed before installing Percona Server for MySQL 8.4.11-12: * `libmecab2` * `libjemalloc1` * `zlib1g-dev` * `libaio1`
+   When installing packages manually, you must resolve all the dependencies and install missing packages yourself. At least the following packages should be installed before installing Percona Server for MySQL 8.4.13-13: * `libmecab2` * `libjemalloc1` * `zlib1g-dev` * `libaio1`
 
 1. The mysqld binary automatically runs the upgrade process if needed. To find more information, see [MySQL Upgrade Process](https://dev.mysql.com/doc/refman/8.4/en/upgrading-what-is-upgraded.html) .
 
@@ -226,7 +226,7 @@ Use this method when you cannot use repositories or need to install from manuall
    sudo service mysql restart
    ```
 
-After the service has been successfully restarted, use the new Percona Server for MySQL 8.4.11-12.
+After the service has been successfully restarted, use the new Percona Server for MySQL 8.4.13-13.
 
 **Red Hat-derived distributions**
 
@@ -239,10 +239,10 @@ After the service has been successfully restarted, use the new Percona Server fo
    Expected output
 
    ```text
-   percona-server-shared-8.4.11-12.el9.x86_64
-   percona-server-shared-compat-8.4.11-12.el9.x86_64
-   percona-server-client-8.4.11-12.el9.x86_64
-   percona-server-server-8.4.11-12.el9.x86_64
+   percona-server-shared-8.4.13-13.el9.x86_64
+   percona-server-shared-compat-8.4.13-13.el9.x86_64
+   percona-server-client-8.4.13-13.el9.x86_64
+   percona-server-server-8.4.13-13.el9.x86_64
    ```
 
    You may have the `shared-compat` package, which is required for compatibility.
@@ -261,16 +261,16 @@ After the service has been successfully restarted, use the new Percona Server fo
    rpm -qa | grep '^mysql-' | xargs rpm -e --nodeps
    ```
 
-1. Download the packages of the desired series for your architecture from the [download page](https://www.percona.com/downloads) . The easiest way is to download the bundle which contains all the packages. The following example downloads Percona Server for MySQL 8.4.11-12 packages for RHEL 9:
+1. Download the packages of the desired series for your architecture from the [download page](https://www.percona.com/downloads) . The easiest way is to download the bundle which contains all the packages. The following example downloads Percona Server for MySQL 8.4.13-13 packages for RHEL 9:
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.11-12/binary/redhat/9/x86_64/Percona-Server-8.4.11-12-r9927a2fb-el9-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.13-13/binary/redhat/9/x86_64/Percona-Server-8.4.13-13-r9927a2fb-el9-x86_64-bundle.tar
    ```
 
 1. Unpack the bundle to get the packages:
 
    ```shell
-   tar xvf Percona-Server-8.4.11-12-r9927a2fb-el9-x86_64-bundle.tar
+   tar xvf Percona-Server-8.4.13-13-r9927a2fb-el9-x86_64-bundle.tar
    ```
 
    After you unpack the bundle, you should see the following packages:
@@ -282,13 +282,13 @@ After the service has been successfully restarted, use the new Percona Server fo
 1. Install Percona Server for MySQL:
 
    ```shell
-   sudo rpm -ivh percona-server-server-8.4.11-12.el9.x86_64.rpm \
-   percona-server-client-8.4.11-12.el9.x86_64.rpm \
-   percona-server-shared-8.4.11-12.el9.x86_64.rpm \
-   percona-server-shared-compat-8.4.11-12.el9.x86_64.rpm
+   sudo rpm -ivh percona-server-server-8.4.13-13.el9.x86_64.rpm \
+   percona-server-client-8.4.13-13.el9.x86_64.rpm \
+   percona-server-shared-8.4.13-13.el9.x86_64.rpm \
+   percona-server-shared-compat-8.4.13-13.el9.x86_64.rpm
    ```
 
-   This command installs only packages required to run the Percona Server for MySQL 8.4.11-12.
+   This command installs only packages required to run the Percona Server for MySQL 8.4.13-13.
 
    You can install all the packages (for debugging, testing, etc.) with:
 
@@ -312,7 +312,7 @@ After the service has been successfully restarted, use the new Percona Server fo
    sudo service mysql restart
    ```
 
-After the service has been successfully restarted, you can use the new Percona Server for MySQL 8.4.11-12.
+After the service has been successfully restarted, you can use the new Percona Server for MySQL 8.4.13-13.
 
 ## Post-upgrade validation
 

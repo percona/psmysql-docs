@@ -7,8 +7,8 @@ If you wish to build your own Debian/Ubuntu (dpkg) packages of Percona Server fo
 Extract the source tarball:
 
 ```shell
-tar xfz Percona-Server-8.4.11-12-Linux.x86_64.ssl102.tar.gz
-cd Percona-Server-8.4.11-12
+tar xfz Percona-Server-8.4.13-13-Linux.x86_64.ssl102.tar.gz
+cd Percona-Server-8.4.13-13
 ```
 
 Copy the Debian packaging in the directory that Debian expects it to be in:
@@ -32,7 +32,7 @@ dpkg-buildpackage -S
 Use sbuild to build the binary package in a chroot:
 
 ```shell
-sbuild -d sid percona-server-8.4_8.4.11-12.dsc
+sbuild -d sid percona-server-8.4_8.4.13-13.dsc
 ```
 
 You can give different distribution options to `dch` and `sbuild` to build binary packages for all Debian and Ubuntu releases.

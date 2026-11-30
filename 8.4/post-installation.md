@@ -42,9 +42,9 @@ Expected output
 
 ```text
 Enter password:
-mysql Ver 8.4.11-12 for debian-linux-gnu on x86_64 (Percona Server (GPL), Release '10', Revision 'f446c04')
+mysql Ver 8.4.13-13 for debian-linux-gnu on x86_64 (Percona Server (GPL), Release '10', Revision 'f446c04')
 ...
-Server version      8.4.11-12
+Server version      8.4.13-13
 Protocol version    10
 Connection          Localhost via UNIX socket
 UNIX socket         /var/run/mysqld/mysqld.sock

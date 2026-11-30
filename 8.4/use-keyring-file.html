@@ -10,7 +10,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The keyring_file component is part of the component-based MySQL infrastructure which extends the server capabilities.">
+        <meta name="description" content="The component_keyring_file component stores encryption keys in a local file on the server filesystem. Percona Server for MySQL uses this component for data at rest encryption, including InnoDB tablespace encryption and encrypted redo and undo logs. Other server features that need a keyring, such as the audit log filter component, can also use it.">
       
       
         <meta name="author" content="Percona LLC">
@@ -22,7 +22,7 @@
         <link rel="prev" href="quickstart-component-keyring.html">
       
       
-        <link rel="next" href="use-keyring-vault-component.html">
+        <link rel="next" href="use-percona-keyring-encrypted-file.html">
       
       
         
@@ -525,6 +525,8 @@
       
         
       
+        
+      
     
     
     
@@ -580,6 +582,34 @@
     
   
     Release notes index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="release-notes/8.4.13-13.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Percona Server for MySQL 8.4.13-13 (2026-11-30)
   
 
     
@@ -7657,6 +7687,8 @@
       
         
       
+        
+      
     
     
     
@@ -7822,6 +7854,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#available-keyring-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Available keyring components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#manifest-files" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7877,10 +7920,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify-the-keyring-component" class="md-nav__link">
+  <a href="#manifest-file" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify the keyring component
+        Manifest file
       
     </span>
   </a>
@@ -7888,10 +7931,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#related-topics" class="md-nav__link">
+  <a href="#configuration-file" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Related topics
+        Configuration file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify-the-component-is-loaded" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify the component is loaded
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-the-keyring-with-encryption" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use the keyring with encryption
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#operational-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operational notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#uninstall-the-component" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Uninstall the component
       
     </span>
   </a>
@@ -7902,6 +7989,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="use-percona-keyring-encrypted-file.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use the Percona encrypted keyring file component
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -10658,6 +10773,17 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#available-keyring-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Available keyring components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#manifest-files" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10713,10 +10839,10 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
       
         <li class="md-nav__item">
-  <a href="#verify-the-keyring-component" class="md-nav__link">
+  <a href="#manifest-file" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify the keyring component
+        Manifest file
       
     </span>
   </a>
@@ -10724,10 +10850,54 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
       
         <li class="md-nav__item">
-  <a href="#related-topics" class="md-nav__link">
+  <a href="#configuration-file" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Related topics
+        Configuration file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify-the-component-is-loaded" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify the component is loaded
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use-the-keyring-with-encryption" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use the keyring with encryption
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#operational-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operational notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#uninstall-the-component" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Uninstall the component
       
     </span>
   </a>
@@ -10764,41 +10934,49 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 
 
 <h1 id="use-the-keyring-file-component">Use the keyring file component<a data-markdown-ignore class="headerlink" href="#use-the-keyring-file-component" title="Permanent link">&para;</a></h1>
-<p>The <code>keyring_file</code> component is part of the component-based MySQL infrastructure which extends the server capabilities.</p>
+<p>The <code>component_keyring_file</code> component stores encryption keys in a local file on the server filesystem. Percona Server for MySQL uses this component for <a href="data-at-rest-encryption.html">data at rest encryption</a>, including InnoDB tablespace encryption and encrypted redo and undo logs. Other server features that need a keyring, such as the audit log filter component, can also use it.</p>
+<p>For a password-protected encrypted keyring file, see <a href="use-percona-keyring-encrypted-file.html">Use the Percona encrypted keyring file component</a> (<code>component_percona_keyring_encrypted_file</code>).</p>
+<p>In Percona Server for MySQL 8.4, the supported keyring model is component-based. The legacy <code>keyring_file</code> plugin is not available.</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
-<p>Percona Server for MySQL 8.4 does not support the <code>keyring_file</code> plugin.</p>
+<p>Percona Server for MySQL 8.4 does not support the <code>keyring_file</code> plugin. Use <code>component_keyring_file</code> instead.</p>
+<p>Enable only one keyring at a time. Do not load legacy keyring plugins (such as <code>keyring_file</code> or <code>keyring_vault</code>) together with a keyring component.</p>
+<p>If you already have data encrypted with a legacy keyring plugin, plan a migration before switching to the component keyring. Keys and encrypted data from the old plugin are not readable by the new component without migration. See <a href="upgrade-components.html">Upgrade components</a> and <a href="quickstart-component-keyring.html">Get Started with component keyring</a>.</p>
 </div>
-<p>See the MySQL documentation on the <a href="https://dev.mysql.com/doc/refman/8.4/en/keyring-component-installation.html">component installation <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> and on the <a href="https://dev.mysql.com/doc/refman/8.4/en/keyring-file-component.html">keyring_file component usage <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> for more information.</p>
-<p>Install a keyring component through a manifest file. During startup, the server reads the manifest. Each component reads a corresponding configuration file during initialization.</p>
-<p>Do not load keyring components with either of the following methods:</p>
+<p>For a step-by-step setup walkthrough, see <a href="quickstart-component-keyring.html">Get Started with component keyring</a>.</p>
+<p>A keyring component loads at server startup from a manifest file. The component reads a JSON configuration file during initialization. Do not load a keyring component with <code>INSTALL COMPONENT</code>. InnoDB needs the keyring before the <code>mysql.component</code> table is available.</p>
+<h2 id="available-keyring-components">Available keyring components<a data-markdown-ignore class="headerlink" href="#available-keyring-components" title="Permanent link">&para;</a></h2>
+<p>Percona Server provides the following keyring components:</p>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>Why it fails</th>
+<th>Component</th>
+<th>Backend</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>--early-plugin-load</code> option</td>
-<td>Loads plugins only, not components</td>
+<td><code>component_keyring_file</code></td>
+<td>Local file on disk</td>
 </tr>
 <tr>
-<td><code>INSTALL COMPONENT</code> statement</td>
-<td>Registers components in the <code>mysql.component</code> table, which the server loads after <code>InnoDB</code> initialization</td>
+<td><code>component_keyring_kmip</code></td>
+<td>Key Management Interoperability Protocol (KMIP) server</td>
+</tr>
+<tr>
+<td><code>component_keyring_kms</code></td>
+<td>Cloud Key Management Service (KMS)</td>
+</tr>
+<tr>
+<td><code>component_keyring_vault</code></td>
+<td>HashiCorp Vault</td>
 </tr>
 </tbody>
 </table>
-<p>Components that <code>InnoDB</code> requires at startup must load earlier.</p>
-<p>Create a global manifest file named <code>mysqld.my</code> in the installation directory. Optionally, create a local manifest file with the same name in a data directory.</p>
-<p>To install a keyring component, complete the following steps:</p>
-<ol>
-<li>Write a manifest in valid JSON format</li>
-</ol>
-<p>Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a <code>.cnf</code> extension. For example, <code>component_keyring_vault</code> reads <code>component_keyring_vault.cnf</code>.</p>
+<p>Each component uses the same manifest mechanism. Each component reads its own configuration file. The name of the configuration file matches the component name with a <code>.cnf</code></p>
+<p>Create a global manifest file named <code>mysqld.my</code> in the directory that contains the <code>mysqld</code> binary. For multiple instances on one host, create a local manifest file with the same name in each data directory.</p>
+<p>If the manifest file does not exist, the server does not load the keyring component. During startup, the server reads the global manifest from the installation directory. The global manifest can list the component directly or point to a local manifest in the data directory.</p>
 <h2 id="manifest-files">Manifest files<a data-markdown-ignore class="headerlink" href="#manifest-files" title="Permanent link">&para;</a></h2>
-<h3 id="manifest-fields">Manifest fields<a data-markdown-ignore class="headerlink" href="#manifest-fields" title="Permanent link">&para;</a></h3>
 <p>The manifest is a JavaScript Object Notation (JSON) object with the following fields:</p>
 <table>
 <thead>
@@ -10934,7 +11112,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>The query returns one row per status field. The <code>Component_status</code> field reports <code>Active</code> when the component loaded. The <code>Component_status</code> field reports <code>Disabled</code> when the component failed to load. Inspect the server error log to identify the cause of any failure.</p>
 <h2 id="operate-the-keyring">Operate the keyring<a data-markdown-ignore class="headerlink" href="#operate-the-keyring" title="Permanent link">&para;</a></h2>
 <h3 id="rotate-the-master-key">Rotate the master key<a data-markdown-ignore class="headerlink" href="#rotate-the-master-key" title="Permanent link">&para;</a></h3>
-<p>The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence to limit the volume of data wrapped by any single master key.</p>
+<p>The InnoDB master key wraps the tablespace keys that protect data on disk. Rotate the master key on a scheduled cadence. Scheduled rotation limits the volume of data wrapped by any single master key. See <a href="data-at-rest-encryption.html">Data at Rest Encryption</a> for the role of the master key.</p>
 <p>Run the following statement to rotate the master key:</p>
 <div class="language-sql highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="n">INSTANCE</span><span class="w"> </span><span class="n">ROTATE</span><span class="w"> </span><span class="n">INNODB</span><span class="w"> </span><span class="n">MASTER</span><span class="w"> </span><span class="k">KEY</span><span class="p">;</span>
 </code></pre></div>
@@ -11009,63 +11187,156 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p class="admonition-title">Warning</p>
 <p>Configure exactly one keyring per server instance. Percona Server does not support multiple keyring plugins, multiple keyring components, or any combination of plugin and component. Such configurations risk data loss.</p>
 </div>
-<p>An example of a manifest and a configuration file is the following:</p>
-<p>An example of <code>./bin/mysqld.my</code>:</p>
+<h2 id="manifest-file">Manifest file<a data-markdown-ignore class="headerlink" href="#manifest-file" title="Permanent link">&para;</a></h2>
+<p>The manifest tells the server to load <code>component_keyring_file</code> at startup. Create a file named <code>mysqld.my</code> in JSON format.</p>
+<p>The server reads a global manifest from the directory that contains the <code>mysqld</code> binary. The path depends on your install method. Package installs on Linux often use <code>/usr/sbin/mysqld.my</code>. Tarball installs, containers, and custom builds may use another directory. Confirm the <code>mysqld</code> binary location before you create the manifest. You can also use a local manifest in the data directory when multiple instances on the same host need different keyring components.</p>
+<p>The following example is a global manifest file that does not use local manifests:</p>
 <div class="language-json highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"components"</span><span class="p">:</span><span class="w"> </span><span class="s2">"file://component_keyring_file"</span>
+<span class="w">  </span><span class="nt">"read_local_manifest"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"components"</span><span class="p">:</span><span class="w"> </span><span class="s2">"file://component_keyring_file"</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>An example of <code>/lib/plugin/component_keyring_file.cnf</code>:</p>
+<p>The following is an example of a global manifest file that points to a local manifest file:</p>
 <div class="language-json highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">    </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/var/lib/mysql-keyring/keyring_file"</span><span class="p">,</span><span class="w"> </span><span class="nt">"read_only"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">  </span><span class="nt">"read_local_manifest"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="p">}</span>
 </code></pre></div>
-<h2 id="verify-the-keyring-component">Verify the keyring component<a data-markdown-ignore class="headerlink" href="#verify-the-keyring-component" title="Permanent link">&para;</a></h2>
-<p>After you start Percona Server for MySQL, confirm that the keyring component loaded and initialized. Query the <code>performance_schema.keyring_component_status</code> table:</p>
+<p>The following is an example of a local manifest file:</p>
+<div class="language-json highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"components"</span><span class="p">:</span><span class="w"> </span><span class="s2">"file://component_keyring_file"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>When <code>read_local_manifest</code> is <code>true</code>, the global manifest contains only that setting. The server reads the component list from <code>mysqld.my</code> in the data directory.</p>
+<p>After you create or change a manifest, restart the server. Loading a keyring component from a manifest is not supported at runtime with <code>INSTALL COMPONENT</code>; InnoDB needs the keyring during startup.</p>
+<h2 id="configuration-file">Configuration file<a data-markdown-ignore class="headerlink" href="#configuration-file" title="Permanent link">&para;</a></h2>
+<p>The component reads settings from a JSON configuration file named <code>component_keyring_file.cnf</code>.</p>
+<p>By default, the global configuration file is in the plugin directory. Confirm the path with:</p>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">@@</span><span class="n">plugin_dir</span><span class="p">;</span>
+</code></pre></div>
+<p>Typical locations are <code>/usr/lib64/mysql/plugin</code> on RHEL-style systems and <code>/usr/lib/mysql/plugin</code> on Debian and Ubuntu.</p>
+<p>You can also place a local configuration file in the data directory when <code>read_local_config</code> is enabled in the global file. This pattern is useful when several server instances share one installation but need separate keyring files.</p>
+<p>The configuration settings are either in a global configuration file or a local configuration file.</p>
+<p>The <code>component_keyring_file.cnf</code> file supports the following options:</p>
+<ul>
+<li>
+<p><code>read_local_config</code> [optional] — use only in the global configuration file. Indicates whether the component should read configuration from a local file in the data directory. Allowed values are <code>true</code> or <code>false</code>. If you omit this option, the component uses only the global configuration file.</p>
+<p>When <code>read_local_config</code> appears in the global file along with other items, the component evaluates it first:</p>
+<ul>
+<li>
+<p><code>false</code> — the component uses the other items in the global file and ignores the local configuration file.</p>
+</li>
+<li>
+<p><code>true</code> — the component ignores the other items in the global file and reads the local configuration file instead.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><code>path</code> — the full path to the keyring data file. The component creates this file on first use if it does not exist. The directory must exist and be writable by the MySQL server user. Use a dedicated directory with restricted permissions, not the data directory itself.</p>
+</li>
+<li>
+<p><code>read_only</code> [optional] — when <code>true</code>, the keyring cannot be modified at runtime (no new keys and no key removal). The default is <code>false</code>. Set <code>read_only</code> to <code>true</code> on replicas or read-only nodes where keys should not change.</p>
+</li>
+</ul>
+<details class="example">
+<summary>Example of a configuration file in JSON format</summary>
+<div class="language-json highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/var/lib/mysql-keyring/component_keyring_file"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"read_only"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="p">}</span>
+</code></pre></div>
+</details>
+<div class="admonition warning">
+<p class="admonition-title">Protect the keyring data file</p>
+<p>The file at <code>path</code> holds the keys that decrypt your data. Restrict filesystem access to the keyring directory and include the keyring file in your backup and restore procedures.</p>
+<p>If the keyring file is lost, corrupted, or replaced, encrypted tablespaces, redo logs, and undo logs that depend on those keys are <strong>unrecoverable</strong>. Do not delete or manually edit the keyring file to rotate keys. Use <a href="rotate-master-key.html">Rotate the master encryption key</a> instead.</p>
+</div>
+<h2 id="verify-the-component-is-loaded">Verify the component is loaded<a data-markdown-ignore class="headerlink" href="#verify-the-component-is-loaded" title="Permanent link">&para;</a></h2>
+<p>After a restart, confirm that the keyring is active:</p>
 <div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">performance_schema</span><span class="p">.</span><span class="n">keyring_component_status</span><span class="p">;</span>
 </code></pre></div>
-<p>The query returns one row for each status key that the loaded component reports. The <code>Component_status</code> row indicates the result of initialization:</p>
+<p>When the component loaded successfully, the result includes:</p>
 <table>
 <thead>
 <tr>
-<th><code>Component_status</code> value</th>
-<th>Meaning</th>
-<th>Recovery</th>
+<th>STATUS_KEY</th>
+<th>Expected value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Active</code></td>
-<td>The component loaded and initialized successfully</td>
-<td>None</td>
+<td>Component_name</td>
+<td><code>component_keyring_file</code></td>
 </tr>
 <tr>
-<td><code>Disabled</code></td>
-<td>The component loaded but failed to initialize, typically due to a configuration error</td>
-<td>Review the server error log, correct the configuration file, then run <code>ALTER INSTANCE RELOAD KEYRING</code></td>
+<td>Component_status</td>
+<td><code>Active</code></td>
+</tr>
+<tr>
+<td>Data_file</td>
+<td>The <code>path</code> value from your configuration file</td>
+</tr>
+<tr>
+<td>Read_only</td>
+<td><code>Yes</code> or <code>No</code>, matching your <code>read_only</code> setting</td>
 </tr>
 </tbody>
 </table>
-<p>If a keyring component fails to load entirely, the server does not start. Check the server error log for diagnostic messages.</p>
-<p>For the complete list of status keys that each component reports, see <a href="https://dev.mysql.com/doc/refman/{{vers}}/en/performance-schema-keyring-component-status-table.html">keyring_component_status Table <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> in the MySQL Reference Manual.</p>
-<h2 id="related-topics">Related topics<a data-markdown-ignore class="headerlink" href="#related-topics" title="Permanent link">&para;</a></h2>
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code>+---------------------+-----------------------------------------------+
+| STATUS_KEY          | STATUS_VALUE                                  |
++---------------------+-----------------------------------------------+
+| Component_name      | component_keyring_file                        |
+| Component_status    | Active                                        |
+| Data_file           | /var/lib/mysql-keyring/component_keyring_file |
+| Read_only           | No                                            |
++---------------------+-----------------------------------------------+
+</code></pre></div>
+<p>An <code>Active</code> status means the keyring is ready. It does not mean your data is encrypted yet. Enable encryption separately for tables, tablespaces, and logs. See <a href="data-at-rest-encryption.html">Data at Rest Encryption</a>.</p>
+<p>If the server starts but the component is missing or inactive, check the error log (<code>SELECT @@log_error;</code>) for JSON syntax errors in the manifest or configuration file, missing component libraries in <code>@@plugin_dir</code>, or permission problems on the manifest, configuration, or keyring paths.</p>
+<h2 id="use-the-keyring-with-encryption">Use the keyring with encryption<a data-markdown-ignore class="headerlink" href="#use-the-keyring-with-encryption" title="Permanent link">&para;</a></h2>
+<p>With <code>component_keyring_file</code> active, you can enable transparent data encryption (TDE) for:</p>
+<ul>
+<li>Individual tables and schema defaults — see <a href="encrypt-file-per-table-tablespace.html">Encrypt file-per-table tablespace</a> and <a href="encrypt-tablespaces.html">Encrypt schema or general tablespace</a></li>
+<li>The system tablespace — see <a href="encrypt-system-tablespace.html">Encrypt system tablespace</a></li>
+<li>Redo and undo logs — see <a href="encrypt-logs.html">Log encryption</a></li>
+<li>Binary and relay logs — see <a href="encrypt-binary-relay-log-files.html">Encrypt binary log files and relay log files</a></li>
+</ul>
+<p>To confirm encryption settings after you enable them, see <a href="verify-encryption.html">Verify encryption</a>.</p>
+<h2 id="operational-notes">Operational notes<a data-markdown-ignore class="headerlink" href="#operational-notes" title="Permanent link">&para;</a></h2>
 <ul>
 <li>
-<p><a href="keyring-components-plugins-overview.html">Keyring components overview</a></p>
+<p><strong>Backups</strong> — back up the keyring file together with encrypted data. Restoring encrypted tablespaces or logs without the matching keyring file fails.</p>
 </li>
 <li>
-<p><a href="use-keyring-vault-component.html">Use the keyring vault component</a></p>
+<p><strong>Cloning and migration</strong> — when you move an instance to new hardware or copy a datadir, copy the keyring file to the new host before starting the server with encrypted data.</p>
 </li>
 <li>
-<p><a href="using-kmip.html">Use the Key Management Interoperability Protocol (KMIP)</a></p>
+<p><strong>Percona XtraDB Cluster (PXC)</strong> — the keyring file is not replicated. Copy the keyring file from the bootstrap node to other nodes before they start with encrypted data.</p>
 </li>
 <li>
-<p><a href="using-amz-kms.html">Use the Amazon Key Management Service (AWS KMS)</a></p>
+<p><strong>Master key rotation</strong> — use <code>ALTER INSTANCE ROTATE INNODB MASTER KEY</code> to rotate the InnoDB master key. See <a href="rotate-master-key.html">Rotate the master encryption key</a>.</p>
 </li>
 <li>
-<p><a href="data-at-rest-encryption.html">Data at rest encryption</a></p>
+<p><strong>Permissions</strong> — the MySQL server user needs read access to the manifest and configuration files and read/write access to the keyring directory. A typical layout is <code>root:root</code> with mode <code>644</code> on the manifest, <code>640</code> on the configuration file, and <code>750</code> on the keyring directory owned by the MySQL user.</p>
 </li>
 </ul>
+<h2 id="uninstall-the-component">Uninstall the component<a data-markdown-ignore class="headerlink" href="#uninstall-the-component" title="Permanent link">&para;</a></h2>
+<p>To stop using the file keyring:</p>
+<ol>
+<li>Remove or rename the manifest entry for <code>file://component_keyring_file</code> in <code>mysqld.my</code>.</li>
+<li>Remove or rename <code>component_keyring_file.cnf</code>.</li>
+<li>Restart the server.</li>
+</ol>
+<p>Do not delete the keyring data file if any data on the instance was encrypted with it. You need that file to decrypt existing encrypted tablespaces and logs.</p>
+<div class="admonition admonition">
+<p class="admonition-title">See also</p>
+<p><a href="keyring-components-plugins-overview.html">Keyring components overview</a></p>
+<p><a href="use-percona-keyring-encrypted-file.html">Use the Percona encrypted keyring file component</a></p>
+<p><a href="quickstart-component-keyring.html">Get Started with component keyring</a></p>
+<p><a href="data-at-rest-encryption.html">Data at Rest Encryption</a></p>
+<p><a href="upgrade-components.html">Upgrade components</a></p>
+<p><a href="rotate-master-key.html">Rotate the master encryption key</a></p>
+</div>
 
 
 
@@ -11088,7 +11359,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="July 7, 2026 10:20:12 UTC">July 7, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 19:58:17 UTC">November 30, 2026</span>
   </span>
 
     
