@@ -1,6 +1,6 @@
 # Caching SHA-2 password storage format
 
-Introduced in Percona Server for MySQL 8.4.13-12, Percona Server for MySQL {{vers}} stores `caching_sha2_password` credentials in either of two formats.
+Introduced in Percona Server for MySQL 8.4.13-13, Percona Server for MySQL {{vers}} stores `caching_sha2_password` credentials in either of two formats.
 The plugin name is `caching_sha2_password`.
 The storage format controls how the server writes a new password hash to `mysql.user`.
 
@@ -88,11 +88,8 @@ SET PERSIST caching_sha2_password_enforce_storage_format = ON;
 When enforcement is active:
 
 * A correct password stored in the configured format authenticates successfully and updates the authentication cache.
-
 * A correct password stored in the alternative format expires the account password for the session.
-
 * The client receives `ER_MUST_CHANGE_PASSWORD` until it executes `SET PASSWORD`.
-
 * The server writes the new hash in the configured format.
 
 To resolve an expired password:
@@ -115,8 +112,10 @@ The next full authentication repopulates the cache.
 
 !!! warning "Rotate non-interactive accounts before enforcement"
 
-    Application accounts, replication users, and connection pools cannot complete an interactive `SET PASSWORD` at login.
-    Identify these accounts, update their passwords while enforcement is disabled, and confirm the hash prefix matches the configured format before enabling enforcement.
+```
+Application accounts, replication users, and connection pools cannot complete an interactive `SET PASSWORD` at login.
+Identify these accounts, update their passwords while enforcement is disabled, and confirm the hash prefix matches the configured format before enabling enforcement.
+```
 
 Enabling enforcement clears the in-memory authentication cache.
 The next connection for each account uses full authentication until the account is cached again.
