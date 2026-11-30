@@ -20,9 +20,7 @@ Dropping an index is often a cheap metadata change. The performance gain mainly 
 
 The following applies only when the server runs `ALTER TABLE` with `ALGORITHM=COPY`, which creates a new table and copies rows from the old one, for example, when you change a column data type. An in-place rebuild (`ALGORITHM=INPLACE`) does not use this path, even though it also rebuilds the table. Examples include reordering columns, changing `ROW_FORMAT`, `ALTER TABLE ... ENGINE=InnoDB`, and `ADD PRIMARY KEY`. InnoDB stores the clustered index (primary key / row body) and each secondary index as separate on-disk B-trees. The architectural question is when those B-trees are updated relative to the row copy.
 
-The diagram contrasts standard MySQL incremental indexing during an `ALGORITHM=COPY` table copy with Percona's expanded fast index creation. This involves a sequential copy into a table without eligible secondary indexes, followed by bulk merge-sort index builds using tmpdir.
-
-![Standard MySQL incremental B-tree updates versus Percona two-phase sequential copy and bulk merge-sort index build, I/O patterns, and tmpdir](_static/technical-view-fast-creation.png)
+This section contrasts standard MySQL incremental indexing during an `ALGORITHM=COPY` table copy with Percona's expanded fast index creation. This involves a sequential copy into a table without eligible secondary indexes, followed by bulk merge-sort index builds using tmpdir.
 
 ### Oracle MySQL Community Edition: incremental secondary indexes during the copy
 
@@ -65,16 +63,19 @@ The tradeoff is large temporary space under `tmpdir` for sort/merge files, as de
 | I/O pattern during copy | Random-like / scattered writes across many secondary B-tree leaves | Sequential clustered scan for the row copy; secondary work shifted to a single in-place `ADD INDEX` after the copy: one clustered-index scan feeding a separate sort and merge per index |
 | Merge-sort use (`tmpdir`) | Little or none for maintaining secondaries during the interleaved copy; secondaries grow by per-row insertion | Extensive: external merge sort and merge passes for the deferred secondary indexes |
 | Index quality after DDL | Often more fragmented from row-by-row growth and splits during copy | Typically more compact; avoids the incremental split behavior tied to the copy loop |
-| `mysqldump` restore shape | Secondary definitions in `CREATE TABLE`; indexes maintained during data load | With `--innodb-optimize-keys`, keys omitted from `CREATE TABLE` and added via trailing `ALTER TABLE` after load ([mysqldump --innodb-optimize-keys and dump file structure](innodb-expanded-fast-index-creation.md#mysqldump-innodb-optimize-keys-and-dump-file-structure)) |
 | Temporary disk (`tmpdir`) | Lower demand from the incremental copy pattern alone | High: one sort and merge per deferred index, with their runs in `tmpdir` |
 
-### mysqldump --innodb-optimize-keys and dump file structure
+The table above covers only copy-style `ALTER TABLE`. It does not cover restoring a dump made with `mysqldump --innodb-optimize-keys`. That restore does not depend on `expand_fast_index_creation`; see [mysqldump --innodb-optimize-keys and dump file structure](innodb-expanded-fast-index-creation.md#dump-file-structure).
+
+### Dump file structure
 
 Standard Oracle `mysqldump` emits `CREATE TABLE` for an *InnoDB* table with all `KEY`, `UNIQUE KEY`, and `CONSTRAINT` clauses inline. During restore, the server must maintain those secondary structures while rows stream
 in using the same incremental pattern as a copy-style DDL workload.
 
 Percona’s `mysqldump --innodb-optimize-keys` rewrites the logical SQL in the dump file. For *InnoDB* tables, the tool omits secondary key clauses from `CREATE TABLE` and emits one or more trailing `ALTER TABLE` statements that add those keys after the data has loaded.
-This forces a data-first, indexes-later restore so the server can build secondaries using the sorted bulk path. Details and restrictions remain in [the mysqldump command](innodb-expanded-fast-index-creation.md#the-mysqldump-command).
+This forces a data-first, indexes-later restore so the server can build secondaries using the sorted bulk path.
+
+The restore does not depend on `expand_fast_index_creation`. The trailing `ALTER TABLE ... ADD KEY` runs as an in-place add-index, which the variable does not affect, and Oracle MySQL also builds those indexes with the sorted path. The benefit comes entirely from the rewritten dump file, not from the variable. Details and restrictions remain in [the mysqldump command](innodb-expanded-fast-index-creation.md#the-mysqldump-command).
 
 ### I/O pattern overview
 
@@ -87,10 +88,8 @@ During a copy-style `ALTER TABLE`:
 
 ## How expanded fast index creation differs from Oracle MySQL
 
-This section includes a comparison graphic that summarizes the behavior. The `mysqldump` restore part of the graphic does not depend on `expand_fast_index_creation`; see [The mysqldump command](innodb-expanded-fast-index-creation.md#the-mysqldump-command). For the on-disk and I/O model in depth, see
+The `mysqldump` restore behavior does not depend on `expand_fast_index_creation`; see [The mysqldump command](innodb-expanded-fast-index-creation.md#the-mysqldump-command). For the on-disk and I/O model in depth, see
 [Technical comparison: physical handling during a table copy](innodb-expanded-fast-index-creation.md#technical-comparison-physical-handling-during-a-table-copy).
-
-![Comparison of standard MySQL and Percona Server with expanded fast index creation for backup restore and copy-style ALTER TABLE](_static/expand-fast-creation.png)
 
 The following compares Percona Server for MySQL with Oracle MySQL {{vers}} on code paths that copy the table (`ALGORITHM=COPY`). InnoDB classifies each `ALTER TABLE` operation by algorithm (`INSTANT`, `INPLACE`, `COPY`, and so on). These classifications can change between releases, so treat the [InnoDB online DDL
 documentation :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/innodb-online-ddl.html) as authoritative for whether a specific statement performs a copy in your version.
@@ -109,8 +108,7 @@ Oracle MySQL {{vers}} can apply `INSTANT` or in-place (`INPLACE`) DDL to many `A
 ### `INSTANT`, `INPLACE`, and why the `expand_fast_index_creation` variable usually does not matter for those algorithms
 
 If an `ALTER TABLE` runs as `INSTANT` (for example, adding a nullable column at
-the end of the table when supported) or as an in-place operation (including an in-place
-table rebuild, such as reordering columns, changing `ROW_FORMAT`, or `ADD PRIMARY KEY`), the server is not performing a table
+the end of the table when supported) or `INPLACE`, the server is not performing a table
 copy that Percona optimizes. In those cases
 `expand_fast_index_creation` is generally unnecessary: the expensive secondary
 index pattern that expanded fast index creation improves simply is not used in the same way.
@@ -160,6 +158,24 @@ table-copy path and are unaffected by `expand_fast_index_creation`.
   There is no single `EXPLAIN` for DDL; classification is per operation and
   version.
 
+* To confirm that the optimization ran, look for the `stage/sql/restoring secondary keys` stage. It appears when the server rebuilds the deferred secondary indexes after the copy. While the rebuild runs, the same text is the thread state in `SHOW PROCESSLIST`. To keep a record, enable the instrument and the stage consumers in Performance Schema before running the DDL, and then query `performance_schema.events_stages_history_long`:
+
+    ```sql
+    UPDATE performance_schema.setup_instruments
+      SET ENABLED = 'YES', TIMED = 'YES'
+      WHERE NAME = 'stage/sql/restoring secondary keys';
+    UPDATE performance_schema.setup_consumers
+      SET ENABLED = 'YES'
+      WHERE NAME IN ('events_stages_current', 'events_stages_history_long');
+
+    -- run the ALTER TABLE ... ALGORITHM=COPY statement, then:
+    SELECT EVENT_NAME
+      FROM performance_schema.events_stages_history_long
+      WHERE EVENT_NAME = 'stage/sql/restoring secondary keys';
+    ```
+
+    If the optimization did not apply, for example because the variable is `OFF` or the statement is one of the cases that disable it, the stage does not appear.
+
 
 * [`tmpdir`](https://dev.mysql.com/doc/refman/{{vers}}/en/server-system-variables.html#sysvar_tmpdir)
   free space is the usual operational bottleneck; see
@@ -175,7 +191,7 @@ fragmented than those maintained incrementally through a long copy.
 
 For how the dump file is structured (omitted `KEY` clauses and trailing
 `ALTER TABLE`), see
-[mysqldump --innodb-optimize-keys and dump file structure](innodb-expanded-fast-index-creation.md#mysqldump-innodb-optimize-keys-and-dump-file-structure)
+[mysqldump --innodb-optimize-keys and dump file structure](innodb-expanded-fast-index-creation.md#dump-file-structure)
 under [Technical comparison](innodb-expanded-fast-index-creation.md#technical-comparison-physical-handling-during-a-table-copy).
 
 The `--innodb-optimize-keys` option changes the way *InnoDB* tables are dumped,
@@ -184,8 +200,7 @@ are created after loading the data, thus taking advantage of fast index
 creation. More specifically:
 
 * Secondary `KEY` and `UNIQUE KEY` clauses are omitted from `CREATE
-TABLE` statements corresponding to *InnoDB* tables. Foreign key `CONSTRAINT` clauses are not
-moved; see [Limitations](innodb-expanded-fast-index-creation.md#limitations).
+TABLE` statements corresponding to *InnoDB* tables, except for tables with a foreign key that references another table. Those tables are dumped without the optimization; see [Limitations](innodb-expanded-fast-index-creation.md#limitations).
 
 * An additional `ALTER TABLE` is issued after dumping the data, in order to
 create the previously omitted keys.
@@ -199,11 +214,11 @@ recreated later, after copying the data. The following restrictions apply:
 
 * Only plain `KEY` indexes (non-unique, non-`FULLTEXT`, non-`SPATIAL`) can be involved in the expanded fast index creation optimization. `FULLTEXT` and `SPATIAL` indexes are also non-unique, but the server still maintains them during the copy.
 
-* If the table contains foreign keys, or a foreign key is being added as a part
+* If other tables reference this table through a foreign key (the table is a foreign key parent, including a table with a self-referencing foreign key), or a foreign key is being added as a part
 of the current `ALTER TABLE` statement, the expanded fast index creation optimization is disabled for all
-keys.
+keys. A foreign key defined on the table that references another table does not disable the optimization.
 
-* If the table is partitioned, the expanded fast index creation optimization is disabled for all keys.
+* If the `ALTER TABLE` statement changes the partitioning (for example, `PARTITION BY`, `REMOVE PARTITIONING`, or `REORGANIZE PARTITION`), the expanded fast index creation optimization is disabled for all keys. A table that is already partitioned does not disable the optimization on its own.
 
 ## `OPTIMIZE TABLE`
 
@@ -219,7 +234,7 @@ The most common failure is that the filesystem holding `tmpdir` lacks free space
 
 With expanded fast index creation enabled, the server stages each deferred secondary index in temporary files (sorted runs and merge passes) during the single index-build operation. It then merges the result into the final InnoDB index. This can consume much more transient space than a rough “indexes fit in the tablespace” estimate suggests.
 
-When planning free space for tmpdir, use the secondary indexes being rebuilt as the starting point, not just the table’s row data size. The merge-sort build writes temporary sorted runs to tmpdir before the final B-tree exists on disk. When `innodb_tmpdir` is set, the in-place index build uses that directory instead of `tmpdir`. Size that directory in that case. Peak usage is usually much higher than the finished indexes alone. Reserve more free `tmpdir` space than the finished indexes occupy. A table copy also writes the new table to the data directory (`datadir`), so keep an extra margin of free space on the filesystem that holds `datadir`, not on `tmpdir`.
+When planning free space for tmpdir, use the secondary indexes being rebuilt as the starting point, not just the table’s row data size. The merge-sort build writes temporary sorted runs to tmpdir before the final B-tree exists on disk. When `innodb_tmpdir` is set, the in-place index build uses that directory instead of `tmpdir`. Size that directory in that case. Peak usage is usually much higher than the finished indexes alone. Reserve more free `tmpdir` space than the finished indexes occupy. A table copy writes the intermediate table (a `#sql-….ibd` file) to the table's own data directory, normally under `datadir`, not to `tmpdir`. The filesystem that holds `datadir` needs free space roughly equal to the size of the rebuilt table.
 
 Example: a table with 500 GB of data and 200 GB of secondary indexes. Its index build can need more than 200 GB of free `tmpdir` space. Do not use 200 GB as a safe cap.
 
@@ -231,13 +246,13 @@ Before you run the same statement again, fix the space problem. Typical options:
 
 * Redirect tmpdir to a directory on a different mount point with sufficient free space, such as a dedicated fast disk for database temp work. Set the tmpdir server variable according to the MySQL Reference Manual for your version, including scope, restart requirements, and secure path permissions. Until tmpdir points to adequate space, the same DDL is likely to fail again at the same stage.
 
-* Disable expanded fast index creation for the retry. For example, `SET SESSION expand_fast_index_creation = OFF` before `ALTER TABLE` statements that run with `ALGORITHM=COPY`. The server then falls back to the stock interleaved pattern on copy-style DDL (see Technical comparison: physical handling during a table copy). This path usually needs less peak tmpdir space for the sorted secondary-index build because the bulk merge-sort path is not used. However, the operation can take longer and leave more fragmented secondary indexes. It does not remove all space needs: the table copy still needs free space on the filesystem that holds `datadir`.
+* Disable expanded fast index creation for the retry. For example, `SET SESSION expand_fast_index_creation = OFF` before `ALTER TABLE` statements that run with `ALGORITHM=COPY`. The server then falls back to the stock interleaved pattern on copy-style DDL (see Technical comparison: physical handling during a table copy). This path usually needs less peak tmpdir space for the sorted secondary-index build because the bulk merge-sort path is not used. However, the operation can take longer and leave more fragmented secondary indexes. It does not remove all space needs: the table copy still needs free space roughly equal to the size of the rebuilt table in the table's data directory, normally on the filesystem that holds `datadir`.
 
 ## Limitations
 
 The following lists cases when the expanded fast index creation optimization is not applicable, or when the variable cannot change behavior (aside from [`tmpdir` sizing and failures](innodb-expanded-fast-index-creation.md#tmpdir-disk-space-and-recovery)).
 
-* `ALTER TABLE` that runs as `INSTANT` or `INPLACE` (including an in-place table rebuild) never enters the table-copy path that expanded fast index creation changes, so the variable setting has no effect. That is a matter of scope (the feature is inert on those paths), not the same kind of restriction as the following bullets. For the full explanation, see
+* `ALTER TABLE` that runs as `INSTANT` or `INPLACE` never enters the table-copy path that expanded fast index creation changes, so the variable setting has no effect. That is a matter of scope (the feature is inert on those paths), not the same kind of restriction as the following bullets. For the full explanation, see
   [When the expanded fast index creation optimization applies](innodb-expanded-fast-index-creation.md#when-the-expanded-fast-index-creation-optimization-applies) (opening subsection on `INSTANT` and `INPLACE`).
 
 
@@ -248,18 +263,14 @@ necessary when copying the data to a temporary table;
 * `FULLTEXT` and `SPATIAL` indexes are non-unique but are not deferred; the server maintains them during the copy;
 
 
-* `ALTER TABLE` and `OPTIMIZE TABLE` always process tables containing
-foreign keys as if [expand_fast_index_creation](innodb-expanded-fast-index-creation.md#expand_fast_index_creation) is OFF to avoid
-dropping keys that are part of a FOREIGN KEY constraint;
+* `ALTER TABLE` and `OPTIMIZE TABLE` always process tables that other tables reference through a foreign key (including a self-referencing foreign key) as if [expand_fast_index_creation](innodb-expanded-fast-index-creation.md#expand_fast_index_creation) is OFF. The same applies to an `ALTER TABLE` that adds a foreign key. A foreign key defined on the table that references another table does not disable the optimization;
 
 
-* `ALTER TABLE` and `OPTIMIZE TABLE` always process partitioned tables as if
-[expand_fast_index_creation](innodb-expanded-fast-index-creation.md#expand_fast_index_creation) is OFF;
+* An `ALTER TABLE` that changes the partitioning (for example, `PARTITION BY`, `REMOVE PARTITIONING`, or `REORGANIZE PARTITION`) is processed as if
+[expand_fast_index_creation](innodb-expanded-fast-index-creation.md#expand_fast_index_creation) is OFF. A copy-style `ALTER TABLE` or `OPTIMIZE TABLE` on a table that is already partitioned, without a partitioning change, can use the optimization;
 
 
-* mysqldump --innodb-optimize-keys ignores foreign keys: the `CONSTRAINT` clauses stay in `CREATE TABLE`. *InnoDB* can require a table copy on foreign key changes, so adding foreign keys
-back with a separate `ALTER TABLE` after restoring the data from a dump
-would actually make the restore slower;
+* mysqldump --innodb-optimize-keys does not optimize a table that has a foreign key with a `REFERENCES` clause to another table. The whole table is dumped without the optimization, so its `KEY` and `UNIQUE KEY` clauses stay in `CREATE TABLE`, not only the `CONSTRAINT` clauses. The mysqldump source gives the reason: optimizing these tables leads to the error "Table was not locked with LOCK TABLES";
 
 
 * mysqldump --innodb-optimize-keys ignores indexes on
