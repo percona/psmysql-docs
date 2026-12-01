@@ -1,6 +1,6 @@
 # Percona Server for MySQL {{vers}} release notes index
 
-- [Percona Server for MySQL 8.4.13-13.1 (2026-11-30)](8.4.13-13.1.md)
+- [Percona Server for MySQL 8.4.13-13 (2026-11-30)](8.4.13-13.md)
 
 * [Percona Server for MySQL 8.4.11-12 (2026-11-12)](8.4.11-12.md)
 
