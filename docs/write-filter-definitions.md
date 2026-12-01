@@ -1069,7 +1069,9 @@ The server audits events again when all definitions load.
 The procedure in step 2 of [Before an upgrade](#before-an-upgrade) also works. The following functions reload the rules after each change:
 
 - `audit_log_filter_remove_filter()`
+
 - `audit_log_filter_set_user()`
+
 - `audit_log_filter_remove_user()`
 
 While another rejected definition remains, each function returns an error that names the other filter. The function still stores its own change. `audit_log_filter_set_filter()` does not reload the rules.
