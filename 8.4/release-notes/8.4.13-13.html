@@ -10799,99 +10799,49 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 
 <h1 id="percona-server-for-mysql-8413-13-2026-11-30">Percona Server for MySQL 8.4.13-13 (2026-11-30)<a data-markdown-ignore class="headerlink" href="#percona-server-for-mysql-8413-13-2026-11-30" title="Permanent link">&para;</a></h1>
 <p>Get started with <a href="../quickstart-overview.html">Quickstart Guide for Percona Server for MySQL</a>.</p>
-<p><a href="https://www.percona.com/software/mysql-database/percona-server">Percona Server for MySQL 8.4.13-13 <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> includes all the features and bug fixes available in the MySQL 8.4.13 Community Edition in addition to enterprise-grade features developed by Percona.</p>
+<p><a href="https://www.percona.com/software/mysql-database/percona-server">Percona Server for MySQL 8.4.13-13 <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> includes all the features and bug fixes available in the MySQL 8.4.13.1 Community Edition in addition to enterprise-grade features developed by Percona. This release also includes all applicable CVE fixes from the upstream <a href="https://www.oracle.com/security-alerts/cspunov2026.html">Oracle CSPU update</a>.</p>
 <h2 id="release-highlights">Release highlights<a data-markdown-ignore class="headerlink" href="#release-highlights" title="Permanent link">&para;</a></h2>
-<p>Improvements and bug fixes introduced by Oracle for MySQL 8.4.13 and included in Percona Server for MySQL are the following:</p>
+<p>Improvements and bug fixes introduced by Oracle for MySQL 8.4.13.1 and included in Percona Server for MySQL are the following:</p>
 <ul>
 <li><strong>Stale Adaptive Hash Index (AHI) Data Fix:</strong> Resolved an issue where point lookups returned outdated data after a modified table&rsquo;s tablespace was discarded and replaced with an older imported image. Outdated AHI entries are now safely bypassed as cache misses, forcing the system to perform a standard B-tree traversal.</li>
 <li><strong>Failed Tablespace Import Cleanup:</strong> Prevented an assertion error that could occur during page eviction if an <code>ALTER TABLE ... IMPORT TABLESPACE</code> command failed. The cleanup process now correctly preserves the index space identifier so that leftover AHI entries can be properly purged.</li>
 <li><strong>Fatal Page Reorganization Mismatches:</strong> Addressed a severe vulnerability where InnoDB would ignore size discrepancies during page reorganization without logging the necessary redo data, risking database corruption or recovery failures after a crash. These mismatches are now appropriately classified as fatal errors to prevent inconsistent states from persisting.</li>
 <li><strong>Self-Referencing Foreign Keys:</strong> Patched a bug that previously caused problems when attempting to rename columns bound by self-referencing foreign key constraints.</li>
 </ul>
-<p>Find the complete list of bug fixes and changes in the <a href="https://dev.mysql.com/doc/relnotes/mysql/8.4/en/news-8-4-13.html">MySQL 8.4.13 release notes <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>.</p>
+<p>Find the complete list of bug fixes and changes in the <a href="https://dev.mysql.com/doc/relnotes/mysql/8.4/en/news-8-4-13.html">MySQL 8.4.13.1 release notes <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>.</p>
 <h2 id="new-features">New features<a data-markdown-ignore class="headerlink" href="#new-features" title="Permanent link">&para;</a></h2>
 <ul>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-10110">PS-10110</a>: Added improved MyRocks statistics that can be shared with the query optimizer, helping it choose better query plans.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11106">PS-11106</a>: Added the <a href="use-percona-keyring-encrypted-file.md">Keyring Encrypted File component</a>.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11392">PS-11392</a>: Added support for Password-Based Key Derivation Function 2 (PBKDF2), a stronger method for protecting passwords, backported from version 9.7.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11419">PS-11419</a>: Added support for proxied users with long group names or IDs in the OpenID Connect (OIDC) plugin.</p>
-</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-10110">PS-10110</a>: Added improved MyRocks statistics that can be shared with the query optimizer, helping it choose better query plans.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11106">PS-11106</a>: Added the <a href="../use-percona-keyring-encrypted-file.html">Keyring Encrypted File component</a>.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11392">PS-11392</a>: Added support for Password-Based Key Derivation Function 2 (PBKDF2), a stronger method for protecting passwords, backported from version 9.7.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11419">PS-11419</a>: Added support for proxied users with long group names or IDs in the OpenID Connect (OIDC) plugin.</li>
 </ul>
 <h2 id="improvements">Improvements<a data-markdown-ignore class="headerlink" href="#improvements" title="Permanent link">&para;</a></h2>
 <ul>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-10355">PS-10355</a>: Audit Log Filter logs query text in client character set instead of UTF-8, which produced invalid UTF-8 in JSON logs and audit_log_read()</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-10452">PS-10452</a>: Added a “dropping table” thread state so DROP TABLE operations are no longer shown as “checking permissions”.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11118">PS-11118</a>: Support for Regular Expressions (Regex) in Audit Log Component Filters.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11495">PS-11495</a>: Reduced contention on internal block mutexes, which improves performance under heavy concurrent workloads.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11568">PS-11568</a>: The OpenID (OIDC) authentication plugin ships with an installation script, so you no longer have to install and configure this plugin manually.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11929">PS-11929</a>: Improved how InnoDB tracks read-write lock holders, which reduces overhead and improves performance under heavy workloads.</p>
-</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-10355">PS-10355</a>: Audit Log Filter logs query text in client character set instead of UTF-8, which produced invalid UTF-8 in JSON logs and audit_log_read()</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-10452">PS-10452</a>: Added a “dropping table” thread state so DROP TABLE operations are no longer shown as “checking permissions”.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11118">PS-11118</a>: Support for Regular Expressions (Regex) in Audit Log Component Filters.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11495">PS-11495</a>: Reduced contention on internal block mutexes, which improves performance under heavy concurrent workloads.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11568">PS-11568</a>: The OpenID (OIDC) authentication plugin ships with an installation script, so you no longer have to install and configure this plugin manually.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11929">PS-11929</a>: Improved how InnoDB tracks read-write lock holders, which reduces overhead and improves performance under heavy workloads.</li>
 </ul>
 <h2 id="bug-fixes">Bug Fixes<a data-markdown-ignore class="headerlink" href="#bug-fixes" title="Permanent link">&para;</a></h2>
 <ul>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-8313">PS-8313</a>: Stopping replication on a semi-synchronous replica caused the source to log a spurious <code>[MY-013129]</code> error (&ldquo;Got an error reading communication packets&rdquo;, MY-001158) in the error log. The error no longer appears.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-9704">PS-9704</a>: Fixed an issue where the LDAP authentication plugin could not handle usernames containing double quotes.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11273">PS-11273</a>: Fixed an issue where the server could cause a sudden exit during a failed or have an aborted startup when the <code>audit_log_filter</code> component was enabled.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11291">PS-11291</a>: Fixed telemetry tests that were failing on macOS.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11498">PS-11498</a>: Fixed an issue where the audit log filter recorded each disconnect event twice when the thread pool was enabled.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11547">PS-11547</a>: Removed the <code>libcoredumper</code> library from ARM packages.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11562">PS-11562</a>: Fixed an issue where <code>audit_log_read()</code> did not work when audit logs were stored outside the data directory.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11593">PS-11593</a>: Improved performance by reducing how often the server locks the access control (ACL) cache, which now happens only when external roles change.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11850">PS-11850</a>: Fixed an issue in InnoDB that could occur when the buffer pool was resized while pages were being read.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11897">PS-11897</a>: Fixed an issue where the OpenID Connect authentication client plugin kept using the token file setting from an earlier session.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11925">PS-11925</a>: Updated the KMIP client library with recent fixes, including reduced copying of key material in the <code>keyring_kmip</code> backend.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11926">PS-11926</a>: Added the missing <code>AUDIT_ADMIN</code> privilege check to the <code>audit_log_encryption_password_get()</code>, <code>audit_log_encryption_password_set()</code>, <code>audit_log_read()</code>, and <code>audit_log_read_bookmark()</code> UDFs, which previously could be called by any authenticated account.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11938">PS-11938</a>: The <code>asynchronous_connection_failover_add_managed()</code> function now rejects non-constant values for the managed type and managed name arguments, and returns an error instead.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11985">PS-11985</a>: Fixed incorrect access to Group Replication flow control status variables.</p>
-</li>
-<li>
-<p><a href="https://perconadev.atlassian.net/browse/PS-11991">PS-11991</a>: Fix versioning schema</p>
-</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-8313">PS-8313</a>: Stopping replication on a semi-synchronous replica caused the source to log a spurious <code>[MY-013129]</code> error (&ldquo;Got an error reading communication packets&rdquo;, MY-001158) in the error log. The error no longer appears.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-9704">PS-9704</a>: Fixed an issue where the LDAP authentication plugin could not handle usernames containing double quotes.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11273">PS-11273</a>: Fixed an issue where the server could cause a sudden exit during a failed or have an aborted startup when the <code>audit_log_filter</code> component was enabled.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11291">PS-11291</a>: Fixed telemetry tests that were failing on macOS.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11498">PS-11498</a>: Fixed an issue where the audit log filter recorded each disconnect event twice when the thread pool was enabled.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11547">PS-11547</a>: Removed the <code>libcoredumper</code> library from ARM packages.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11562">PS-11562</a>: Fixed an issue where <code>audit_log_read()</code> did not work when audit logs were stored outside the data directory.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11593">PS-11593</a>: Improved performance by reducing how often the server locks the access control (ACL) cache, which now happens only when external roles change.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11850">PS-11850</a>: Fixed an issue in InnoDB that could occur when the buffer pool was resized while pages were being read.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11897">PS-11897</a>: Fixed an issue where the OpenID Connect authentication client plugin kept using the token file setting from an earlier session.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11925">PS-11925</a>: Updated the KMIP client library with recent fixes, including reduced copying of key material in the <code>keyring_kmip</code> backend.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11926">PS-11926</a>: Added the missing <code>AUDIT_ADMIN</code> privilege check to the <code>audit_log_encryption_password_get()</code>, <code>audit_log_encryption_password_set()</code>, <code>audit_log_read()</code>, and <code>audit_log_read_bookmark()</code> UDFs, which previously could be called by any authenticated account.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11938">PS-11938</a>: The <code>asynchronous_connection_failover_add_managed()</code> function now rejects non-constant values for the managed type and managed name arguments, and returns an error instead.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11985">PS-11985</a>: Fixed incorrect access to Group Replication flow control status variables.</li>
+<li><a href="https://perconadev.atlassian.net/browse/PS-11991">PS-11991</a>: Fix versioning schema</li>
 </ul>
 <h2 id="builds-and-packaging">Builds and packaging<a data-markdown-ignore class="headerlink" href="#builds-and-packaging" title="Permanent link">&para;</a></h2>
 <p>Percona Server for MySQL releases include a mixture of PGO and non-PGO builds. Where Profile-Guided Optimization (PGO) is enabled, the compiler uses runtime profiling data from representative workloads to guide optimization, which can improve throughput and reduce latency compared with non-PGO builds.</p>
@@ -10900,21 +10850,11 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </ul>
 <h2 id="additional-resources">Additional resources<a data-markdown-ignore class="headerlink" href="#additional-resources" title="Permanent link">&para;</a></h2>
 <ul>
-<li>
-<p>Install <a href="../installation.html">Percona Server for MySQL 8.4</a></p>
-</li>
-<li>
-<p>The <a href="https://github.com/percona/percona-server">Percona Server for MySQL GitHub repository <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></p>
-</li>
-<li>
-<p>Download product binaries, packages, and tarballs at <a href="https://www.percona.com/downloads">Percona Software Downloads <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></p>
-</li>
-<li>
-<p><a href="https://github.com/percona/psmysql-docs/blob/8.4/contributing.md">Contribute to the documentation <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></p>
-</li>
-<li>
-<p>For <a href="https://www.percona.com/training">training <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>, contact <a href="https://learn.percona.com/contact-me">Percona Training - Start learning now <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></p>
-</li>
+<li>Install <a href="../installation.html">Percona Server for MySQL 8.4</a></li>
+<li>The <a href="https://github.com/percona/percona-server">Percona Server for MySQL GitHub repository <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></li>
+<li>Download product binaries, packages, and tarballs at <a href="https://www.percona.com/downloads">Percona Software Downloads <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></li>
+<li><a href="https://github.com/percona/psmysql-docs/blob/8.4/contributing.md">Contribute to the documentation <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></li>
+<li>For <a href="https://www.percona.com/training">training <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>, contact <a href="https://learn.percona.com/contact-me">Percona Training - Start learning now <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></li>
 </ul>
 
 
@@ -10938,7 +10878,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 20:06:08 UTC">November 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 1, 2026 14:19:16 UTC">December 1, 2026</span>
   </span>
 
     
