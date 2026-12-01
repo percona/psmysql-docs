@@ -192,7 +192,9 @@ A `cosine` index does not accept a zero vector, such as `[0, 0, 0]`, because cos
 
 The optimizer uses a vector index for a query that has all of the following properties:
 
-* The table with the vector index is the first table that the query reads. A join can read other tables after that table. Views, derived tables, and subqueries that meet these conditions can also use the vector index.
+* The join plan reads the table with the vector index first. In a nested-loop join, other tables can follow that table, in both inner and outer joins. A hash join has no first table, so a hash join does not use the vector index. Views, derived tables, and subqueries that meet these conditions can also use the vector index.
+
+    The result of a vector search is approximate and can change over time. If a view, derived table, or subquery contains a vector search, the result of the whole query is also approximate, and the same query can return different results.
 
 * The query has one `ORDER BY` expression: a `DISTANCE()` or `VECTOR_DISTANCE()` call on the indexed column and a constant query vector. The arguments can appear in either order. The expression refers only to the table with the vector index.
 
@@ -320,7 +322,7 @@ The optimizer uses the vector index only for `ORDER BY DISTANCE(...) LIMIT n` qu
 | A query vector that is not constant, for example another column | The search needs a fixed starting point. |
 | A `NULL` query vector | `NULL` defines no order. |
 | A query with `GROUP BY`, `DISTINCT`, a window function, or `MATCH()` | The query needs every row, or the full-text search must read the table. |
-| A join in which the table with the vector index is not the first table that the query reads | The vector index can order only the rows of the first table. |
+| A join plan that does not read the table with the vector index first, or a hash join | The vector index can order only the rows of the first table in a nested-loop join. |
 
 A query that combines a condition such as `WHERE DISTANCE(...) < 0.5` with `ORDER BY DISTANCE(...) LIMIT n` uses the vector index. The server applies the condition as a filter after the vector search. See [Combine vector search with filters](#combine-vector-search-with-filters).
 
@@ -609,7 +611,7 @@ DROP INDEX idx_embedding ON documents;
 
 ## Storage
 
-Each vector index uses one hidden InnoDB table that stores the graph. The name of the table follows the pattern `percona_vec_hnsw_<table_id>_<index_id>`. Percona can change this name in a future release without notice. The table does not appear in `SHOW TABLES` or `INFORMATION_SCHEMA.TABLES`, but appears in `INFORMATION_SCHEMA.INNODB_TABLES`. InnoDB writes the table to the redo and undo logs like any other table, so crash recovery restores the index without extra steps.
+Each vector index uses one hidden InnoDB table that stores the graph. The name of the table follows the pattern `percona_vec_hnsw_<table_id>_<index_id>`. The table does not appear in `SHOW TABLES` or `INFORMATION_SCHEMA.TABLES`, but appears in `INFORMATION_SCHEMA.INNODB_TABLES`. InnoDB writes the table to the redo and undo logs like any other table, so crash recovery restores the index without extra steps.
 
 A table with a vector index also has a hidden column. The column does not appear in `SELECT *` or `SHOW COLUMNS` output, and applications do not need to change.
 
@@ -664,7 +666,7 @@ To back up a server that has vector indexes, use Percona XtraBackup 9.7.2-3 or l
 
 * A `VECTOR(N)` column without a vector index accepts vectors with fewer than `N` dimensions. Such rows prevent you from adding a vector index until you correct them. See [Vector dimensions](#vector-dimensions).
 
-* In a join, only the first table that the query reads can use its vector index. See [Search with a vector index](#search-with-a-vector-index).
+* In a join, only the first table of a nested-loop join plan can use its vector index. See [Search with a vector index](#search-with-a-vector-index).
 
 * On very regular data, such as vectors that lie close to a straight line, a parallel index build or concurrent inserts can leave some rows unreachable. See [Indexes on very regular data](#indexes-on-very-regular-data).
 
