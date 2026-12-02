@@ -28,7 +28,7 @@ The plugin provides the following capabilities:
 
 * Accept the `RS256`, `RS384`, `RS512`, `ES256`, and `HS256` signature algorithms
 
-Proxy support is a Percona-specific addition. The upstream MySQL OIDC plugin has no proxy support.
+Proxy support is a Percona-specific addition. The MySQL OIDC plugin has no proxy support.
 
 The server-side plugin works with the `authentication_openid_connect_client` client-side plugin in Percona Server for MySQL.
 
@@ -78,11 +78,27 @@ The plugin accepts the token only when every check in the following table passes
 
 The plugin selects the authentication mode from the fields present in the account's `IDENTIFIED ... AS` JSON:
 
-| Fields in the `AS` JSON              | Mode                  | The plugin authenticates as                       |
-|---|---|---|
-| `identity_provider`, `user`          | Direct authentication | The handshake account (no proxying)               |
-| `identity_provider`, `group`         | Named-group proxying  | The literal value of `group`                      |
-| `identity_provider` only             | Anonymous proxying    | The first entry in the token's `groups` claim     |
+| Fields in the `AS` JSON              | Server version                                            | Mode                  | The plugin authenticates as                       |
+|---|---|---|---|
+| `identity_provider`, `user`          | All versions                                              | Direct authentication | The handshake account (no proxying)               |
+| `identity_provider`, `group`         | All versions                                              | Named-group proxying  | The literal value of `group`                      |
+| `identity_provider` only             | All versions                                              | Anonymous proxying    | The first entry in the token's `groups` claim     |
+| `identity_provider`, `user`, `group` | Before Percona Server for MySQL 9.7.4-4                   | Direct authentication | The handshake account. The `group` field is ignored. |
+| `identity_provider`, `user`, `group` | Starting with Percona Server for MySQL 9.7.4-4            | Connection denied     | No session is created                             |
+
+!!! warning "Do not combine `user` and `group`"
+
+    When the `IDENTIFIED ... AS` JSON contains both `user` and `group`, the combination is ambiguous.
+
+    Before Percona Server for MySQL 9.7.4-4, the plugin ignores `group` and uses direct authentication.
+
+    Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection and writes this message to the server error log:
+
+    `both user and group specified in IDENTIFIED AS, only one is allowed.`
+
+    `CREATE USER` and `ALTER USER` still accept the JSON. The denial happens when the user connects.
+
+    Use `user` for direct authentication. Use `group` for named-group proxying.
 
 Direct authentication verifies the `sub` claim against `user`. Proxy modes verify group membership instead.
 
@@ -430,6 +446,8 @@ The clause requires two fields:
 
 * `user` must match the `sub` claim in the Identity tokens that the IDP issues for this user.
 
+Do not add a `group` field to this JSON. Before Percona Server for MySQL 9.7.4-4, the plugin ignores `group` and uses direct authentication. Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection and writes `both user and group specified in IDENTIFIED AS, only one is allowed.` to the server error log. `CREATE USER` still succeeds. See [How does OpenID Connect authentication work?](#how-does-openid-connect-authentication-work).
+
 For Keycloak, the `sub` claim contains the user UUID. Other providers may use an email address or another stable identifier in the `sub` claim.
 
 The server validates the JSON at connection time, not at user creation. The connection fails when either field is missing. The connection also fails when the configuration has no entry for the referenced IDP.
@@ -609,6 +627,8 @@ Both proxy examples use the [`mysql_no_login` :octicons-link-external-16:](https
 ### Named-group proxying
 
 Use named-group proxying when one user belongs to multiple IDP groups. The user selects the group at connect time through the MySQL handshake account.
+
+Do not include a `user` field in the `AS` JSON. Before Percona Server for MySQL 9.7.4-4, the plugin ignores `group` and uses direct authentication when both fields are present. Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection and writes a message to the server error log. `CREATE USER` still succeeds.
 
 Complete these steps:
 
@@ -1005,4 +1025,5 @@ The following table lists common failures with symptoms, diagnosis, and solution
 | `JWKS configuration is insecure, use HTTPS` warning in the server log | `jwks-url` uses `http://` | Replace the URL with an `https://` endpoint |
 | `JWKS: HTTP GET from <url> failed` in the server log | IDP is unreachable or returned a non-2xx status | Verify network reachability. See [Route JWKS traffic through an HTTP proxy](#route-jwks-traffic-through-an-http-proxy) for proxy egress. Run `update_jwks()` after recovery |
 | `incorrect number of keys` in the server log | Token has no `kid` header and the IDP has multiple cached keys | Set `keys` to one entry that matches the IDP signing key |
+| `both user and group specified in IDENTIFIED AS, only one is allowed.` in the server log | Starting with Percona Server for MySQL 9.7.4-4, the account `IDENTIFIED ... AS` JSON contains both `user` and `group` | Remove one field with `ALTER USER`. Keep `user` for direct authentication or keep `group` for named-group proxying |
 | `user is not a member of the required group` in the server log | Named-group proxy account and token `groups` claim do not match | Verify group membership at the IDP or connect with a different handshake account |
