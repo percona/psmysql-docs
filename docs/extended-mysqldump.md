@@ -23,7 +23,7 @@ For *InnoDB* tables, `--innodb-optimize-keys` omits secondary keys from the init
 follow-up `ALTER TABLE` after the data is loaded. That pattern lets the server
 build the indexes with [InnoDB fast index creation](innodb-expanded-fast-index-creation.md)
 after the data is loaded. See that page for limitations (foreign keys,
-partitioned tables, `AUTO_INCREMENT`, implicit primary keys, and others).
+`AUTO_INCREMENT`, implicit primary keys, and others).
 
 ## Taking backup by descending primary key order
 

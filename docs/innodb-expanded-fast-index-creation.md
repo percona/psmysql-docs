@@ -218,7 +218,7 @@ recreated later, after copying the data. The following restrictions apply:
 of the current `ALTER TABLE` statement, the expanded fast index creation optimization is disabled for all
 keys. A foreign key defined on the table that references another table does not disable the optimization.
 
-* If the `ALTER TABLE` statement changes the partitioning (for example, `PARTITION BY`, `REMOVE PARTITIONING`, or `REORGANIZE PARTITION`), the expanded fast index creation optimization is disabled for all keys. A table that is already partitioned does not disable the optimization on its own.
+* If the `ALTER TABLE` statement contains a `PARTITION BY` clause or `REMOVE PARTITIONING`, the expanded fast index creation optimization is disabled for all keys. A table that is already partitioned does not disable the optimization on its own. Partition-management statements such as `ADD PARTITION`, `DROP PARTITION`, `REORGANIZE PARTITION`, and `COALESCE PARTITION` do not match this check and run in place, so they are not affected.
 
 ## `OPTIMIZE TABLE`
 
@@ -234,7 +234,9 @@ The most common failure is that the filesystem holding `tmpdir` lacks free space
 
 With expanded fast index creation enabled, the server stages each deferred secondary index in temporary files (sorted runs and merge passes) during the single index-build operation. It then merges the result into the final InnoDB index. This can consume much more transient space than a rough “indexes fit in the tablespace” estimate suggests.
 
-When planning free space for tmpdir, use the secondary indexes being rebuilt as the starting point, not just the table’s row data size. The merge-sort build writes temporary sorted runs to tmpdir before the final B-tree exists on disk. When `innodb_tmpdir` is set, the in-place index build uses that directory instead of `tmpdir`. Size that directory in that case. Peak usage is usually much higher than the finished indexes alone. Reserve more free `tmpdir` space than the finished indexes occupy. A table copy writes the intermediate table (a `#sql-….ibd` file) to the table's own data directory, normally under `datadir`, not to `tmpdir`. The filesystem that holds `datadir` needs free space roughly equal to the size of the rebuilt table.
+When planning free space for `tmpdir`, use the secondary indexes being rebuilt as the starting point, not the table's row data size. The merge-sort build writes temporary sorted runs to `tmpdir` before the final B-tree exists on disk, so peak usage is usually much higher than the finished indexes alone. Reserve more free `tmpdir` space than the finished indexes will occupy. If `innodb_tmpdir` is set, the in-place index build uses that directory instead of `tmpdir`, so size that directory in its place.
+
+A table copy is separate from `tmpdir`. The intermediate table (a `#sql-….ibd` file) is written to the table's own data directory, normally under `datadir`. The filesystem that holds `datadir` needs free space roughly equal to the size of the rebuilt table.
 
 Example: a table with 500 GB of data and 200 GB of secondary indexes. Its index build can need more than 200 GB of free `tmpdir` space. Do not use 200 GB as a safe cap.
 
@@ -266,7 +268,7 @@ necessary when copying the data to a temporary table;
 * `ALTER TABLE` and `OPTIMIZE TABLE` always process tables that other tables reference through a foreign key (including a self-referencing foreign key) as if [expand_fast_index_creation](innodb-expanded-fast-index-creation.md#expand_fast_index_creation) is OFF. The same applies to an `ALTER TABLE` that adds a foreign key. A foreign key defined on the table that references another table does not disable the optimization;
 
 
-* An `ALTER TABLE` that changes the partitioning (for example, `PARTITION BY`, `REMOVE PARTITIONING`, or `REORGANIZE PARTITION`) is processed as if
+* An `ALTER TABLE` that contains a `PARTITION BY` clause or `REMOVE PARTITIONING` is processed as if
 [expand_fast_index_creation](innodb-expanded-fast-index-creation.md#expand_fast_index_creation) is OFF. A copy-style `ALTER TABLE` or `OPTIMIZE TABLE` on a table that is already partitioned, without a partitioning change, can use the optimization;
 
 
