@@ -40,7 +40,7 @@ The three layers are:
 
 * Baseline — System libraries: OpenSSL, ncurses, libudev, libaio. These are required for a basic build.
 
-* Percona layer — Feature libraries: zstd, lz4, and gflags. Install development packages for each component you enable. CMake may need explicit flags (for example, `-DWITH_ZSTD=system`) to use system libraries.
+* Percona layer — Feature libraries: zstd and lz4. Install development packages for each component you enable. CMake may need explicit flags (for example, `-DWITH_ZSTD=system`) to use system libraries.
 
 !!! note
 
@@ -94,13 +94,13 @@ Install the following development packages before running CMake. You then avoid 
 Install on RHEL, Rocky, or Alma (package manager: `dnf` or `yum`):
 
 ```shell
-dnf install cmake gcc gcc-c++ ncurses-devel openssl-devel libudev-devel libaio-devel bison
+dnf install cmake gcc gcc-c++ ncurses-devel openssl-devel libudev-devel libaio-devel libcurl-devel rpcgen bison
 ```
 
 Install on Debian or Ubuntu (package manager: `apt`):
 
 ```shell
-apt install cmake gcc g++ libncurses-dev libssl-dev libudev-dev libaio-dev bison
+apt install cmake gcc g++ libncurses-dev libssl-dev libudev-dev libaio-dev libcurl4-openssl-dev rpcsvc-proto bison
 ```
 
 Package purposes:
@@ -117,22 +117,26 @@ Package purposes:
 
 * libaio — Asynchronous I/O (libaio-devel / libaio-dev).
 
+* libcurl — HTTP client library. CMake requires it by default (libcurl-devel / libcurl4-openssl-dev).
+
+* rpcgen — RPC protocol compiler. CMake requires it by default (`rpcgen` on RHEL, Rocky, and Alma; `rpcsvc-proto` on Debian and Ubuntu).
+
 * bison — Parser generator.
 
 #### Full feature set (all Percona features)
 
-Install a complete package set to reduce CMake dependency surprises. The set covers baseline plus common Percona features (PAM, zlib, zstd, lz4, gflags). Run one of the following commands, then run CMake. You can still enable or disable features via CMake options.
+Install a complete package set to reduce CMake dependency surprises. The set covers baseline plus common Percona features (PAM, zlib, zstd, lz4). Run one of the following commands, then run CMake. You can still enable or disable features via CMake options.
 
 Install on RHEL, Rocky Linux, or AlmaLinux:
 
 ```shell
-dnf install cmake gcc gcc-c++ ncurses-devel openssl-devel libudev-devel libaio-devel bison pam-devel zlib-devel libzstd-devel lz4-devel gflags-devel
+dnf install cmake gcc gcc-c++ ncurses-devel openssl-devel libudev-devel libaio-devel libcurl-devel rpcgen bison pam-devel zlib-devel libzstd-devel lz4-devel
 ```
 
 Install on Debian or Ubuntu:
 
 ```shell
-apt install cmake gcc g++ libncurses-dev libssl-dev libudev-dev libaio-dev bison libpam0g-dev zlib1g-dev libzstd-dev liblz4-dev libgflags-dev
+apt install cmake gcc g++ libncurses-dev libssl-dev libudev-dev libaio-dev libcurl4-openssl-dev rpcsvc-proto bison libpam0g-dev zlib1g-dev libzstd-dev liblz4-dev
 ```
 
 If CMake still reports a missing dependency, add the corresponding `-devel` or `-dev` package for your distribution and re-run CMake.
@@ -151,7 +155,7 @@ For some components (for example, zstd and lz4), CMake can use a system library 
 
 !!! note
 
-    Pass flags such as `-DWITH_ZSTD=system` or `-DWITH_LZ4=system` when the distro library is compatible. The OS package manager then owns updates. Use the bundled default when the system library is too old or missing. CMake does not always select system libraries without an explicit flag. The build may skip the feature or bundle a copy instead. See the Percona Server source and CMake options for valid flags.
+    Pass flags such as `-DWITH_ZSTD=system` or `-DWITH_LZ4=system` when the distro library is compatible. The OS package manager then owns updates. The default for zstd and lz4 is the bundled copy, so without an explicit flag the build uses that copy. Use the bundled default when the system library is too old or missing. See the Percona Server source and CMake options for valid flags.
 
 Optional components and typical packages:
 
@@ -199,7 +203,7 @@ Many enterprise build servers cannot run `git clone` (proxy restrictions, no out
 
 Obtain the source using one of the following methods:
 
-* Download a Percona Server source tarball from [Percona downloads](https://www.percona.com/downloads/Percona-Server-{{vers}}). Transfer that tarball to the build machine.
+* Download a Percona Server source tarball from the [Percona downloads](https://www.percona.com/downloads) page. Transfer that tarball to the build machine.
 
 * On a machine that can reach GitHub, clone the repository (including submodules) and copy the tree to the build machine. Do not run CMake or `make dist` only to produce source. That configure-and-build flow compiles a binary and is more work than you need to transfer source.
 
@@ -266,9 +270,9 @@ From the repository root, use the following exact sequence:
 mkdir build && cd build && cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_CONFIG=mysql_release
 ```
 
-Do not run `cmake .` in the source root. That command writes generated files into the source tree and is hard to undo safely.
+Do not run `cmake .` in the source root. That command fails with a fatal error, but it leaves `CMakeCache.txt` and `CMakeFiles/` in the source tree. Those files make later out-of-source runs fail until you remove them.
 
-CMake reports `Please do not build in-source`. The report means the build directory and the source directory resolve to the same path. Run `pwd -P` inside the `build` directory. If `pwd -P` prints the source root, `build` is a symlink to the source root. Remove the symlink. Create a real `build` directory. Run the configure sequence again. If you run `cmake .` in the source root, see [Recovery from a contaminated source tree](#recovery-from-a-contaminated-source-tree).
+If CMake reports `Please do not build in-source` while you run it from `build/`, the source root probably contains a `CMakeCache.txt` from an earlier `cmake .`. CMake then treats the source root as an existing build tree and uses it as the binary directory, so the real paths of the source and binary directories match. Remove `CMakeCache.txt` and `CMakeFiles/` from the source root (see [Recovery from a contaminated source tree](#recovery-from-a-contaminated-source-tree)), then run the configure sequence again. A `build` directory that is a symlink to the source root causes the same error, but this case is rare. Run `pwd -P` inside `build` to check.
 
 On newer platforms or distros, if you hit compilation errors that are
 Linux-distro dependent, add `-DWITH_PACKAGE_FLAGS=OFF`:
@@ -279,11 +283,16 @@ mkdir build && cd build && cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_CO
 
 ### Recovery from a contaminated source tree
 
-If you ran `cmake .` in the source root by mistake, CMake and build artifacts are in the source tree. `make clean` does not fully reset CMake state.
+If you ran `cmake .` in the source root by mistake, CMake stops with a fatal error during configuration. No `Makefile` or `cmake_install.cmake` is generated, and nothing is built. CMake leaves `CMakeCache.txt` and the `CMakeFiles/` directory in the source root. Because of those files, a later `cmake ..` from `build/` fails with the same `Please do not build in-source` error until you remove them.
 
-Safest recovery: remove only known generated files. You then avoid touching local patches or config. From the repository root, remove `CMakeCache.txt`, the `CMakeFiles/` directory, `cmake_install.cmake`, and `Makefile`. Remove any other CMake-generated paths in the root. After that, run the out-of-source sequence again.
+Safest recovery: remove only those two items. You then avoid touching local patches or config. From the repository root, remove `CMakeCache.txt` and the `CMakeFiles/` directory. After that, run the out-of-source sequence again.
 
-`make distclean` does not reset the source tree. The `distclean` target only prints the following warning: `WARNING: distclean target is not functional — use git clean -fdx`.
+`make distclean` does not reset the source tree. The `distclean` target only prints the following two lines:
+
+```text
+WARNING: distclean target is not functional
+Use 'git clean -fdx' instead
+```
 
 !!! warning
 
@@ -331,7 +340,7 @@ chown mysql:mysql /var/lib/mysql-custom
 /opt/percona-server-{{vers}}/bin/mysqld --initialize --user=mysql --basedir=/opt/percona-server-{{vers}} --datadir=/var/lib/mysql-custom
 ```
 
-You must find the temporary root password after initialization. `mysqld --initialize` writes a one-time `root@localhost` password to the error log. The log is usually in the datadir (for example, `/var/lib/mysql-custom/hostname.err`). Without that password, you cannot log in as `root`. Open the error log. Search for "temporary password" or `root@localhost`. Use that password to connect and change the password. See [Post-installation](post-installation.md) for full steps.
+You must find the temporary root password after initialization. `mysqld --initialize` prints a one-time `root@localhost` password in its output (or writes it to the error log if you set `--log-error`). Without that password, you cannot log in as `root`. Search the output for "temporary password" or `root@localhost`. Use that password to connect and change the password. See [Post-installation](post-installation.md) for full steps.
 
 
 To skip the temporary password (less secure), use `--initialize-insecure` instead of `--initialize`. Then `root@localhost` has no password until you set one.
@@ -347,7 +356,7 @@ Package installations provide a systemd unit (or init script) for the default bi
 
 ## Maintaining a source build
 
-A source build does not receive package-manager updates (`dnf update` / `apt upgrade`). Official packages apply security updates automatically; a custom build is a snapshot, so you must track Percona releases, pull or replace the source, rebuild, and reinstall when a CVE or new release affects your version. From the repository root, pull the latest changes and rebuild (adjust `-j` if needed). In Bash, you can join these commands with `&&`. On PowerShell before version 7, run each line separately:
+A source build does not receive package-manager updates (`dnf update` / `apt upgrade`). Official packages apply security updates automatically; a custom build is a snapshot, so you must track Percona releases, pull or replace the source, rebuild, and reinstall when a CVE or new release affects your version. From the repository root, pull the latest changes and rebuild (adjust `-j` if needed). You can join these commands with `&&`:
 
 ```shell
 git pull
