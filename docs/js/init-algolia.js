@@ -22,11 +22,14 @@
     indexName: 'percona_docs_pages',
     urlPrefix: 'https://docs.percona.com/percona-server/',
     scopeLabel: 'Percona Server for MySQL',
-    placeholder: 'Search documentation...',
+    placeholder: 'Search',
     // Relative to this doc set's root, e.g. /percona-server/8.0/
     resultsPage: 'search-results.html',
     // Version of this doc set: results link to it when the page exists there
     preferredVersion: '8.0',
+    // Screens where the search field is always shown in the header. On
+    // smaller screens (phones) a search icon opens it under the header.
+    alwaysShowFieldOn: '(min-width: 769px)',
     popupResults: 10,
     resultsPerPage: 20,
   };
@@ -268,8 +271,9 @@
             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="512"
             role="combobox" aria-expanded="false" aria-controls="search-popup" aria-autocomplete="list">
         </form>
-        <button type="button" class="search-collapse-btn" aria-label="Close search">×</button>
+        <button type="button" class="search-collapse-btn" aria-label="Clear search">×</button>
       </div>
+      <div class="search-overlay" aria-hidden="true"></div>
       <div class="sr-only" aria-live="polite"></div>
       <div id="search-popup" class="search-popup" role="region" aria-label="Search suggestions">
         <div class="results active" role="tabpanel"><div class="hits"></div></div>
@@ -286,6 +290,7 @@
     const input = root.querySelector('.ais-SearchBox-input');
     const closeButton = root.querySelector('.search-collapse-btn');
     const liveRegion = root.querySelector('[aria-live]');
+    const overlay = root.querySelector('.search-overlay');
     const popup = root.querySelector('.search-popup');
     const resultsPanel = root.querySelector('.results');
     const hitsContainer = root.querySelector('.hits');
@@ -301,6 +306,10 @@
     let debounceTimer = null;
     let activeIndex = -1;
 
+    const alwaysOpenQuery = ALGOLIA_CONFIG.alwaysShowFieldOn
+      ? window.matchMedia(ALGOLIA_CONFIG.alwaysShowFieldOn)
+      : null;
+    const isAlwaysOpen = () => root.classList.contains('always-open');
     const isExpanded = () => root.classList.contains('expanded');
     const isPopupOpen = () => popup.classList.contains('open');
     const resultLinks = () => [...hitsContainer.querySelectorAll('.hit-link')];
@@ -311,8 +320,26 @@
       const header = document.querySelector('.md-header') || container;
       const headerBottom = header.getBoundingClientRect().bottom;
       root.style.setProperty('--search-drop-top', `${headerBottom + 8}px`);
+      // The floating popup leaves an 8px gap; under the always-visible field
+      // it is attached to the field, like the MkDocs search
       const wrapBottom = inputWrap.getBoundingClientRect().bottom;
-      root.style.setProperty('--search-popup-top', `${wrapBottom + 8}px`);
+      root.style.setProperty('--search-popup-top', `${wrapBottom + (isAlwaysOpen() ? 0 : 8)}px`);
+
+      // When the field is always visible, it widens to the left while in use
+      // (up to 688px, as in MkDocs) and the popup has the same width and
+      // right edge; neither runs off the left of the screen.
+      // Page width without the scrollbar: the popup is positioned from the
+      // page's right edge, so window.innerWidth (which includes a visible
+      // scrollbar) would shift it left by the scrollbar's width.
+      const pageWidth = document.documentElement.clientWidth;
+      const rootRight = root.getBoundingClientRect().right;
+      const expandedWidth = Math.max(0, Math.min(688, Math.round(rootRight) - 16));
+      root.style.setProperty('--search-field-expanded', `${expandedWidth}px`);
+      const popupWidth = isAlwaysOpen() ? expandedWidth : Math.min(680, pageWidth - 32);
+      const rightGap = pageWidth - rootRight;
+      const popupRight = Math.max(16, Math.min(rightGap, pageWidth - 16 - popupWidth));
+      root.style.setProperty('--search-popup-right', `${popupRight}px`);
+      root.style.setProperty('--search-popup-width', `${popupWidth}px`);
 
       // Bottom of the part of the screen the reader can see. On phones the
       // on-screen keyboard covers the lower part of the page, so the popup
@@ -335,11 +362,13 @@
     function openPopup() {
       updatePositions();
       popup.classList.add('open');
+      root.classList.add('popup-open');
       input.setAttribute('aria-expanded', 'true');
     }
 
     function closePopup() {
       popup.classList.remove('open');
+      root.classList.remove('popup-open');
       input.setAttribute('aria-expanded', 'false');
       setActive(-1);
     }
@@ -355,10 +384,28 @@
       if (input.value.trim()) openPopup();
     }
 
+    // On wide screens the field stays visible: "collapsing" only closes the
+    // popup and leaves the field. On phones it closes the field again.
     function collapse() {
       closePopup();
+      if (isAlwaysOpen()) {
+        input.blur();
+        return;
+      }
       root.classList.remove('expanded');
       iconButton.focus();
+    }
+
+    // Field always visible on wide screens, behind the icon on phones
+    function applyLayout() {
+      const alwaysOpen = alwaysOpenQuery?.matches ?? false;
+      root.classList.toggle('always-open', alwaysOpen);
+      if (alwaysOpen) {
+        root.classList.add('expanded');
+      } else if (!input.value && document.activeElement !== input) {
+        root.classList.remove('expanded');
+      }
+      updatePositions();
     }
 
     function showResults(query, { results, total }) {
@@ -400,6 +447,7 @@
 
     input.addEventListener('input', () => {
       const query = input.value.trim();
+      root.classList.toggle('has-query', input.value !== '');
       clearTimeout(debounceTimer);
       if (!query) {
         lastQuery = '';
@@ -415,7 +463,15 @@
     });
 
     input.addEventListener('focus', () => {
+      updatePositions();
       if (input.value.trim() && hitsContainer.childElementCount) openPopup();
+    });
+
+    // Clicking the darkened page closes the search, as in MkDocs
+    overlay.addEventListener('click', (event) => {
+      event.stopPropagation();
+      closePopup();
+      input.blur();
     });
 
     input.addEventListener('keydown', (event) => {
@@ -453,20 +509,29 @@
       else expand();
     });
 
+    // x: clears the search. On phones it also closes the field; on wide
+    // screens the field stays, ready for a new search.
     closeButton.addEventListener('click', (event) => {
       event.stopPropagation();
       input.value = '';
+      root.classList.remove('has-query');
       lastQuery = '';
       requestId++;
       hitsContainer.replaceChildren();
-      collapse();
+      if (isAlwaysOpen()) {
+        closePopup();
+        input.focus();
+      } else {
+        collapse();
+      }
     });
 
     document.addEventListener('click', (event) => {
       if (!root.contains(event.target)) closePopup();
     });
 
-    // Cmd+K / Ctrl+K opens the search.
+    // Cmd+K / Ctrl+K opens the search (or moves to the field when it is
+    // already visible).
     document.addEventListener('keydown', (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -477,6 +542,9 @@
     const repositionIfExpanded = () => {
       if (isExpanded()) updatePositions();
     };
+
+    applyLayout();
+    alwaysOpenQuery?.addEventListener('change', applyLayout);
     window.addEventListener('resize', repositionIfExpanded);
     window.addEventListener('scroll', repositionIfExpanded, { passive: true });
     // Fires when the on-screen keyboard opens or closes
