@@ -532,11 +532,17 @@ Vector search follows the same transaction rules as any other InnoDB query. A qu
 
 Each returned row matches what your transaction can see. However, the search is approximate, so two runs of the same query can return different rows:
 
-* With `REPEATABLE READ`, other sessions can change the graph between two runs of the same search in one transaction. The second run can then return different rows.
+* With `REPEATABLE READ`, your transaction does not see rows from other transactions. However, other sessions can change the graph between two runs of the same search in one transaction. The search is approximate, so the set of nearest entries that the search finds can change, and the second run can return different rows.
 
 * With `SERIALIZABLE`, the vector index does not lock the set of nearest neighbors. A concurrent transaction can insert a closer vector that a repeated query then returns.
 
 The server does not return a warning in these cases. If your application needs a stable result set within a transaction, store the IDs that the first query returns and work with those IDs.
+
+!!! important
+
+    Avoid a vector search with `SERIALIZABLE`. Also avoid a locking read, such as `SELECT ... FOR UPDATE` or `SELECT ... FOR SHARE`, with a vector search at any isolation level.
+
+    A vector index locks only the rows that the search reads. Unlike a regular index, a vector index cannot lock the gaps between rows. Another transaction can therefore insert or update a vector that is closer to the query vector, and the same search can then return different rows.
 
 ### Locking reads
 
@@ -556,22 +562,24 @@ Under `REPEATABLE READ`, a locking vector search can therefore hold locks on row
 
 * On a replica, the replication applier waits for those rows until the transaction ends.
 
-To avoid these effects, use one of the following approaches:
+To lock the rows that a vector search returns, do not lock rows in the search itself. Run the search as a plain `SELECT`, and then lock the returned rows by primary key:
 
-* Run locking vector reads with `READ COMMITTED`:
+```sql
+START TRANSACTION;
+SELECT id FROM documents
+ORDER BY DISTANCE(embedding, TO_VECTOR('[0.1, 0.2, 0.35]'), 'EUCLIDEAN')
+LIMIT 3;
+-- The search returns the IDs 1, 5, and 6
+SELECT id, title FROM documents
+WHERE id IN (1, 5, 6)
+FOR UPDATE;
+-- process the rows
+COMMIT;
+```
 
-    ```sql
-    SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
-    START TRANSACTION;
-    SELECT id FROM documents
-    ORDER BY DISTANCE(embedding, TO_VECTOR('[0.1, 0.2, 0.35]'), 'EUCLIDEAN')
-    LIMIT 1
-    FOR UPDATE SKIP LOCKED;
-    -- process the row
-    COMMIT;
-    ```
+The second `SELECT` locks only the rows that you need, and the locks hold until the transaction ends. Another session can change a row between the two statements, so check the locked rows before you process them.
 
-* Rebuild the index regularly with `OPTIMIZE TABLE` on tables with frequent vector updates, so that the graph contains fewer old vectors.
+If you still run locking vector reads on a table with frequent vector updates, rebuild the index regularly with `OPTIMIZE TABLE`. The graph then contains fewer old vectors, and the search locks fewer rows that the search does not return.
 
 ## Change or drop a vector index
 
@@ -611,7 +619,7 @@ DROP INDEX idx_embedding ON documents;
 
 ## Storage
 
-Each vector index uses one hidden InnoDB table that stores the graph. The name of the table follows the pattern `percona_vec_hnsw_<table_id>_<index_id>`. The table does not appear in `SHOW TABLES` or `INFORMATION_SCHEMA.TABLES`, but appears in `INFORMATION_SCHEMA.INNODB_TABLES`. InnoDB writes the table to the redo and undo logs like any other table, so crash recovery restores the index without extra steps.
+Each vector index uses one hidden InnoDB table that stores the graph. The name of the table follows the pattern `percona_vec_hnsw_<table_id>_<index_id>`. Percona Server for MySQL reserves this pattern for vector indexes, so do not use names that match the pattern for your own tables. The table does not appear in `SHOW TABLES` or `INFORMATION_SCHEMA.TABLES`, but appears in `INFORMATION_SCHEMA.INNODB_TABLES`. InnoDB writes the table to the redo and undo logs like any other table, so crash recovery restores the index without extra steps.
 
 A table with a vector index also has a hidden column. The column does not appear in `SELECT *` or `SHOW COLUMNS` output, and applications do not need to change.
 
