@@ -22,7 +22,7 @@
     indexName: 'percona_docs_pages',
     urlPrefix: 'https://docs.percona.com/percona-server/',
     scopeLabel: 'Percona Server for MySQL',
-    placeholder: 'Search documentation...',
+    placeholder: 'Search',
     // Relative to this doc set's root, e.g. /percona-server/8.0/
     resultsPage: 'search-results.html',
     // Version of this doc set: results link to it when the page exists there
@@ -273,6 +273,7 @@
         </form>
         <button type="button" class="search-collapse-btn" aria-label="Clear search">×</button>
       </div>
+      <div class="search-overlay" aria-hidden="true"></div>
       <div class="sr-only" aria-live="polite"></div>
       <div id="search-popup" class="search-popup" role="region" aria-label="Search suggestions">
         <div class="results active" role="tabpanel"><div class="hits"></div></div>
@@ -289,6 +290,7 @@
     const input = root.querySelector('.ais-SearchBox-input');
     const closeButton = root.querySelector('.search-collapse-btn');
     const liveRegion = root.querySelector('[aria-live]');
+    const overlay = root.querySelector('.search-overlay');
     const popup = root.querySelector('.search-popup');
     const resultsPanel = root.querySelector('.results');
     const hitsContainer = root.querySelector('.hits');
@@ -318,15 +320,26 @@
       const header = document.querySelector('.md-header') || container;
       const headerBottom = header.getBoundingClientRect().bottom;
       root.style.setProperty('--search-drop-top', `${headerBottom + 8}px`);
+      // The floating popup leaves an 8px gap; under the always-visible field
+      // it is attached to the field, like the MkDocs search
       const wrapBottom = inputWrap.getBoundingClientRect().bottom;
-      root.style.setProperty('--search-popup-top', `${wrapBottom + 8}px`);
+      root.style.setProperty('--search-popup-top', `${wrapBottom + (isAlwaysOpen() ? 0 : 8)}px`);
 
-      // When the field is always visible, the popup lines up with the field's
-      // right edge, but never runs off the left of the screen.
-      const popupWidth = Math.min(680, window.innerWidth - 32);
-      const rightGap = window.innerWidth - root.getBoundingClientRect().right;
-      const popupRight = Math.max(16, Math.min(rightGap, window.innerWidth - 16 - popupWidth));
+      // When the field is always visible, it widens to the left while in use
+      // (up to 688px, as in MkDocs) and the popup has the same width and
+      // right edge; neither runs off the left of the screen.
+      // Page width without the scrollbar: the popup is positioned from the
+      // page's right edge, so window.innerWidth (which includes a visible
+      // scrollbar) would shift it left by the scrollbar's width.
+      const pageWidth = document.documentElement.clientWidth;
+      const rootRight = root.getBoundingClientRect().right;
+      const expandedWidth = Math.max(0, Math.min(688, Math.round(rootRight) - 16));
+      root.style.setProperty('--search-field-expanded', `${expandedWidth}px`);
+      const popupWidth = isAlwaysOpen() ? expandedWidth : Math.min(680, pageWidth - 32);
+      const rightGap = pageWidth - rootRight;
+      const popupRight = Math.max(16, Math.min(rightGap, pageWidth - 16 - popupWidth));
       root.style.setProperty('--search-popup-right', `${popupRight}px`);
+      root.style.setProperty('--search-popup-width', `${popupWidth}px`);
 
       // Bottom of the part of the screen the reader can see. On phones the
       // on-screen keyboard covers the lower part of the page, so the popup
@@ -349,11 +362,13 @@
     function openPopup() {
       updatePositions();
       popup.classList.add('open');
+      root.classList.add('popup-open');
       input.setAttribute('aria-expanded', 'true');
     }
 
     function closePopup() {
       popup.classList.remove('open');
+      root.classList.remove('popup-open');
       input.setAttribute('aria-expanded', 'false');
       setActive(-1);
     }
@@ -448,7 +463,15 @@
     });
 
     input.addEventListener('focus', () => {
+      updatePositions();
       if (input.value.trim() && hitsContainer.childElementCount) openPopup();
+    });
+
+    // Clicking the darkened page closes the search, as in MkDocs
+    overlay.addEventListener('click', (event) => {
+      event.stopPropagation();
+      closePopup();
+      input.blur();
     });
 
     input.addEventListener('keydown', (event) => {
