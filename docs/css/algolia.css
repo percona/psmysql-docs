@@ -10,6 +10,7 @@
  *   4. Result cards (popup and results page)
  *   5. Full results page (search-results.md)
  *   6. Smaller screens
+ *   7. Search field always visible (wide screens)
  */
 
 /* ==========================================================================
@@ -668,4 +669,55 @@
   .search-input-wrap {
     transition: none;
   }
+}
+
+/* ==========================================================================
+   7. Search field always visible (wide screens)
+   On screens matching ALGOLIA_CONFIG.alwaysShowFieldOn, init-algolia.js adds
+   .always-open: the field is shown in the header from the start, without the
+   search icon. The x clears the search and only shows when there is text.
+   ========================================================================== */
+
+.topbar-search.always-open .search-icon-btn {
+  display: none;
+}
+
+.topbar-search.always-open .search-input-wrap {
+  position: static;
+  width: 260px;
+  padding: 0;
+  overflow: visible;
+  opacity: 1;
+  background: none;
+  border: none;
+  box-shadow: none;
+  transition: none;
+}
+
+.topbar-search.always-open .search-collapse-btn {
+  visibility: hidden;
+  color: var(--search-header-ink);
+}
+
+.topbar-search.always-open.has-query .search-collapse-btn {
+  visibility: visible;
+}
+
+.topbar-search.always-open .search-collapse-btn:hover {
+  color: var(--search-header-ink-hover);
+}
+
+/* Opens under the field, lined up with its right edge
+   (--search-popup-right is set by init-algolia.js) */
+.topbar-search.always-open .search-popup {
+  position: fixed;
+  top: var(--search-popup-top);
+  right: var(--search-popup-right, 16px);
+  left: auto;
+  width: min(680px, calc(100vw - 32px));
+  max-width: none;
+  max-height: max(
+    64px,
+    min(70vh, calc(var(--search-visible-bottom, 100vh) - var(--search-popup-top) - 16px))
+  );
 }
