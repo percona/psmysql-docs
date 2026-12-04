@@ -27440,8 +27440,30 @@ Percona Support can help assess and mitigate them <span class="twemoji"><svg xml
 <p>The RPM packages do not start the server, so you can run the command after you install the 8.4 packages and before you start the server. The DEB packages start the server during <code>apt install</code>, so validate the configuration on a staging host with 8.4 installed first.</p>
 </li>
 <li class="task-list-item">
-<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> If you run the MySQL Shell upgrade checker, pass your configuration file with <code>--config-path</code>. Without this option, the checker does not check the configuration file:</p>
-<div class="language-shell highlight" id="upgrade-checklist-8.4-__highlight_2"><pre><span></span><code>mysqlsh<span class="w"> </span>--<span class="w"> </span>util<span class="w"> </span>check-for-server-upgrade<span class="w"> </span>root@localhost:3306<span class="w"> </span>--target-version<span class="o">=</span><span class="m">8</span>.4.13<span class="w"> </span>--config-path<span class="o">=</span>/etc/my.cnf
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Install MySQL Shell 8.4 before you run the upgrade checker. MySQL Shell is the <code>percona-mysql-shell</code> package in the Percona Server for MySQL 8.4 repository. Configure that repository with <a href="#apt-repo">Use an APT repository to install Percona Server for MySQL 8.4</a> or <a href="#yum-repo">Install using DNF</a> when <code>percona-release</code> is not already installed.</p>
+<p>When the 8.4 repository is already enabled, install only the Shell package:</p>
+<p>On Debian or Ubuntu:</p>
+<div class="language-shell highlight" id="upgrade-checklist-8.4-__highlight_2"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>percona-mysql-shell
+</code></pre></div>
+<p>On RHEL or derivatives:</p>
+<div class="language-shell highlight" id="upgrade-checklist-8.4-__highlight_3"><pre><span></span><code>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>percona-mysql-shell
+</code></pre></div>
+<p>On a host that still runs 8.0, enable the 8.4 repository for this package, install <code>percona-mysql-shell</code>, and disable that repository again. The server packages stay on 8.0 until the <a href="#upgrade-procedures">upgrade procedures</a>.</p>
+<p>On Debian or Ubuntu:</p>
+<div class="language-shell highlight" id="upgrade-checklist-8.4-__highlight_4"><pre><span></span><code>sudo<span class="w"> </span>percona-release<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>ps-84-lts<span class="w"> </span>release<span class="w"> </span>--scheme<span class="w"> </span>https
+sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>percona-mysql-shell
+sudo<span class="w"> </span>percona-release<span class="w"> </span>disable<span class="w"> </span>ps-84-lts<span class="w"> </span>release
+</code></pre></div>
+<p>On RHEL or derivatives:</p>
+<div class="language-shell highlight" id="upgrade-checklist-8.4-__highlight_5"><pre><span></span><code>sudo<span class="w"> </span>percona-release<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>ps-84-lts<span class="w"> </span>release
+sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>percona-mysql-shell
+sudo<span class="w"> </span>percona-release<span class="w"> </span>disable<span class="w"> </span>ps-84-lts<span class="w"> </span>release
+</code></pre></div>
+</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Run the MySQL Shell upgrade checker and pass your configuration file with <code>--config-path</code>. Without this option, the checker does not check the configuration file:</p>
+<div class="language-shell highlight" id="upgrade-checklist-8.4-__highlight_6"><pre><span></span><code>mysqlsh<span class="w"> </span>--<span class="w"> </span>util<span class="w"> </span>check-for-server-upgrade<span class="w"> </span>root@localhost:3306<span class="w"> </span>--target-version<span class="o">=</span><span class="m">8</span>.4.13<span class="w"> </span>--config-path<span class="o">=</span>/etc/my.cnf
 </code></pre></div>
 <p>On Debian and Ubuntu, the server configuration is in <code>/etc/mysql/mysql.conf.d/mysqld.cnf</code>.</p>
 </li>
@@ -27479,9 +27501,25 @@ Percona Support can help assess and mitigate them <span class="twemoji"><svg xml
 <h3 aria-level="4" id="upgrade-checklist-8.4-backup-and-recovery-rehearsal">Backup and recovery rehearsal<a class="headerlink" href="#upgrade-checklist-8.4-backup-and-recovery-rehearsal" title="Permanent link">&para;</a></h3>
 <p><strong>Action</strong>:</p>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Take a hot backup with Percona XtraBackup; document restore steps and timings.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Restore into a clean 8.4 environment; validate startup and metadata upgrade.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> See: <a href="#backup-restore-overview">Backup and restore overview</a></li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Take a hot backup of the 8.0 data directory with Percona XtraBackup 8.0 and record the restore steps and timings. The package is <code>percona-xtrabackup-80</code>. Percona XtraBackup 8.4 backs up 8.4 servers; see <a href="#8.4-compatibility-and-removed-items-percona-xtrabackup-pxb">Percona XtraBackup compatibility</a>.</p>
+<p>On Debian or Ubuntu:</p>
+<div class="language-shell highlight" id="upgrade-checklist-8.4-__highlight_7"><pre><span></span><code>sudo<span class="w"> </span>percona-release<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>pxb-80<span class="w"> </span>release<span class="w"> </span>--scheme<span class="w"> </span>https
+sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>percona-xtrabackup-80
+</code></pre></div>
+<p>On RHEL or derivatives:</p>
+<div class="language-shell highlight" id="upgrade-checklist-8.4-__highlight_8"><pre><span></span><code>sudo<span class="w"> </span>percona-release<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>pxb-80<span class="w"> </span>release
+sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>percona-xtrabackup-80
+</code></pre></div>
+<p><code>xtrabackup</code> reads the server settings from the configuration file. Use an empty target directory:</p>
+<div class="language-shell highlight" id="upgrade-checklist-8.4-__highlight_9"><pre><span></span><code>sudo<span class="w"> </span>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/ps-8.0
+</code></pre></div>
+</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Restore that backup into a clean 8.4 environment and confirm the server starts and finishes the metadata upgrade.</p>
+</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> See: <a href="#backup-restore-overview">Backup and restore overview</a> and <a href="https://docs.percona.com/percona-xtrabackup/8.0/create-full-backup.html">Create a full backup <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>.</li>
 </ul>
 <h3 aria-level="4" id="upgrade-checklist-8.4-behavior-comparison-and-testing">Behavior comparison and testing<a class="headerlink" href="#upgrade-checklist-8.4-behavior-comparison-and-testing" title="Permanent link">&para;</a></h3>
 <p><strong>Action</strong>:</p>
@@ -27534,8 +27572,24 @@ Percona Support can help assess and mitigate them <span class="twemoji"><svg xml
 </ul>
 <h3 aria-level="4" id="upgrade-checklist-8.4-backup-and-recovery">Backup and recovery<a class="headerlink" href="#upgrade-checklist-8.4-backup-and-recovery" title="Permanent link">&para;</a></h3>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Take a fresh full backup with Percona XtraBackup.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Optionally perform a spot restore test to validate recovery on 8.4.</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Take a fresh full backup with Percona XtraBackup 8.4. Install <code>percona-xtrabackup-84</code> from the <code>pxb-84</code> repository, then write the upgraded data directory to an empty target directory.</p>
+<p>On Debian or Ubuntu:</p>
+<div class="language-shell highlight" id="upgrade-checklist-8.4-__highlight_10"><pre><span></span><code>sudo<span class="w"> </span>percona-release<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>pxb-84<span class="w"> </span>release<span class="w"> </span>--scheme<span class="w"> </span>https
+sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>percona-xtrabackup-84
+</code></pre></div>
+<p>On RHEL or derivatives:</p>
+<div class="language-shell highlight" id="upgrade-checklist-8.4-__highlight_11"><pre><span></span><code>sudo<span class="w"> </span>percona-release<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>pxb-84<span class="w"> </span>release
+sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>percona-xtrabackup-84
+</code></pre></div>
+<p><code>xtrabackup</code> reads the server settings from the configuration file. Use an empty target directory:</p>
+<div class="language-shell highlight" id="upgrade-checklist-8.4-__highlight_12"><pre><span></span><code>sudo<span class="w"> </span>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/ps-8.4
+</code></pre></div>
+</li>
+<li class="task-list-item">
+<p><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Optionally perform a spot restore test to validate recovery on 8.4.</p>
+</li>
 </ul>
 <h2 aria-level="3" id="upgrade-checklist-8.4-further-reading">Further reading<a class="headerlink" href="#upgrade-checklist-8.4-further-reading" title="Permanent link">&para;</a></h2>
 <ul>
