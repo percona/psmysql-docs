@@ -27,7 +27,7 @@ docs_dir = os.path.abspath(os.path.join(script_dir, '..', 'docs'))
 index_file_path = os.path.join(docs_dir, 'index-contents.md')
 
 # Files to exclude
-exclude_files = {'404.md', 'index-contents.md'}
+exclude_files = {'404.md', 'index-contents.md', 'search-results.md'}
 
 # Delete old index file
 if os.path.exists(index_file_path):
