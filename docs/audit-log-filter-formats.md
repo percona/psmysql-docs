@@ -69,7 +69,7 @@ The same filter value does not match the same statement from a `latin1` client.
 
 If another condition selects the latin1 statement, the component still logs that statement as UTF-8 `café`.
 
-Regex conditions on the query text use the original client bytes. See [Regular expression field conditions](write-filter-definitions.md#regular-expression-field-conditions).
+Regex conditions on the query text use the original client bytes. See [Test event field values](write-filter-definitions.md#test-event-field-values).
 
 ### Characters that cannot be converted
 
