@@ -26,7 +26,7 @@ Follow this path to install Percona Server for MySQL, work with a database, and 
 
 ## Additional resources
 
-* [Work with a database](quickstart-database-script.md)
+* [Database quickstart script](quickstart-database-script.md)
 
 * [Clean up your installation](quickstart-cleanup.md)
 

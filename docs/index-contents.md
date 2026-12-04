@@ -1,6 +1,5 @@
 # Index
 
-- [Work with a database](quickstart-database-script.md)
 - [Adaptive network buffers](adaptive-network-buffers.md)
 - [Additional INFORMATION_SCHEMA tables](misc-info-schema-tables.md)
 - [Additional PERFORMANCE_SCHEMA tables](additional-performance-schema-tables.md)
@@ -41,6 +40,7 @@
 - [Data loading](myrocks-data-loading.md)
 - [Data masking component functions and variables](data-masking-function-list.md)
 - [Data masking overview](data-masking-overview.md)
+- [Database quickstart script](quickstart-database-script.md)
 - [DEB repository package list - Percona Server for MySQL {{vers}}](apt-files.md)
 - [DELETE statement](delete.md)
 - [Development of Percona Server for MySQL](development.md)

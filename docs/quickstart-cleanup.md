@@ -153,4 +153,4 @@ Clean up is optional. If you want to remove Percona Server for MySQL and clean u
 
 * [Install Percona Server for MySQL on Oracle Linux](quickstart-yum.md)
 
-* [Work with a database](quickstart-database-script.md)
+* [Database quickstart script](quickstart-database-script.md)

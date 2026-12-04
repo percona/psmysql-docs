@@ -1,4 +1,4 @@
-# Work with a database
+# Database quickstart script
 
 ??? Example "Benefits and what to watch out for when creating databases and tables"
 

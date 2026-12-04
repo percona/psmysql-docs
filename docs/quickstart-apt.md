@@ -2,7 +2,7 @@
 
 Use the Percona repositories to install Percona Server for MySQL with APT.
 
-Quickstart path: Step 1, Install. Next: [Work with a database](quickstart-database-script.md) is step two.
+Quickstart path: Step 1, Install. Next: [Database quickstart script](quickstart-database-script.md) is step two.
 
 For step-by-step command explanations, HTTPS (`--scheme`) details, non-interactive installs, and debconf guidance, see [Use an APT repository to install Percona Server for MySQL](apt-repo.md).
 
@@ -100,11 +100,11 @@ To install the server, complete the following steps:
 
 ## Work with a database
 
-The following steps create a database and run basic queries. You can also open the [Work with a database](quickstart-database-script.md) script on its own page.
+The following steps create a database and run basic queries. You can also open the [Database quickstart script](quickstart-database-script.md) script on its own page.
 
 --8<-- "quickstart-database-script.md"
 
-[Work with a database:material-arrow-right:](quickstart-database-script.md){.md-button}
+[Database quickstart script:material-arrow-right:](quickstart-database-script.md){.md-button}
 
 ## Troubleshooting
 
