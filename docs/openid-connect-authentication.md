@@ -78,19 +78,41 @@ The plugin accepts the token only when every check in the following table passes
 
 The plugin selects the authentication mode from the fields present in the account's `IDENTIFIED ... AS` JSON:
 
-| Fields in the `AS` JSON              | Mode                  | The plugin authenticates as                       |
-|---|---|---|
-| `identity_provider`, `user`          | Direct authentication | The handshake account (no proxying)               |
-| `identity_provider`, `group`         | Named-group proxying  | The literal value of `group`                      |
-| `identity_provider` only             | Anonymous proxying    | The first entry in the token's `groups` claim     |
+| Fields in the `AS` JSON              | Server version | Mode                  | The plugin authenticates as                       |
+|---|---|---|---|
+| `identity_provider`, `user`          | All versions | Direct authentication | The handshake account (no proxying)               |
+| `identity_provider`, `group`         | All versions | Named-group proxying  | The literal value of `group`                      |
+| `identity_provider` only             | All versions | Anonymous proxying    | The first entry in the token's `groups` claim     |
+| `identity_provider`, `user`, `group` | Before Percona Server for MySQL 9.7.4-4 | Direct authentication | The handshake account. The `group` field is ignored. |
+| `identity_provider`, `user`, `group` | Starting with Percona Server for MySQL 9.7.4-4 | Connection denied | No session is created |
+
+!!! warning "Do not combine `user` and `group`"
+
+    When the `IDENTIFIED ... AS` JSON contains both `user` and `group`, the combination is ambiguous.
+
+    Before Percona Server for MySQL 9.7.4-4, the plugin ignores `group` and uses direct authentication.
+
+    Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection and writes this message to the server error log:
+
+    `both user and group specified in IDENTIFIED AS, only one is allowed.`
+
+    `CREATE USER` and `ALTER USER` still accept the JSON. The denial happens when the user connects.
+
+    Use `user` for direct authentication. Use `group` for named-group proxying.
 
 Direct authentication verifies the `sub` claim against `user`. Proxy modes verify group membership instead.
 
-Both proxy modes require `group-claim`. The plugin reads group membership from the token through this key.
+The plugin denies the connection when the `AS` JSON contains both `user` and `group`. The plugin also denies the connection when `user` is an empty string.
+
+All proxy modes require `group-claim`. The plugin reads group membership from the token through this key.
 
 In named-group proxying, the plugin checks that the configured `group` value appears in the claim. The session authenticates as the proxied account for that group.
 
+Group-to-account proxying extends named-group proxying. The plugin finds the first configured group that appears in the claim and authenticates as the proxied account paired with it.
+
 In anonymous proxying, the plugin uses the first claim entry as the proxied account.
+
+In named-group and anonymous proxying, the proxied account name equals the group value from the token. MySQL limits account names to 32 characters, so these two modes cannot use group names longer than 32 characters. To proxy a longer group name or a group ID, use group-to-account proxying.
 
 The proxying account must hold `PROXY` privilege on the proxied account. See [Proxying](#proxying) for end-to-end examples and safety notes for proxy modes.
 
@@ -235,6 +257,10 @@ Each top-level key in the JSON document is an IDP name. User accounts reference 
 * Name of the JWT claim that lists group memberships, such as `groups`
 
 * The claim value must be a string or an array of strings
+
+* Named-group and anonymous proxying cannot use group names longer than 32 characters
+
+* Group-to-account proxying supports longer group names
 
 #### `group-role`
 
@@ -430,6 +456,8 @@ The clause requires two fields:
 
 * `user` must match the `sub` claim in the Identity tokens that the IDP issues for this user.
 
+Do not add a `group` field to this JSON. Before Percona Server for MySQL 9.7.4-4, the plugin ignores `group` and uses direct authentication. Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection and writes `both user and group specified in IDENTIFIED AS, only one is allowed.` to the server error log. `CREATE USER` still succeeds. See [How does OpenID Connect authentication work?](#how-does-openid-connect-authentication-work).
+
 For Keycloak, the `sub` claim contains the user UUID. Other providers may use an email address or another stable identifier in the `sub` claim.
 
 The server validates the JSON at connection time, not at user creation. The connection fails when either field is missing. The connection also fails when the configuration has no entry for the referenced IDP.
@@ -573,7 +601,7 @@ The group claim must be a JSON array of strings or a single string. Other types 
 
     Keycloak stores realm roles in `realm_access.roles` and client roles in `resource_access.<client>.roles` by default. Add a Keycloak client scope mapper that emits a flat top-level claim:
 
-    * For groups, add a `Group Membership` mapper with `Full group path` enabled
+    * For groups, add a `Group Membership` mapper with `Full group path` enabled. Prefer group names over group IDs. Named-group and anonymous proxying cannot use group names longer than 32 characters. For longer group names, see [Group-to-account proxying](#group-to-account-proxying).
 
     * For realm roles, add a `User Realm Role` mapper with `Multivalued` enabled
 
@@ -586,6 +614,7 @@ The plugin supports MySQL [proxy users :octicons-link-external-16:](https://dev.
 | Mode | Fields in `IDENTIFIED ... AS` | Proxy target |
 |---|---|---|
 | Named-group proxying | `identity_provider`, `group` | Value of `group` |
+| Group-to-account proxying | `identity_provider`, `group` as `[[<group_name>, <proxied_account>], ...]` | `<proxied_account>` of the first pair whose group is in the token |
 | Anonymous proxying | `identity_provider` only | First group in the token `groups` claim |
 
 See [How does OpenID Connect authentication work?](#how-does-openid-connect-authentication-work) for how each mode is selected.
@@ -596,6 +625,12 @@ Proxying reduces administrative work when many IDP users connect to MySQL. One p
 
     Proxy modes do not verify the `sub` claim. The plugin accepts any token signed by a configured IDP that contains the required group. Use proxy modes only when group membership is the trust boundary.
 
+!!! note "Group name length limit"
+
+    In named-group and anonymous proxying, the plugin maps each group value from the ID token to a MySQL account of the same name. MySQL limits account names to 32 characters.
+
+    Group names in the token's group claim must not exceed 32 characters. A longer value causes authentication to fail when the client connects. `CREATE USER` and `ALTER USER` fail only when the `AS` clause is longer than 65,535 bytes. Keep group names at 32 characters or fewer. If your IDP issues tokens with long group IDs in the `groups` claim, use [Group-to-account proxying](#group-to-account-proxying). For example, Microsoft Entra sends the Group Object ID instead of the group name.
+
 Complete these steps before you configure proxy modes:
 
 1. Configure the plugin and IDP. See [Configure the plugin](#configure-the-plugin).
@@ -604,7 +639,7 @@ Complete these steps before you configure proxy modes:
 
 3. Confirm that tokens include the configured group claim.
 
-Both proxy examples use the [`mysql_no_login` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/no-login-pluggable-authentication.html) plugin for proxy target accounts. Target accounts cannot authenticate directly.
+All proxy examples use the [`mysql_no_login` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/no-login-pluggable-authentication.html) plugin for proxy target accounts. Target accounts cannot authenticate directly.
 
 ### Named-group proxying
 
@@ -621,6 +656,8 @@ Complete these steps:
 4. Grant privileges on the target accounts.
 
 #### Step 1. Create handshake accounts
+
+Do not include a `user` field in the same JSON. Before Percona Server for MySQL 9.7.4-4, the plugin ignores `group` and uses direct authentication when both fields are present. Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection and writes a message to the server error log. `CREATE USER` still succeeds.
 
 ```sql
 CREATE USER 'accounting'@'%'
@@ -689,6 +726,43 @@ SELECT USER(), CURRENT_USER();
     ```
 
 `USER()` returns the handshake account (`marketing`). `CURRENT_USER()` returns the proxied target (`/marketing@%`). The target account holds the session privileges.
+
+### Group-to-account proxying
+
+Starting with Percona Server for MySQL 9.7.4-4, the server includes group-to-account proxying.
+
+In group-to-account proxying, the `group` field is an array of `[<group_name>, <proxied_account>]` pairs, written as `[[<group_name>, <proxied_account>], ...]`. Each pair maps a group name in the token to a MySQL proxied account. The group name can be longer than 32 characters. The proxied account name is limited to 32 characters. Use this mode when your IDP sends long group IDs, such as the Microsoft Entra Group Object ID.
+
+The following example maps two groups to two proxied accounts:
+
+```sql
+CREATE USER ''@'' IDENTIFIED WITH 'auth_openid_connect'
+  AS '{"identity_provider": "my-keycloak", "group": [["/accounting", "acc"], ["/marketing", "mar"]]}';
+
+CREATE USER 'acc' IDENTIFIED WITH 'mysql_no_login';
+GRANT PROXY ON 'acc' TO ''@'';
+
+CREATE USER 'mar' IDENTIFIED WITH 'mysql_no_login';
+GRANT PROXY ON 'mar' TO ''@'';
+```
+
+A token holder in the `/accounting` group connects as `acc`. A token holder in the `/marketing` group connects as `mar`.
+
+The plugin applies the following rules:
+
+* The plugin checks the pairs in the order of the array. The first pair whose group name is in the token's group claim selects the proxied account. The order of groups in the token does not affect the selection.
+
+* The plugin denies the connection when no pair matches a group in the token.
+
+* Each pair must contain exactly two non-empty strings, and the array must not be empty.
+
+* Write the value as an array of pairs, including when you map one group, for example `[["/accounting", "acc"]]`. A flat array such as `["/accounting", "/marketing"]` is forbidden. The plugin denies the connection.
+
+* A proxied account name can be at most 32 characters, the MySQL account name limit. The plugin denies the connection when the name is longer. The authentication string in the `AS` clause can be at most 65,535 bytes.
+
+!!! note "When validation runs"
+
+    The plugin validates the `AS` JSON at connection time, not when you run `CREATE USER`.
 
 ### Anonymous proxying
 
@@ -1006,3 +1080,4 @@ The following table lists common failures with symptoms, diagnosis, and solution
 | `JWKS: HTTP GET from <url> failed` in the server log | IDP is unreachable or returned a non-2xx status | Verify network reachability. See [Route JWKS traffic through an HTTP proxy](#route-jwks-traffic-through-an-http-proxy) for proxy egress. Run `update_jwks()` after recovery |
 | `incorrect number of keys` in the server log | Token has no `kid` header and the IDP has multiple cached keys | Set `keys` to one entry that matches the IDP signing key |
 | `user is not a member of the required group` in the server log | Named-group proxy account and token `groups` claim do not match | Verify group membership at the IDP or connect with a different handshake account |
+| `both user and group specified in IDENTIFIED AS, only one is allowed.` in the server log | Starting with Percona Server for MySQL 9.7.4-4, the account `IDENTIFIED ... AS` JSON contains both `user` and `group`. | Remove one field with `ALTER USER`. Keep `user` for direct authentication, or keep `group` for named-group proxying. |
