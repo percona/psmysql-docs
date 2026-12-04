@@ -1,5 +1,5 @@
 site_name: Percona Server for MySQL
-site_description: Documentation
+site_description: "Percona Server for MySQL 8.4, a drop-in replacement for MySQL Community 8.4: what Percona adds or changes, with installation, upgrade, security and operations guides"
 site_author: Percona LLC
 copyright: >-
   <a href="https://www.percona.com/about">Percona LLC</a> and its affiliates &copy; 2026 — <a href="#" onclick="Osano.cm.showDrawer('osano-cm-dom-info-dialog-open')">Cookie Preferences</a>
@@ -44,12 +44,9 @@ theme:
 # Theme features
 
   features:
-    - search.highlight
-    - search.share
-    - search.suggest
     - navigation.top
     - navigation.tracking 
-    - navigation.instant
+#    - navigation.instant
     - navigation.instant.progress
     - navigation.indexes
     - content.tooltips
@@ -70,6 +67,7 @@ extra_css:
   - css/mysql.css
   - css/rating.css
   - css/kapa.css
+  - css/algolia.css
 
 extra_javascript:
   - js/version-select.js
@@ -77,6 +75,7 @@ extra_javascript:
   - js/consent.js
   - js/rating.js
   - js/kapa.js
+  - js/init-algolia.js
 
 markdown_extensions:
   attr_list: {}
@@ -116,9 +115,9 @@ markdown_extensions:
       custom_icons:
         - _resource/.icons
 
+# Site search is Algolia (js/init-algolia.js), so the built-in search
+# plugin is not used
 plugins:
-  search: 
-    separator: '[\s\-,:!=\[\]()"`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])'
   open-in-new-tab: {}
   git-revision-date-localized:
     enable_creation_date: true
@@ -142,6 +141,15 @@ plugins:
       css_dir: css
       javascript_dir: js
       canonical_version: null
+  # llms.txt, llms-full.txt and a .md copy of every page, for AI agents.
+  # percona-llmstxt fills in the sections (from nav), base_url and the rest.
+  llmstxt:
+    full_output: llms-full.txt
+    markdown_description: >-
+      Each page below is also available as markdown. For the documentation of
+      all Percona products, see https://docs.percona.com/llms.txt.
+    sections: {}
+  percona-llmstxt: {}
   print-site:
     add_to_navigation: false
     print_page_title: 'Percona Server for MySQL documentation'
@@ -172,12 +180,20 @@ extra:
     provider: google
     property: G-J4J70BNH0G
 
+# Pages that exist but aren't listed in the navigation
+not_in_nav: |
+  /search-results.md
+
 nav:
   - Home: index.md
   - get-help.md
   - ps-or-pdps.md
   - Release notes:
     - Release notes index: release-notes/release-notes-index.md
+    - release-notes/8.4.13-13.md
+    - release-notes/8.4.11-12.md
+    - release-notes/8.4.11-11.md
+    - release-notes/8.4.10-10.md
     - release-notes/8.4.8-8.md
     - release-notes/8.4.7-7.md
     - release-notes/8.4.6-6.md
@@ -190,24 +206,32 @@ nav:
   - Features:
     - adaptive-network-buffers.md
     - Audit Log Filter:
-      - audit-log-filter-overview.md
-      - install-audit-log-filter.md
-      - Formats: 
+      - Overview: audit-log-filter-overview.md
+      - Install: install-audit-log-filter.md
+      - Migrate from audit plugins: migrate-to-audit-log-filter-component.md
+      - Quickstart: audit-log-filter-quickstart.md
+      - Log file formats:
         - Overview: audit-log-filter-formats.md
-        - XML (New style): audit-log-filter-new.md
-        - XML (Old style): audit-log-filter-old.md
-        - JSON: audit-log-filter-json.md
-      - write-filter-definitions.md
-      - audit-log-filter-security.md
-      - audit-log-filter-compression-encryption.md
-      - reading-audit-log-filter-files.md
-      - manage-audit-log-filter.md
-      - filter-audit-log-filter-files.md
-      - audit-log-filter-restrictions.md
-      - audit-log-filter-naming.md
-      - disable-audit-log-filter.md
-      - audit-log-filter-variables.md
-      - uninstall-audit-log-filter.md
+        - XML (new style): audit-log-filter-new.md
+        - XML (old style): audit-log-filter-old.md
+        - JSON and JSONL: audit-log-filter-json.md
+      - Define filters:
+        - Write filter definitions: write-filter-definitions.md
+        - Block statements: block-statements-with-audit-filter.md
+        - Redact log fields: redact-audit-log-fields.md
+        - Definition fields reference: audit-log-filter-definition-fields.md
+      - Operate:
+        - Security: audit-log-filter-security.md
+        - Compression and encryption: audit-log-filter-compression-encryption.md
+        - Read log files: reading-audit-log-filter-files.md
+        - Filter existing log files: filter-audit-log-filter-files.md
+        - Manage log files: manage-audit-log-filter.md
+        - Log file naming: audit-log-filter-naming.md
+      - Reference:
+        - Functions, options, variables: audit-log-filter-variables.md
+        - Restrictions: audit-log-filter-restrictions.md
+      - Disable: disable-audit-log-filter.md
+      - Uninstall: uninstall-audit-log-filter.md
     - binlog-space.md
     - extended-select-into-outfile.md
     - innodb-expanded-fast-index-creation.md
@@ -242,8 +266,8 @@ nav:
     - Quickstart - Clean up your installation: quickstart-cleanup.md
     - Quickstart - Next steps: quickstart-next-steps.md
   - Install:
-   
     - Install Percona Server for MySQL from repositories: installation.md
+    - Profile-Guided Optimization (PGO) and non-PGO builds: pgo.md
     - Before you start: 
       - download-instructions.md
     - Use APT:
@@ -263,6 +287,7 @@ nav:
     - Use binary tarballs:
       - Install with binary tarballs: binary-tarball-install.md
       - Binary tarballs available: binary-tarball-names.md
+      - Operating system libraries: os-libraries.md
     - Compile from source:
       - source-tarball.md
       - compile-percona-server.md  
@@ -284,10 +309,12 @@ nav:
     - upgrade-components.md
     - downgrade.md
     - downgrade-from-pro.md
+    - Migrating to MySQL Community 8.4: migration-from-ps-ce.md
   - Post-Installation:
     - First five minutes: first-five-minutes.md
     - Sanity check (First five minutes): sanity-check.md
     - post-installation.md
+    - Production readiness and baseline configuration: production-readiness.md
     - binlogging-replication-improvements.md
     - AppArmor:
       - apparmor.md
@@ -337,6 +364,7 @@ nav:
     - extended-show-grants.md
     - restrict-dynamic-log-locations.md
     - clone-plugin.md
+    - ps-admin.md
     - Manage components:
       - install-component.md
       - uninstall-component.md
@@ -358,6 +386,10 @@ nav:
     - pam-plugin.md
     - ssl-improvement.md
     - fido-authentication-plugin.md
+    - caching-sha2-password-storage.md
+    - OpenID Connect authentication:
+      - openid-connect-authentication.md
+      - quickstart-openid-connect.md
     - encryption-functions.md
     - UUID_VX component:
       - uuid-versions.md
@@ -368,7 +400,9 @@ nav:
         - keyring-components-plugins-overview.md
         - quickstart-component-keyring.md
         - use-keyring-file.md
+        - use-percona-keyring-encrypted-file.md
         - use-keyring-vault-component.md
+        - maintain-vault-connection.md
         - using-kmip.md
         - using-amz-kms.md
         - encrypt-file-per-table-tablespace.md
@@ -424,9 +458,11 @@ nav:
       - myrocks-information-schema-tables.md
       - myrocks-server-variables.md
       - myrocks-status-variables.md
+      - myrocks-transaction-status.md
       - myrocks-gap-locks-detection.md
       - myrocks-data-loading.md
   - Reference:
+    - reserved-words.md
     - percona-server-system-variables.md
     - percona-server-versions-comparison.md
     - feature-comparison.md
@@ -439,5 +475,4 @@ nav:
     - copyright-and-licensing-information.md
     - glossary.md
     - ai-docs.md
-  - Topic Index: index-keywords.md
-# - Version Selector: "../"
+  - Topic Index: index-contents.md

@@ -1,230 +1,76 @@
 # Manage Group Replication flow control
 
-Flow control does not prevent members from falling behind. Flow control signals the group to reduce the applier queue toward the configured threshold.
+Group Replication flow control signals the cluster to reduce queue growth on
+members that fall behind. Flow control does not prevent members from lagging
+behind the group. Flow control does not stop writes when queues remain above
+the configured limits.
 
-Each member reports queue size and throughput to the group. Flow control monitors two queues:
+Each member reports statistics to the group. Flow control compares queue sizes
+against thresholds on the certification queue and the applier queue. When a
+threshold is exceeded, the group asks writer members to slow down so the
+delayed member can reduce its queues toward the limit. If the member cannot
+catch up, the cluster continues to run. Flow control never blocks the group
+indefinitely.
 
-* Transactions in the certification queue
+For a deeper discussion of failover behavior when queues grow, see [The
+failover brownout: rethinking high availability in MySQL Group
+Replication](https://www.percona.com/blog/the-failover-brownout-rethinking-high-availability-in-mysql-group-replication/).
 
-* Transactions in the applier queue
+## How flow control behaves
 
-A queue that exceeds its threshold lowers the transaction quota for writer members. The group then tries to reduce that queue to the limit.
+Flow control runs asynchronously. The group monitors throughput and queue
+sizes on each member. When thresholds are exceeded, the group throttles
+writers to match the capacity of the slowest member.
 
-Members may fail to apply transactions at the reduced rate. The queue then continues to grow. Group Replication continues to run. Flow control does not stop the cluster when a queue stays above the threshold.
+The cluster aims to bring the applier queue back under the configured limit.
+The cluster does not guarantee that result. Members can remain at different
+stages of applied data. Secondary members may and will hold a different view
+of applied data than the primary.
 
-A secondary can have a different applied data set than the primary. A secondary has a different applied data set while transactions remain in its applier queue. Reads from a lagging secondary can return older data.
+## What to expect when members lag
 
-Flow control does not wait for members to catch up. Flow control uses the following data:
+When flow control cannot keep queues under the limit, the following effects
+are common:
 
-* Throughput for each member
+* The certification buffer grows on the primary and on secondary members.
 
-* Queue size for each member
+* After failover, the group elects a new primary but keeps the new primary in
+  read-only mode until the applier queue is processed.
 
-Writer members then receive a lower transaction quota.
+* Pending transactions accumulate in the relay log on lagging members.
 
-## System variables
+Plan capacity, monitoring, and failover testing with these limits in mind.
+Do not treat flow control as a substitute for right-sized hardware, parallel
+apply tuning, or application design.
 
-The following system variables configure flow control in Group Replication:
+## Tune parallel apply with flow control
 
-* [`group_replication_flow_control_mode`](#group_replication_flow_control_mode)
+Flow control works with the replication applier. The
+[`replica_parallel_workers`](https://dev.mysql.com/doc/refman/{{vers}}/en/replication-options-replica.html#sysvar_replica_parallel_workers)
+variable controls how many applier threads process the relay log.
 
-* [`group_replication_flow_control_certifier_threshold`](#group_replication_flow_control_certifier_threshold)
+Set `replica_parallel_workers` to approximately 2.5 times the number of CPU
+cores on the member. For example, a host with 8 cores can use
+`replica_parallel_workers = 20`. Parallel apply helps the member drain the
+applier queue more efficiently. The setting does not guarantee that flow
+control prevents lag.
 
-* [`group_replication_flow_control_applier_threshold`](#group_replication_flow_control_applier_threshold)
+Review workload patterns, commit ordering requirements, and any known
+limitations before raising `replica_parallel_workers` in production.
 
-The [`replica_parallel_workers`](#configure-replication-applier-workers) variable is a related applier setting. This variable can reduce queue growth. This variable does not change flow control behavior.
+## Configure flow control variables
 
-### `group_replication_flow_control_mode`
+The following system variables control flow control behavior for Group
+Replication:
 
-Specifies the flow control mode.
+* [group_replication_flow_control_mode :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/group-replication-options.html#sysvar_group_replication_flow_control_mode)
 
-| Option | Description |
-|--------|-------------|
-| Command-line | `--group-replication-flow-control-mode` |
-| Dynamic | Yes |
-| Scope | Global |
-| Data type | Enumeration |
-| Default | `QUOTA` |
+* [group_replication_flow_control_certifier_threshold :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/group-replication-options.html#sysvar_group_replication_flow_control_certifier_threshold)
 
-The following values are valid:
+* [group_replication_flow_control_applier_threshold :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/group-replication-options.html#sysvar_group_replication_flow_control_applier_threshold)
 
-* `DISABLED` - Flow control is off
-
-* `QUOTA` - Flow control uses a quota to limit writers
-
-* `MAJORITY` - Flow control starts when a majority of members exceed the threshold
-
-`MAJORITY` is a [tech preview](glossary.md#tech-preview) feature.
-
-```sql
--- Disable flow control
-SET GLOBAL group_replication_flow_control_mode = 'DISABLED';
-
--- Enable quota-based flow control
-SET GLOBAL group_replication_flow_control_mode = 'QUOTA';
-
--- Enable majority-based flow control
-SET GLOBAL group_replication_flow_control_mode = 'MAJORITY';
-```
-
-### `group_replication_flow_control_certifier_threshold`
-
-Specifies how many transactions in the certifier queue start flow control.
-
-| Option | Description |
-|--------|-------------|
-| Command-line | `--group-replication-flow-control-certifier-threshold` |
-| Dynamic | Yes |
-| Scope | Global |
-| Data type | Integer |
-| Default | `25000` |
-| Range | `0` to `2147483647` |
-
-No single value suits every workload. Start with the default. Monitor the certification queue during peak traffic.
-
-A lower value starts quota reduction sooner. Write throughput can decrease.
-
-A higher value delays quota reduction. The certification queue can grow larger.
-
-The maximum value is `2147483647`. Flow control for the certifier queue starts only at that size. The applier threshold can still start flow control.
-
-A large certifier queue increases certification memory on every member. The value `0` starts flow control when the queue has one transaction.
-
-```sql
--- Set certifier threshold to 10000 transactions
-SET GLOBAL group_replication_flow_control_certifier_threshold = 10000;
-```
-
-### `group_replication_flow_control_applier_threshold`
-
-Specifies how many transactions in the applier queue start flow control.
-
-| Option | Description |
-|--------|-------------|
-| Command-line | `--group-replication-flow-control-applier-threshold` |
-| Dynamic | Yes |
-| Scope | Global |
-| Data type | Integer |
-| Default | `25000` |
-| Range | `0` to `2147483647` |
-
-No single value suits every workload. Start with the default. Monitor the applier queue during peak traffic.
-
-A lower value starts quota reduction sooner. Write throughput can decrease.
-
-A higher value delays quota reduction. The applier queue can grow larger.
-
-The maximum value is `2147483647`. Flow control for the applier queue starts only at that size. The certifier threshold can still start flow control.
-
-A large applier queue delays writes after failover. The value `0` starts flow control when the queue has one transaction.
-
-```sql
--- Set applier threshold to 10000 transactions
-SET GLOBAL group_replication_flow_control_applier_threshold = 10000;
-```
-
-In `QUOTA` mode, either threshold can start flow control on any member.
-
-In `MAJORITY` mode, more than half of the members must exceed a threshold.
-
-## Understand the operational effects
-
-A queue that exceeds a threshold requests a quota reduction. The threshold does not cap the queue. Flow control does not stop Group Replication.
-
-If the reduced quota does not reduce the queue, the following effects occur:
-
-* The applier queue grows on a secondary.
-
-* Secondaries hold a different applied data set than the primary.
-
-* The certification buffer grows on the primary and on secondaries.
-
-* Members keep `certification_info` for a longer time.
-
-* The group low watermark advances more slowly.
-
-The group elects a new primary during failover. The new primary stays read-only (`super_read_only` = ON) until that member applies the remaining applier queue.
-
-The wait causes a write brownout. The brownout lasts until the new primary applies the backlog.
-
-Resource exhaustion can stop a member. A flow control threshold does not stop a member.
-
-## Configure replication applier workers
-
-The [`replica_parallel_workers` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/replication-options-replica.html#sysvar_replica_parallel_workers) variable sets the number of parallel applier workers. More workers can process the applier queue faster. More workers do not keep members at the same applied position. Flow control still does not prevent lag.
-
-| Option | Description |
-|--------|-------------|
-| Command-line | `--replica-parallel-workers` |
-| Dynamic | Yes |
-| Scope | Global |
-| Data type | Integer |
-| Default | `4` |
-| Range | `0` to `1024` |
-
-Start with `replica_parallel_workers = CPU_CORES * 2.5`. `CPU_CORES` is the CPU core count on the member. Round the result to a whole number.
-
-The following limits still apply to parallel apply:
-
-* Transaction dependencies
-
-* Storage latency
-
-* CPU capacity
-
-Too many workers can increase scheduling overhead. Too many workers can increase CPU contention. Test the value with your workload and applier metrics.
-
-Restart Group Replication on that member after you change the value. The applier then uses the updated worker count.
-
-```sql
--- Example for 8 CPU cores * 2.5
-SET GLOBAL replica_parallel_workers = 20;
-```
-
-## Status variables
-
-Status variables are read-only at runtime. These variables report flow control state on each member.
-
-* `group_replication_flow_control_active` - `ACTIVE` when flow control limits writers, or `DISABLED` otherwise
-
-* `group_replication_flow_control_threshold_nodes` - Members that start flow control, in `(count/total)` format plus member IDs
-
-* `group_replication_flow_control_throttle_quota` - Maximum transactions per flow control period
-
-### Query flow control status
-
-The following query shows status when flow control is active:
-
-```sql
-mysql> SHOW GLOBAL STATUS LIKE '%flow_control%';
-+-----------------------------------------------+------------------------------------------+
-| Variable_name                                 | Value                                    |
-+-----------------------------------------------+------------------------------------------+
-| group_replication_flow_control_active         | ACTIVE                                   |
-| group_replication_flow_control_threshold_nodes| (2/3)node1:33061,node2:33061             |
-| group_replication_flow_control_throttle_quota | 5000                                     |
-+-----------------------------------------------+------------------------------------------+
-```
-
-The following output shows status when flow control is idle:
-
-```sql
-mysql> SHOW GLOBAL STATUS LIKE '%flow_control%';
-+-----------------------------------------------+------------------------------------------+
-| Variable_name                                 | Value                                    |
-+-----------------------------------------------+------------------------------------------+
-| group_replication_flow_control_active         | DISABLED                                 |
-| group_replication_flow_control_threshold_nodes| (0/3)                                    |
-| group_replication_flow_control_throttle_quota | 0                                        |
-+-----------------------------------------------+------------------------------------------+
-```
-
-## Related topics
-
-* [Group Replication system variables](group-replication-system-variables.md)
-
-* [Binary logs and replication improvements](binlogging-replication-improvements.md)
-
-* [Percona Server for MySQL feature comparison](feature-comparison.md)
-
-* [The Failover Brownout: Rethinking High Availability in MySQL Group Replication](https://www.percona.com/blog/the-failover-brownout-rethinking-high-availability-in-mysql-group-replication/)
+Enable or disable flow control with
+`group_replication_flow_control_mode`. You can apply thresholds on the
+certifier queue, the applier queue, or both. Percona Server for MySQL also
+adds a `MAJORITY` mode. For details, see [Group replication system
+variables](group-replication-system-variables.md).

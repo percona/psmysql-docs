@@ -14,10 +14,12 @@
 | have_snapshot_cloning | Yes | No | Global | No |
 | innodb_cleaner_lsn_age_factor | Yes | Yes | Global | Yes |
 | innodb_corrupt_table_action | Yes | Yes | Global | Yes |
+| innodb_buffer_pool_lazy_latch_init | Yes | Yes | Global | No |
 | innodb_empty_free_list_algorithm | Yes | Yes | Global | Yes |
 | innodb_encrypt_online_alter_logs | Yes | Yes | Global | Yes |
 | innodb_encrypt_tables | Yes | Yes | Global | Yes |
 | innodb_kill_idle_transaction | Yes | Yes | Global | Yes |
+| innodb_lru_threads | Yes | Yes | Global | No |
 | innodb_max_bitmap_file_size | Yes | Yes | Global | Yes |
 | innodb_max_changed_pages | Yes | Yes | Global | Yes |
 | innodb_print_lock_wait_timeout_info | Yes | Yes | Global | Yes |
@@ -60,6 +62,7 @@
 | Com_lock_binlog_for_backup | Numeric | Both |
 | Com_lock_tables_for_backup | Numeric | Both |
 | Com_show_client_statistics | Numeric | Both |
+| Com_show_engine_trans | Numeric | Both |
 | Com_show_index_statistics | Numeric | Both |
 | Com_show_table_statistics | Numeric | Both |
 | Com_show_thread_statistics | Numeric | Both |
@@ -83,5 +86,10 @@
 | Innodb_oldest_view_low_limit_trx_id | Numeric | Global |
 | Innodb_purge_trx_id | Numeric | Global |
 | Innodb_purge_undo_no | Numeric | Global |
+| Threadpool_average_hp_queue_wait_us | String | Global |
+| Threadpool_average_queue_wait_us | String | Global |
 | Threadpool_idle_threads | Numeric | Global |
+| Threadpool_requests_starved_in_queue | Numeric | Global |
+| Threadpool_requests_waiting_in_hp_queue | Numeric | Global |
+| Threadpool_requests_waiting_in_queue | Numeric | Global |
 | Threadpool_threads | Numeric | Global |

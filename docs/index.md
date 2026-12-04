@@ -2,7 +2,11 @@
 
 !!! note ""
 
-    This documentation is for the latest release: Percona Server for MySQL {{release}} ([Release Notes](release-notes/{{release}}.md)).
+    This documentation is for Percona Server for MySQL 8.4 LTS, release {{release}} ([Release Notes](release-notes/{{release}}.md)).
+
+!!! note "Scope of this manual"
+
+    This manual covers what Percona Server adds to or changes in MySQL 8.4. For everything else, see the [MySQL 8.4 Reference Manual :octicons-link-external-16:](https://dev.mysql.com/doc/refman/8.4/en/).
 
 Percona Server for MySQL is a freely available, fully compatible, enhanced, and open source drop-in replacement for any MySQL database. It provides superior and optimized performance, greater scalability and availability, enhanced backups, and increased visibility and instrumentation.
 
@@ -13,18 +17,22 @@ Thousands of enterprises trust Percona Server for MySQL to provide better perfor
 Start here to choose your installation path.
 
 1. Are you building a High Availability (HA) Cluster?
-   * Yes → Use Percona Distribution for MySQL. For a multi-node HA cluster, Percona XtraDB Cluster (PXC) is the clustered database; PDPS includes the server or PXC plus tested versions of HAProxy, ProxySQL, Orchestrator, and XtraBackup.
-   * No → Go to step 2.
+
+    * Yes → Use Percona Distribution for MySQL. For a multi-node HA cluster, Percona XtraDB Cluster (PXC) is the clustered database; PDPS includes the server or PXC plus tested versions of HAProxy, ProxySQL, Orchestrator, and XtraBackup.
+    * No → Go to step 2.
 
 2. Do you just need a drop-in replacement for MySQL?
-   * Yes → Use Percona Server for MySQL. It is lightweight and focuses on the core engine performance.
+
+    * Yes → Use Percona Server for MySQL. It is lightweight and focuses on the core engine performance.
 
 3. Is your operating system (OS) very new?
-   * Check → Verify support on the [Percona Software and Platform Lifecycle](https://www.percona.com/services/policies/percona-software-platform-lifecycle#mysql) page.
+
+    * Check → Verify support on the [Percona Software and Platform Lifecycle](https://www.percona.com/services/policies/percona-software-platform-lifecycle#mysql) page.
 
 4. Are you deploying on Kubernetes (a platform for running containerized applications)?
-   * Yes → Use [Percona Operator for MySQL](https://docs.percona.com/percona-operator-for-mysql/ps/) (for Percona Server for MySQL) or [Percona Operator for MySQL based on Percona XtraDB Cluster (PXC)](https://docs.percona.com/percona-operator-for-mysql/pxc/) (for a clustered, high-availability setup). Operators automate deployment, scaling, backups, and failover on Kubernetes.
-   * No → Not sure? [Learn more about the differences](ps-or-pdps.md) to compare options.
+
+    * Yes → Use [Percona Operator for MySQL](https://docs.percona.com/percona-operator-for-mysql/ps/) (for Percona Server for MySQL) or [Percona Operator for MySQL based on Percona XtraDB Cluster (PXC)](https://docs.percona.com/percona-operator-for-mysql/pxc/) (for a clustered, high-availability setup). Operators automate deployment, scaling, backups, and failover on Kubernetes.
+    * No → Not sure? [Learn more about the differences](ps-or-pdps.md) to compare options.
 
 [Learn more about the differences →](ps-or-pdps.md)
 
@@ -62,9 +70,9 @@ Upgrade your Percona Server for MySQL installation with our comprehensive upgrad
 
 </div><div data-banner markdown>
 
-## :fontawesome-solid-gears: Audit Log Filter plugin { .title }
+## :fontawesome-solid-gears: Audit Log Filter component { .title }
 
-Learn about the Audit Log Filter plugin that allows you to monitor, log, and block a connection or query actively executed on the selected server.
+Learn about the Audit Log Filter component that allows you to monitor, log, and block a connection or query actively executed on the selected server.
 
 [Audit Log Filter](audit-log-filter-overview.md){ .md-button}
 

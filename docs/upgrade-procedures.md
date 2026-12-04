@@ -15,6 +15,18 @@ Before beginning the upgrade process:
     sudo systemctl stop mysql
     ```
 
+!!! warning "Remove removed options before the first start of {{vers}}"
+
+    The server upgrades the data dictionary first and validates the configuration afterwards. If `my.cnf` still contains an option that was removed in {{vers}} (for example, `default_authentication_plugin` or `transaction_write_set_extraction`), the first start aborts with `unknown variable ...` after the data directory has already been upgraded. The previous version can no longer start it, and only a restore from the backup goes back.
+
+    Validate the configuration with the {{vers}} `mysqld` binary before the first start:
+
+    ```shell
+    sudo mysqld --validate-config --user=mysql
+    ```
+
+    The command does not touch the data directory. It reports `unknown variable` and exits with a non-zero code if an option is not supported. The DEB packages start the server during `apt install`, so on Debian and Ubuntu, validate the configuration on a staging host with {{vers}} installed. See the [upgrade checklist](./upgrade-checklist-8.4.md#configuration-file).
+
 !!! warning "Critical"
 
     Always test the upgrade process in a non-production environment first. For detailed upgrade procedures or if you encounter any issues during this process, our [Percona Support team :octicons-link-external-16:](https://www.percona.com/services/support) is available to assist you.
@@ -87,27 +99,26 @@ Find the instructions on how to enable the repositories in the following documen
     3. Check your installed packages:
 
         ```shell
-        rpm -qa | grep Percona-Server
+        rpm -qa | grep -i percona-server
         ```
 
-    4. Remove only the packages without dependencies and leave dependent packages. The command does not prompt for confirmation:
-
-        ```shell
-        rpm -qa | grep Percona-Server | xargs rpm -e --nodeps
-        ```
-
-    5. Remove the mysql-related packages:
-
-        ```shell
-        rpm -qa | grep '^mysql-' | xargs rpm -e --nodeps
-        ```
-
-    6. Install the `percona-server-server` package:
+    4. Enable the Percona Server for MySQL {{vers}} repository. The `percona-release setup` command disables the repository of the previous series:
 
         ```shell
         sudo yum install https://repo.percona.com/yum/percona-release-latest.noarch.rpm
         sudo percona-release setup {{pkg}}
-        sudo yum install percona-server-server
+        ```
+
+    5. Upgrade all installed Percona packages together. Running `yum install percona-server-server` upgrades only the server package and leaves the client, shared libraries, and ICU data files on the old version:
+
+        ```shell
+        sudo dnf upgrade 'percona-*'
+        ```
+
+    6. Verify that every package listed by the following command shows the {{vers}} version:
+
+        ```shell
+        rpm -qa | grep -i percona-server
         ```
 
     7. Install the storage engine packages.
@@ -120,7 +131,13 @@ Find the instructions on how to enable the repositories in the following documen
 
     8. Modify your configuration file, `my.cnf`, as needed (for example, remove deprecated variables, update settings for {{vers}}). If you were using plugins that have been replaced by components in {{vers}}, plan the transition to components. See [Upgrade from plugins to components](./upgrade-components.md) for details.
 
-    9. The mysqld binary automatically runs the upgrade process if needed. To find more information, see [MySQL Upgrade Process :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/upgrading-what-is-upgraded.html).
+    9. Validate the configuration with the new `mysqld` binary before you start the server. If the command reports `unknown variable`, remove that option from the configuration file and run the command again:
+
+        ```shell
+        sudo mysqld --validate-config --user=mysql
+        ```
+
+        The mysqld binary automatically runs the upgrade process if needed. To find more information, see [MySQL Upgrade Process :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/upgrading-what-is-upgraded.html).
 
     10. Restart the server:
 
@@ -151,16 +168,16 @@ Use this method when you cannot use repositories or need to install from manuall
         * `percona-server-common`
         * `libperconaserverclient21`
 
-        The following example downloads Percona Server for MySQL {{release}} packages for Debian 11.0:
+        The following example downloads Percona Server for MySQL {{release}} packages for Debian 12.0:
 
         ```shell
-        wget https://downloads.percona.com/downloads/Percona-Server-innovative-release/Percona-Server-{{release}}/binary/debian/bullseye/x86_64/Percona-Server-{{release}}-r582ebeef-bullseye-x86_64-bundle.tar
+        wget https://downloads.percona.com/downloads/Percona-Server-{{vers}}/Percona-Server-{{release}}/binary/debian/bookworm/x86_64/Percona-Server-{{release}}-r57878ff8-bookworm-x86_64-bundle.tar
         ```
 
     4. Unpack the bundle to get the packages:
 
         ```shell
-        tar xvf Percona-Server-{{release}}-r582ebeef-bullseye-x86_64-bundle.tar
+        tar xvf Percona-Server-{{release}}-r57878ff8-bookworm-x86_64-bundle.tar
         ```
 
         After you unpack the bundle, you should see the following packages:
@@ -172,16 +189,16 @@ Use this method when you cannot use repositories or need to install from manuall
         ??? example "Expected output"
 
             ```{.text .no-copy}
-            libperconaserverclient21-dev_{{release}}.bullseye_amd64.deb  
-            percona-server-dbg_{{release}}.bullseye_amd64.deb
-            libperconaserverclient21_{{release}}.bullseye_amd64.deb      
-            percona-server-rocksdb_{{release}}.bullseye_amd64.deb
-            percona-mysql-router_{{release}}.bullseye_amd64.deb
-            percona-server-server_{{release}}.bullseye_amd64.deb
-            percona-server-client_{{release}}.bullseye_amd64.deb     
-            percona-server-source_{{release}}.bullseye_amd64.deb
-            percona-server-common_{{release}}.bullseye_amd64.deb     
-            percona-server-test_{{release}}.bullseye_amd64.deb
+            libperconaserverclient21-dev_{{release}}.bookworm_amd64.deb
+            percona-server-dbg_{{release}}.bookworm_amd64.deb
+            libperconaserverclient21_{{release}}.bookworm_amd64.deb      
+            percona-server-rocksdb_{{release}}.bookworm_amd64.deb
+            percona-mysql-router_{{release}}.bookworm_amd64.deb
+            percona-server-server_{{release}}.bookworm_amd64.deb
+            percona-server-client_{{release}}.bookworm_amd64.deb
+            percona-server-source_{{release}}.bookworm_amd64.deb
+            percona-server-common_{{release}}.bookworm_amd64.deb
+            percona-server-test_{{release}}.bookworm_amd64.deb
             ```
 
     5. Install Percona Server for MySQL:
@@ -190,7 +207,7 @@ Use this method when you cannot use repositories or need to install from manuall
         sudo dpkg -i *.deb
         ```
 
-        This command installs the packages from the bundle. Another option is to download or specify only the packages you need for running Percona Server for MySQL installation (`libperconaserverclient21_{{release}}.bullseye_amd64.deb`, `percona-server-client_{{release}}.bullseye_amd64.deb`, `percona-server-common_{{release}}.bullseye_amd64.deb`, and `percona-server-server_{{release}}.bullseye_amd64.deb`).
+        This command installs the packages from the bundle. Another option is to download or specify only the packages you need for running Percona Server for MySQL installation (`libperconaserverclient21_{{release}}.bookworm_amd64.deb`, `percona-server-client_{{release}}.bookworm_amd64.deb`, `percona-server-common_{{release}}.bookworm_amd64.deb`, and `percona-server-server_{{release}}.bookworm_amd64.deb`).
 
         !!! warning
 

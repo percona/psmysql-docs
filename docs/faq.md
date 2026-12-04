@@ -1,5 +1,9 @@
 # Frequently asked questions
 
+## Q: What does this manual cover?
+
+A: This manual covers what Percona Server adds to or changes in MySQL 8.4. For everything else, see the [MySQL 8.4 Reference Manual :octicons-link-external-16:](https://dev.mysql.com/doc/refman/8.4/en/).
+
 ## Q: Will *Percona Server for MySQL* with *XtraDB* invalidate our *MySQL* support?
 
 A: We don’t know the details of your support contract. You should check with
@@ -27,4 +31,4 @@ be sure that the password for `debian-sys-maint` user has been updated and
 it’s the same as that user’s password from the server that the backup has been
 taken from. The password can be seen and updated in
 `/etc/mysql/debian.cnf`. For more information on how to set up a
-replication replica using *Percona XtraBackup* see [this how-to :octicons-link-external-16:](https://docs.percona.com/percona-xtrabackup/8.4/set-up-replication.html)).
+replication replica using *Percona XtraBackup* see [this how-to :octicons-link-external-16:](https://docs.percona.com/percona-xtrabackup/{{vers}}/set-up-replication.html)).

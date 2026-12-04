@@ -12,7 +12,7 @@ The following example downloads *Percona Server for MySQL* {{release}} release `
     The download filename includes a `<revision-identifier>` value. This value is *build-specific* and must be obtained from the [Percona Product Downloads :octicons-link-external-16:](https://www.percona.com/downloads) page for the exact release you are installing. Select the product, version, and operating system, and find the link with the required `<revision identifier>` under the **Download all packages** button. For more details, see the [Instructions for Percona Product Downloads](download-instructions.md).
 
 	```shell
-	wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-{{release}}/binary/redhat/8/x86_64/Percona-Server-{{release}}-<revision identifier>-el8-x86_64-bundle.tar
+	wget https://downloads.percona.com/downloads/Percona-Server-{{vers}}/Percona-Server-{{release}}/binary/redhat/8/x86_64/Percona-Server-{{release}}-<revision identifier>-el8-x86_64-bundle.tar
 	```
 
 2. Unpack the bundle to get the packages: 
@@ -63,15 +63,21 @@ The following example downloads *Percona Server for MySQL* {{release}} release `
 	sudo yum module disable mysql
 	```
 
-6. Install all the packages (for debugging, testing, etc.) with the following command:
+6. Download the `percona-telemetry-agent` package into the same directory. The `percona-server-server` package depends on it, but the bundle does not include it. Hosts without the Percona repositories cannot install the server without this package. For example, for *RHEL* 8:
 
 	```shell
-	sudo rpm -ivh *.rpm
+	wget https://repo.percona.com/telemetry/yum/release/8/RPMS/x86_64/percona-telemetry-agent-1.0.17-1.el8.x86_64.rpm
+	```
+
+7. Install the packages with `dnf localinstall`. Unlike `rpm -ivh`, `dnf` also installs the required packages from your distribution repositories, for example, `libaio` and `libatomic`:
+
+	```shell
+	sudo dnf localinstall ./percona-server-server-{{release}}.1.el8.x86_64.rpm ./percona-server-client-{{release}}.1.el8.x86_64.rpm ./percona-server-shared-{{release}}.1.el8.x86_64.rpm ./percona-icu-data-files-{{release}}.1.el8.x86_64.rpm ./percona-telemetry-agent-*.rpm
 	```
 
 	!!! note
-	
-	    When installing packages manually, you must make sure to resolve all dependencies and install any missing packages yourself.
+
+	    Do not use `sudo rpm -ivh *.rpm`. The `rpm` tool does not resolve dependencies and fails with `Failed dependencies`, for example, for `libaio`, `libatomic`, and `percona-telemetry-agent`.
 
 ## When to install jemalloc
 
