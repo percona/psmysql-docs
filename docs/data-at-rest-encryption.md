@@ -1,4 +1,4 @@
-# Data at Rest Encryption
+# Data at rest encryption
 
 Data security is a concern for institutions and organizations. `Transparent
 Data Encryption (TDE)` or `Data at Rest Encryption` encrypts
