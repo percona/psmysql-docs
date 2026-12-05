@@ -22,7 +22,7 @@ MyRocks supports `INPLACE` partition management for certain operations:
 ALTER TABLE t1 DROP PARTITION p1, ALGORITHM=INPLACE;
 ALTER TABLE t1 ADD PARTITION (PARTITION p2 VALUES LESS THAN (MAXVALUE)), ALGORITHM=INPLACE;
 ```
-These operations does not require a full table rebuild. However, operations that modify partitioning schemes, such as changing `VALUES LESS THAN`, fall back to the `COPY` algorithm.
+These operations do not require a full table rebuild. However, operations that modify partitioning schemes, such as changing `VALUES LESS THAN`, fall back to the `COPY` algorithm.
 
 **Note:** Dropping a partition permanently deletes any data stored in it unless that data is reassigned to another partition.
 
