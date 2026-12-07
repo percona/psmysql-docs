@@ -47,7 +47,7 @@ Add the mysqld profile with the following procedure:
 1. Download the current version of the AppArmor:
 
    ```shell
-   $ wget https://raw.githubusercontent.com/percona/percona-server/release-9.7.2-3/build-ps/debian/percona-server-server.install
+   $ wget https://raw.githubusercontent.com/percona/percona-server/release-9.7.4-4/build-ps/debian/percona-server-server.install
    ```
 
    Expected output

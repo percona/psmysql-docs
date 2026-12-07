@@ -215,16 +215,16 @@ Use standalone packages when repositories are unavailable, or when you must inst
    - `percona-server-common`
    - `percona-server-server`
 
-   The following example downloads Percona Server for MySQL 9.7.2-3 packages for Debian 11.0.
+   The following example downloads Percona Server for MySQL 9.7.4-4 packages for Debian 11.0.
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-innovative-release/Percona-Server-9.7.2-3/binary/debian/bullseye/x86_64/Percona-Server-9.7.2-3-r582ebeef-bullseye-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-innovative-release/Percona-Server-9.7.4-4/binary/debian/bullseye/x86_64/Percona-Server-9.7.4-4-r582ebeef-bullseye-x86_64-bundle.tar
    ```
 
 1. Unpack the bundle to get the packages.
 
    ```shell
-   tar xvf Percona-Server-9.7.2-3-r582ebeef-bullseye-x86_64-bundle.tar
+   tar xvf Percona-Server-9.7.4-4-r582ebeef-bullseye-x86_64-bundle.tar
    ```
 
    After unpacking, you should see the following packages.
@@ -236,16 +236,16 @@ Use standalone packages when repositories are unavailable, or when you must inst
    Expected output
 
    ```text
-   libperconaserverclient21-dev_9.7.2-3.bullseye_amd64.deb
-   percona-server-dbg_9.7.2-3.bullseye_amd64.deb
-   libperconaserverclient21_9.7.2-3.bullseye_amd64.deb
-   percona-server-rocksdb_9.7.2-3.bullseye_amd64.deb
-   percona-mysql-router_9.7.2-3.bullseye_amd64.deb
-   percona-server-server_9.7.2-3.bullseye_amd64.deb
-   percona-server-client_9.7.2-3.bullseye_amd64.deb
-   percona-server-source_9.7.2-3.bullseye_amd64.deb
-   percona-server-common_9.7.2-3.bullseye_amd64.deb
-   percona-server-test_9.7.2-3.bullseye_amd64.deb
+   libperconaserverclient21-dev_9.7.4-4.bullseye_amd64.deb
+   percona-server-dbg_9.7.4-4.bullseye_amd64.deb
+   libperconaserverclient21_9.7.4-4.bullseye_amd64.deb
+   percona-server-rocksdb_9.7.4-4.bullseye_amd64.deb
+   percona-mysql-router_9.7.4-4.bullseye_amd64.deb
+   percona-server-server_9.7.4-4.bullseye_amd64.deb
+   percona-server-client_9.7.4-4.bullseye_amd64.deb
+   percona-server-source_9.7.4-4.bullseye_amd64.deb
+   percona-server-common_9.7.4-4.bullseye_amd64.deb
+   percona-server-test_9.7.4-4.bullseye_amd64.deb
    ```
 
 1. Install Percona Server for MySQL.
@@ -256,14 +256,14 @@ Use standalone packages when repositories are unavailable, or when you must inst
 
    The command installs all packages from the bundle. You can also install only the packages required to run Percona Server for MySQL.
 
-   - `libperconaserverclient21_9.7.2-3.bullseye_amd64.deb`
-   - `percona-server-client_9.7.2-3.bullseye_amd64.deb`
-   - `percona-server-common_9.7.2-3.bullseye_amd64.deb`
-   - `percona-server-server_9.7.2-3.bullseye_amd64.deb`
+   - `libperconaserverclient21_9.7.4-4.bullseye_amd64.deb`
+   - `percona-server-client_9.7.4-4.bullseye_amd64.deb`
+   - `percona-server-common_9.7.4-4.bullseye_amd64.deb`
+   - `percona-server-server_9.7.4-4.bullseye_amd64.deb`
 
    Warning
 
-   When you install packages manually, you must resolve all dependencies and install missing packages yourself. Install the following packages before installing Percona Server for MySQL 9.7.2-3.
+   When you install packages manually, you must resolve all dependencies and install missing packages yourself. Install the following packages before installing Percona Server for MySQL 9.7.4-4.
 
    - `libaio1`
    - `libjemalloc1`
@@ -278,7 +278,7 @@ Use standalone packages when repositories are unavailable, or when you must inst
    sudo service mysql restart
    ```
 
-After a successful restart, use Percona Server for MySQL 9.7.2-3.
+After a successful restart, use Percona Server for MySQL 9.7.4-4.
 
 **Red Hat-derived distributions**
 
@@ -291,10 +291,10 @@ After a successful restart, use Percona Server for MySQL 9.7.2-3.
    Expected output
 
    ```text
-   percona-server-shared-9.7.2-3.el9.x86_64
-   percona-server-shared-compat-9.7.2-3.el9.x86_64
-   percona-server-client-9.7.2-3.el9.x86_64
-   percona-server-server-9.7.2-3.el9.x86_64
+   percona-server-shared-9.7.4-4.el9.x86_64
+   percona-server-shared-compat-9.7.4-4.el9.x86_64
+   percona-server-client-9.7.4-4.el9.x86_64
+   percona-server-server-9.7.4-4.el9.x86_64
    ```
 
    The `shared-compat` package may also be present, which is required for compatibility.
@@ -313,16 +313,16 @@ After a successful restart, use Percona Server for MySQL 9.7.2-3.
    rpm -qa | grep '^mysql-' | xargs rpm -e --nodeps
    ```
 
-1. Download the packages for your architecture from the [download page](https://www.percona.com/downloads) . The bundle includes all packages and is the recommended option. The following example downloads Percona Server for MySQL 9.7.2-3 packages for Red Hat Enterprise Linux (RHEL) 9.
+1. Download the packages for your architecture from the [download page](https://www.percona.com/downloads) . The bundle includes all packages and is the recommended option. The following example downloads Percona Server for MySQL 9.7.4-4 packages for Red Hat Enterprise Linux (RHEL) 9.
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/binary/redhat/9/x86_64/Percona-Server-9.7.2-3-r9927a2fb-el9-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/binary/redhat/9/x86_64/Percona-Server-9.7.4-4-r9927a2fb-el9-x86_64-bundle.tar
    ```
 
 1. Unpack the bundle to get the packages.
 
    ```shell
-   tar xvf Percona-Server-9.7.2-3-r9927a2fb-el9-x86_64-bundle.tar
+   tar xvf Percona-Server-9.7.4-4-r9927a2fb-el9-x86_64-bundle.tar
    ```
 
    After unpacking, you should see the available packages.
@@ -334,13 +334,13 @@ After a successful restart, use Percona Server for MySQL 9.7.2-3.
 1. Install Percona Server for MySQL.
 
    ```shell
-   sudo rpm -ivh percona-server-server-9.7.2-3.el9.x86_64.rpm \
-   percona-server-client-9.7.2-3.el9.x86_64.rpm \
-   percona-server-shared-9.7.2-3.el9.x86_64.rpm \
-   percona-server-shared-compat-9.7.2-3.el9.x86_64.rpm
+   sudo rpm -ivh percona-server-server-9.7.4-4.el9.x86_64.rpm \
+   percona-server-client-9.7.4-4.el9.x86_64.rpm \
+   percona-server-shared-9.7.4-4.el9.x86_64.rpm \
+   percona-server-shared-compat-9.7.4-4.el9.x86_64.rpm
    ```
 
-   The command installs only the packages required to run Percona Server for MySQL 9.7.2-3.
+   The command installs only the packages required to run Percona Server for MySQL 9.7.4-4.
 
    Run the following command to install all packages, including debugging and testing packages.
 
@@ -370,7 +370,7 @@ After a successful restart, use Percona Server for MySQL 9.7.2-3.
    sudo service mysql restart
    ```
 
-After a successful restart, you can use Percona Server for MySQL 9.7.2-3.
+After a successful restart, you can use Percona Server for MySQL 9.7.4-4.
 
 ## Perform a logical upgrade with mysqldump
 

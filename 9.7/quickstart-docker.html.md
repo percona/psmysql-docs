@@ -23,7 +23,7 @@ Choose one of the following methods:
    ```yaml
    services:
      mysql:
-       image: percona/percona-server:9.7.2-3
+       image: percona/percona-server:9.7.4-4
        container_name: psmysql
        ports:
          - "3306:3306"
@@ -36,7 +36,7 @@ Choose one of the following methods:
      myvol:
    ```
 
-   To run the Docker ARM64 version of Percona Server for MySQL, use the `9.7.2-3` tag instead of `9.7.2-3` in the `image` line. If needed, you can replace the `secret` password with a [stronger password](#security-best-practices).
+   To run the Docker ARM64 version of Percona Server for MySQL, use the `9.7.4-4` tag instead of `9.7.4-4` in the `image` line. If needed, you can replace the `secret` password with a [stronger password](#security-best-practices).
 
 1. Start the container:
 
@@ -63,22 +63,22 @@ If you prefer to run the container manually, use the following. The command has 
 | `--name psmysql`                 | Container name (required for the connect step below).                 |
 | `-e MYSQL_ROOT_PASSWORD=secret`  | Sets the root password.                                               |
 | `-v myvol:/var/lib/mysql`        | Named volume for persistent storage.                                  |
-| `percona/percona-server:9.7.2-3` | Image and tag for the release.                                        |
+| `percona/percona-server:9.7.4-4` | Image and tag for the release.                                        |
 
-You must set at least one environment variable (for example `MYSQL_ROOT_PASSWORD`) or the instance refuses to initialize. For more on tags and images, see [percona/percona-server on the Docker Hub](https://hub.docker.com/r/percona/percona-server) . For ARM64, edit the `--platform` to `linux/arm64` and use the `9.7.2-3` tag instead of `9.7.2-3`.
+You must set at least one environment variable (for example `MYSQL_ROOT_PASSWORD`) or the instance refuses to initialize. For more on tags and images, see [percona/percona-server on the Docker Hub](https://hub.docker.com/r/percona/percona-server) . For ARM64, edit the `--platform` to `linux/arm64` and use the `9.7.4-4` tag instead of `9.7.4-4`.
 
 ```shell
 docker run -d -p 3306:3306 --name psmysql \
 --platform linux/amd64 \
 -e MYSQL_ROOT_PASSWORD=secret \
 -v myvol:/var/lib/mysql \
-percona/percona-server:9.7.2-3
+percona/percona-server:9.7.4-4
 ```
 
 Expected output
 
 ```text
-Unable to find image 'percona/percona-server:9.7.2-3' locally
+Unable to find image 'percona/percona-server:9.7.4-4' locally
 Pulling from percona/percona-server
 b902d6b6048a: Pull complete
 ...
@@ -122,7 +122,7 @@ Expected output
 ```text
 Welcome to the MySQL monitor.  Commands end with ; or \g.
 Your MySQL connection id is 10
-Server version: 9.7.2-3 Percona Server (GPL), Release 1, Revision 238b3c02
+Server version: 9.7.4-4 Percona Server (GPL), Release 1, Revision 238b3c02
 
 Copyright (c) 2009-2026 Percona LLC and/or its affiliates
 Copyright (c) 2000, 2026, Oracle and/or its affiliates.

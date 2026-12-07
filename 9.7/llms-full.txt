@@ -8,7 +8,7 @@ Each page below is also available as markdown. For the documentation of all Perc
 
 # Percona Server for MySQL 9.7 - Documentation
 
-This documentation is for the latest release: Percona Server for MySQL 9.7.2-3 ([Release Notes](https://docs.percona.com/percona-server/9.7/release-notes/9.7.2-3.md)).
+This documentation is for the latest release: Percona Server for MySQL 9.7.4-4 ([Release Notes](https://docs.percona.com/percona-server/9.7/release-notes/9.7.4-4.md)).
 
 Percona Server for MySQL is a freely available, fully compatible, enhanced, and open source drop-in replacement for any MySQL database. It provides superior and optimized performance, greater scalability and availability, enhanced backups, and increased visibility and instrumentation.
 
@@ -8302,7 +8302,7 @@ Choose one of the following methods:
    ```yaml
    services:
      mysql:
-       image: percona/percona-server:9.7.2-3
+       image: percona/percona-server:9.7.4-4
        container_name: psmysql
        ports:
          - "3306:3306"
@@ -8315,7 +8315,7 @@ Choose one of the following methods:
      myvol:
    ```
 
-   To run the Docker ARM64 version of Percona Server for MySQL, use the `9.7.2-3` tag instead of `9.7.2-3` in the `image` line. If needed, you can replace the `secret` password with a [stronger password](#security-best-practices).
+   To run the Docker ARM64 version of Percona Server for MySQL, use the `9.7.4-4` tag instead of `9.7.4-4` in the `image` line. If needed, you can replace the `secret` password with a [stronger password](#security-best-practices).
 
 1. Start the container:
 
@@ -8342,22 +8342,22 @@ If you prefer to run the container manually, use the following. The command has 
 | `--name psmysql`                 | Container name (required for the connect step below).                 |
 | `-e MYSQL_ROOT_PASSWORD=secret`  | Sets the root password.                                               |
 | `-v myvol:/var/lib/mysql`        | Named volume for persistent storage.                                  |
-| `percona/percona-server:9.7.2-3` | Image and tag for the release.                                        |
+| `percona/percona-server:9.7.4-4` | Image and tag for the release.                                        |
 
-You must set at least one environment variable (for example `MYSQL_ROOT_PASSWORD`) or the instance refuses to initialize. For more on tags and images, see [percona/percona-server on the Docker Hub](https://hub.docker.com/r/percona/percona-server) . For ARM64, edit the `--platform` to `linux/arm64` and use the `9.7.2-3` tag instead of `9.7.2-3`.
+You must set at least one environment variable (for example `MYSQL_ROOT_PASSWORD`) or the instance refuses to initialize. For more on tags and images, see [percona/percona-server on the Docker Hub](https://hub.docker.com/r/percona/percona-server) . For ARM64, edit the `--platform` to `linux/arm64` and use the `9.7.4-4` tag instead of `9.7.4-4`.
 
 ```shell
 docker run -d -p 3306:3306 --name psmysql \
 --platform linux/amd64 \
 -e MYSQL_ROOT_PASSWORD=secret \
 -v myvol:/var/lib/mysql \
-percona/percona-server:9.7.2-3
+percona/percona-server:9.7.4-4
 ```
 
 Expected output
 
 ```text
-Unable to find image 'percona/percona-server:9.7.2-3' locally
+Unable to find image 'percona/percona-server:9.7.4-4' locally
 Pulling from percona/percona-server
 b902d6b6048a: Pull complete
 ...
@@ -8401,7 +8401,7 @@ Expected output
 ```text
 Welcome to the MySQL monitor.  Commands end with ; or \g.
 Your MySQL connection id is 10
-Server version: 9.7.2-3 Percona Server (GPL), Release 1, Revision 238b3c02
+Server version: 9.7.4-4 Percona Server (GPL), Release 1, Revision 238b3c02
 
 Copyright (c) 2009-2026 Percona LLC and/or its affiliates
 Copyright (c) 2000, 2026, Oracle and/or its affiliates.
@@ -9334,19 +9334,19 @@ If you installed Percona Server for MySQL using Docker, follow these steps:
 1. Remove the Docker image:
 
    ```shell
-   docker image rmi percona/percona-server:9.7.2-3
+   docker image rmi percona/percona-server:9.7.4-4
    ```
 
    If you are running the ARM64 version of Percona Server, use:
 
    ```shell
-   docker image rmi percona/percona-server:9.7.2-3
+   docker image rmi percona/percona-server:9.7.4-4
    ```
 
    Expected output
 
    ```text
-   Untagged: percona/percona-server:9.7.2-3
+   Untagged: percona/percona-server:9.7.4-4
    Untagged: percona/percona-server@sha256:4944f9b365e0dc88f41b3b704ff2a02d1459fd07763d7d1a444b263db8498e1f
    Deleted: sha256:b2588da614b1f382468fc9f44600863e324067a9cae57c204a30a2105d61d9d9
    ...
@@ -9590,7 +9590,7 @@ Do the following steps to select the software:
 1. Open [Percona Software Downloads](https://www.percona.com/downloads)
 1. Select a product, for example, Percona Server for MySQL
 1. In `Product Group`, select which product, for example, Percona Server 9.7
-1. In `Version`, select the version, for example, PERCONA-SERVER-9.7.2-3
+1. In `Version`, select the version, for example, PERCONA-SERVER-9.7.4-4
 1. In `Platform`, select the operating system, for example, DEBIAN GNU/LINUX 12.0 (“BOOKWORM”).
 
 The `Package Download Options` may mix `amd64` and `arm64` packages. Select the correct CPU architecture for your system.
@@ -9878,8 +9878,8 @@ If you wish to build your own Debian/Ubuntu (dpkg) packages of Percona Server fo
 Extract the source tarball:
 
 ```shell
-tar xfz Percona-Server-9.7.2-3-Linux.x86_64.ssl102.tar.gz
-cd Percona-Server-9.7.2-3
+tar xfz Percona-Server-9.7.4-4-Linux.x86_64.ssl102.tar.gz
+cd Percona-Server-9.7.4-4
 ```
 
 Copy the Debian packaging in the directory that Debian expects it to be in:
@@ -9903,7 +9903,7 @@ dpkg-buildpackage -S
 Use sbuild to build the binary package in a chroot:
 
 ```shell
-sbuild -d sid percona-server-9.7_9.7.2-3.dsc
+sbuild -d sid percona-server-9.7_9.7.4-4.dsc
 ```
 
 You can give different distribution options to `dch` and `sbuild` to build binary packages for all Debian and Ubuntu releases.
@@ -9916,51 +9916,51 @@ Note
 
 Download the packages from [Percona Product Downloads](https://www.percona.com/downloads) . If needed, [Instructions for the Percona Product Download](https://docs.percona.com/percona-server/9.7/download-instructions.md) are available.
 
-The following example downloads *Percona Server for MySQL* 9.7.2-3 release `x86_64` packages for Debian 13 (`trixie`). For other distributions, replace `trixie` with the codename of your distribution, for example, `bookworm` or `noble`.
+The following example downloads *Percona Server for MySQL* 9.7.4-4 release `x86_64` packages for Debian 13 (`trixie`). For other distributions, replace `trixie` with the codename of your distribution, for example, `bookworm` or `noble`.
 
 1. Use `wget` to download the tar file:
 
    The download filename includes a `<revision-identifier>` value. This value is *build-specific* and must be obtained from the [Percona Product Downloads](https://www.percona.com/downloads) page for the exact release you are installing. Select the product, version, and operating system, and find the link with the required `<revision identifier>` under the **Download all packages** button. For more details, see the [Instructions for Percona Product Downloads](https://docs.percona.com/percona-server/9.7/download-instructions.md).
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/binary/debian/trixie/x86_64/Percona-Server-9.7.2-3-<revision-identifier>-trixie-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/binary/debian/trixie/x86_64/Percona-Server-9.7.4-4-<revision-identifier>-trixie-x86_64-bundle.tar
    ```
 
 1. Unpack the download to get the packages:
 
    ```shell
-   tar xvf Percona-Server-9.7.2-3-<revision-identifier>-trixie-x86_64-bundle.tar
+   tar xvf Percona-Server-9.7.4-4-<revision-identifier>-trixie-x86_64-bundle.tar
    ```
 
    Expected output
 
    ```text
-   libperconaserverclient24-dbgsym_9.7.2-3-1.trixie_amd64.deb
-   libperconaserverclient24-dev-dbgsym_9.7.2-3-1.trixie_amd64.deb
-   libperconaserverclient24-dev_9.7.2-3-1.trixie_amd64.deb
-   libperconaserverclient24_9.7.2-3-1.trixie_amd64.deb
-   percona-client_9.7.2-3-1.trixie_amd64.deb
-   percona-mysql-router-dbgsym_9.7.2-3-1.trixie_amd64.deb
-   percona-mysql-router_9.7.2-3-1.trixie_amd64.deb
-   percona-server-client-core-dbgsym_9.7.2-3-1.trixie_amd64.deb
-   percona-server-client-core_9.7.2-3-1.trixie_amd64.deb
-   percona-server-client-dbgsym_9.7.2-3-1.trixie_amd64.deb
-   percona-server-client-plugins-dbgsym_9.7.2-3-1.trixie_amd64.deb
-   percona-server-client-plugins_9.7.2-3-1.trixie_amd64.deb
-   percona-server-client_9.7.2-3-1.trixie_amd64.deb
-   percona-server-common_9.7.2-3-1.trixie_amd64.deb
-   percona-server-js-dbgsym_9.7.2-3-1.trixie_amd64.deb
-   percona-server-js_9.7.2-3-1.trixie_amd64.deb
-   percona-server-rocksdb-dbgsym_9.7.2-3-1.trixie_amd64.deb
-   percona-server-rocksdb_9.7.2-3-1.trixie_amd64.deb
-   percona-server-server-core-dbgsym_9.7.2-3-1.trixie_amd64.deb
-   percona-server-server-core_9.7.2-3-1.trixie_amd64.deb
-   percona-server-server_9.7.2-3-1.trixie_amd64.deb
-   percona-server-source_9.7.2-3-1.trixie_amd64.deb
-   percona-server-test-dbgsym_9.7.2-3-1.trixie_amd64.deb
-   percona-server-test_9.7.2-3-1.trixie_amd64.deb
-   percona-server_9.7.2-3-1.trixie_amd64.deb
-   percona-testsuite_9.7.2-3-1.trixie_amd64.deb
+   libperconaserverclient24-dbgsym_9.7.4-4-1.trixie_amd64.deb
+   libperconaserverclient24-dev-dbgsym_9.7.4-4-1.trixie_amd64.deb
+   libperconaserverclient24-dev_9.7.4-4-1.trixie_amd64.deb
+   libperconaserverclient24_9.7.4-4-1.trixie_amd64.deb
+   percona-client_9.7.4-4-1.trixie_amd64.deb
+   percona-mysql-router-dbgsym_9.7.4-4-1.trixie_amd64.deb
+   percona-mysql-router_9.7.4-4-1.trixie_amd64.deb
+   percona-server-client-core-dbgsym_9.7.4-4-1.trixie_amd64.deb
+   percona-server-client-core_9.7.4-4-1.trixie_amd64.deb
+   percona-server-client-dbgsym_9.7.4-4-1.trixie_amd64.deb
+   percona-server-client-plugins-dbgsym_9.7.4-4-1.trixie_amd64.deb
+   percona-server-client-plugins_9.7.4-4-1.trixie_amd64.deb
+   percona-server-client_9.7.4-4-1.trixie_amd64.deb
+   percona-server-common_9.7.4-4-1.trixie_amd64.deb
+   percona-server-js-dbgsym_9.7.4-4-1.trixie_amd64.deb
+   percona-server-js_9.7.4-4-1.trixie_amd64.deb
+   percona-server-rocksdb-dbgsym_9.7.4-4-1.trixie_amd64.deb
+   percona-server-rocksdb_9.7.4-4-1.trixie_amd64.deb
+   percona-server-server-core-dbgsym_9.7.4-4-1.trixie_amd64.deb
+   percona-server-server-core_9.7.4-4-1.trixie_amd64.deb
+   percona-server-server_9.7.4-4-1.trixie_amd64.deb
+   percona-server-source_9.7.4-4-1.trixie_amd64.deb
+   percona-server-test-dbgsym_9.7.4-4-1.trixie_amd64.deb
+   percona-server-test_9.7.4-4-1.trixie_amd64.deb
+   percona-server_9.7.4-4-1.trixie_amd64.deb
+   percona-testsuite_9.7.4-4-1.trixie_amd64.deb
    ```
 
 1. Download the `percona-telemetry-agent` package into the same directory. The `percona-server-server` package depends on `percona-telemetry-agent`, which is not included in the bundle and is not available in the distribution repositories. Find the package for your distribution in the [Percona telemetry repository](https://repo.percona.com/telemetry/apt/pool/main/p/percona-telemetry-agent/) . For example, for Debian 13:
@@ -10376,20 +10376,20 @@ Download the packages from [Percona Product Downloads](https://www.percona.com/d
 
 The RPM builds for *RHEL* 8 and *RHEL* 9 contain ARM packages with the aarch64.rpm extension. This means that Percona Server for MySQL is available for users on ARM-based systems.
 
-The following example downloads *Percona Server for MySQL* 9.7.2-3 release `x86_64` packages for *RHEL* 9. For *RHEL* 8 or *RHEL* 10, replace `redhat/9` and `el9` with `redhat/8` and `el8` or with `redhat/10` and `el10`.
+The following example downloads *Percona Server for MySQL* 9.7.4-4 release `x86_64` packages for *RHEL* 9. For *RHEL* 8 or *RHEL* 10, replace `redhat/9` and `el9` with `redhat/8` and `el8` or with `redhat/10` and `el10`.
 
 1. Use `wget` to download the tar file:
 
    The download filename includes a `<revision-identifier>` value. This value is *build-specific* and must be obtained from the [Percona Product Downloads](https://www.percona.com/downloads) page for the exact release you are installing. Select the product, version, and operating system, and find the link with the required `<revision identifier>` under the **Download all packages** button. For more details, see the [Instructions for Percona Product Downloads](https://docs.percona.com/percona-server/9.7/download-instructions.md).
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/binary/redhat/9/x86_64/Percona-Server-9.7.2-3-<revision identifier>-el9-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/binary/redhat/9/x86_64/Percona-Server-9.7.4-4-<revision identifier>-el9-x86_64-bundle.tar
    ```
 
 1. Unpack the bundle to get the packages:
 
    ```shell
-   tar xvf Percona-Server-9.7.2-3-<revision identifier>-el9-x86_64-bundle.tar
+   tar xvf Percona-Server-9.7.4-4-<revision identifier>-el9-x86_64-bundle.tar
    ```
 
 1. To view a list of packages, run the following command:
@@ -10403,27 +10403,27 @@ The following example downloads *Percona Server for MySQL* 9.7.2-3 release `x86_
    Expected output
 
    ```text
-   percona-icu-data-files-9.7.2-3.1.el9.x86_64.rpm
-   percona-mysql-router-9.7.2-3.1.el9.x86_64.rpm
-   percona-mysql-router-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-client-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-client-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-client-plugins-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-client-plugins-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-debugsource-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-devel-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-js-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-js-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-rocksdb-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-rocksdb-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-server-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-server-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-shared-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-shared-compat-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-shared-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-test-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-test-debuginfo-9.7.2-3.1.el9.x86_64.rpm
+   percona-icu-data-files-9.7.4-4.1.el9.x86_64.rpm
+   percona-mysql-router-9.7.4-4.1.el9.x86_64.rpm
+   percona-mysql-router-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-client-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-client-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-client-plugins-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-client-plugins-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-debugsource-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-devel-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-js-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-js-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-rocksdb-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-rocksdb-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-server-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-server-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-shared-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-shared-compat-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-shared-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-test-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-test-debuginfo-9.7.4-4.1.el9.x86_64.rpm
    ```
 
 1. Install `jemalloc` with the following command, if needed. See [When to install jemalloc](#when-to-install-jemalloc) for guidance:
@@ -10550,19 +10550,19 @@ You can download the binary tarballs from the `Linux - Generic` [section](https:
 Fetch and extract the correct binary tarball. For example for Ubuntu 22.04:
 
 ```shell
-wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/binary/tarball/Percona-Server-9.7.2-3-Linux.x86_64.glibc2.35.tar.gz
+wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/binary/tarball/Percona-Server-9.7.4-4-Linux.x86_64.glibc2.35.tar.gz
 ```
 
 Extract the tarball into the `/usr/local` directory:
 
 ```shell
-sudo tar -xzf Percona-Server-9.7.2-3-Linux.x86_64.glibc2.35.tar.gz -C /usr/local
+sudo tar -xzf Percona-Server-9.7.4-4-Linux.x86_64.glibc2.35.tar.gz -C /usr/local
 ```
 
 Create a symbolic link so that the default location `/usr/local/mysql` points to the extracted directory:
 
 ```shell
-sudo ln -s /usr/local/Percona-Server-9.7.2-3-Linux.x86_64.glibc2.35 /usr/local/mysql
+sudo ln -s /usr/local/Percona-Server-9.7.4-4-Linux.x86_64.glibc2.35 /usr/local/mysql
 ```
 
 ## After extraction
@@ -10599,15 +10599,15 @@ If the `glibc2` version from your operating system is not listed, then this Perc
 
 ## Binary tarball file name organization
 
-The following lists the platform and the associated full binary file name used by Percona Server for MySQL tar files 9.7.2-3.
+The following lists the platform and the associated full binary file name used by Percona Server for MySQL tar files 9.7.4-4.
 
 | Platform             | Percona Server for MySQL tarball name                | glibc2 version |
 | -------------------- | ---------------------------------------------------- | -------------- |
-| Ubuntu 22.04         | Percona-Server-9.7.2-3-Linux.x86_64.glibc2.35.tar.gz | glibc2.35      |
-| Ubuntu 20.04         | Percona-Server-9.7.2-3-Linux.x86_64.glibc2.31.tar.gz | glibc2.31      |
-| Red Hat Enterprise 9 | Percona-Server-9.7.2-3-Linux.x86_64.glibc2.34.tar.gz | glibc2.34      |
-| Red Hat Enterprise 8 | Percona-Server-9.7.2-3-Linux.x86_64.glibc2.28.tar.gz | glibc2.28      |
-| Red Hat Enterprise 7 | Percona-Server-9.7.2-3-Linux.x86_64.glibc2.17.tar.gz | glibc2.17      |
+| Ubuntu 22.04         | Percona-Server-9.7.4-4-Linux.x86_64.glibc2.35.tar.gz | glibc2.35      |
+| Ubuntu 20.04         | Percona-Server-9.7.4-4-Linux.x86_64.glibc2.31.tar.gz | glibc2.31      |
+| Red Hat Enterprise 9 | Percona-Server-9.7.4-4-Linux.x86_64.glibc2.34.tar.gz | glibc2.34      |
+| Red Hat Enterprise 8 | Percona-Server-9.7.4-4-Linux.x86_64.glibc2.28.tar.gz | glibc2.28      |
+| Red Hat Enterprise 7 | Percona-Server-9.7.4-4-Linux.x86_64.glibc2.17.tar.gz | glibc2.17      |
 
 The types of files are as follows:
 
@@ -10622,14 +10622,14 @@ The types of files are as follows:
 Fetch and extract the source tarball. For example:
 
 ```shell
-wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/source/tarball/percona-server-9.7.2-3.tar.gz
+wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/source/tarball/percona-server-9.7.4-4.tar.gz
 ```
 
 Unpack the download to get the source code:
 
 ```shell
-tar xfz percona-server-9.7.2-3.tar.gz
-cd percona-server-9.7.2-3
+tar xfz percona-server-9.7.4-4.tar.gz
+cd percona-server-9.7.4-4
 ```
 
 To complete the installation, follow the instructions in [Compile Percona Server for MySQL from Source](https://docs.percona.com/percona-server/9.7/compile-percona-server.md).
@@ -10725,13 +10725,13 @@ Expected output
 
 ```text
 Initializing database
-2022-09-07T15:20:03.158128Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 9.7.2-3) initializing of server in progress as process 15
+2022-09-07T15:20:03.158128Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 9.7.4-4) initializing of server in progress as process 15
 2022-09-07T15:20:03.167764Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
 2022-09-07T15:20:03.530600Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
 2022-09-07T15:20:04.367600Z 0 [Warning] [MY-013829] [Server] Missing data directory for ICU regular expressions: /usr/lib64/mysql/private/.
 ...
 2022-09-07T15:20:13.706090Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/lib/mysql/mysqlx.sock
-2022-09-07T15:20:13.706136Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '9.7.2-3'  socket: '/var/lib/mysql/mysql.sock'  port: 3306  Percona Server (GPL), Release 21, Revision c59f87d2854.
+2022-09-07T15:20:13.706136Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '9.7.4-4'  socket: '/var/lib/mysql/mysql.sock'  port: 3306  Percona Server (GPL), Release 21, Revision c59f87d2854.
 ```
 
 You can access the server when you see the `ready for connections` information in the log.
@@ -10811,7 +10811,7 @@ Expected output
 mysql: [Warning] Using a password on the command line interface can be insecure.
 Welcome to the MySQL monitor.  Commands end with ; or \g.
 Your MySQL connection id is 8
-Server version: 9.7.2-3 Percona Server (GPL), Release 21, Revision c59f87d2854
+Server version: 9.7.4-4 Percona Server (GPL), Release 21, Revision c59f87d2854
 
 Copyright (c) 2009-2022 Percona LLC and/or its affiliates
 Copyright (c) 2000, 2022, Oracle and/or its affiliates.
@@ -10941,9 +10941,9 @@ Expected output
  "Env": [
                 "MYSQL_ROOT_PASSWORD=root",
                 "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-                "PS_VERSION=9.7.2-3",
+                "PS_VERSION=9.7.4-4",
                 "OS_VER=el8",
-                "FULL_PERCONA_VERSION=9.7.2-3.el8"
+                "FULL_PERCONA_VERSION=9.7.4-4.el8"
                ]
 ...
 ```
@@ -12688,16 +12688,16 @@ Use standalone packages when repositories are unavailable, or when you must inst
    - `percona-server-common`
    - `percona-server-server`
 
-   The following example downloads Percona Server for MySQL 9.7.2-3 packages for Debian 11.0.
+   The following example downloads Percona Server for MySQL 9.7.4-4 packages for Debian 11.0.
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-innovative-release/Percona-Server-9.7.2-3/binary/debian/bullseye/x86_64/Percona-Server-9.7.2-3-r582ebeef-bullseye-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-innovative-release/Percona-Server-9.7.4-4/binary/debian/bullseye/x86_64/Percona-Server-9.7.4-4-r582ebeef-bullseye-x86_64-bundle.tar
    ```
 
 1. Unpack the bundle to get the packages.
 
    ```shell
-   tar xvf Percona-Server-9.7.2-3-r582ebeef-bullseye-x86_64-bundle.tar
+   tar xvf Percona-Server-9.7.4-4-r582ebeef-bullseye-x86_64-bundle.tar
    ```
 
    After unpacking, you should see the following packages.
@@ -12709,16 +12709,16 @@ Use standalone packages when repositories are unavailable, or when you must inst
    Expected output
 
    ```text
-   libperconaserverclient21-dev_9.7.2-3.bullseye_amd64.deb
-   percona-server-dbg_9.7.2-3.bullseye_amd64.deb
-   libperconaserverclient21_9.7.2-3.bullseye_amd64.deb
-   percona-server-rocksdb_9.7.2-3.bullseye_amd64.deb
-   percona-mysql-router_9.7.2-3.bullseye_amd64.deb
-   percona-server-server_9.7.2-3.bullseye_amd64.deb
-   percona-server-client_9.7.2-3.bullseye_amd64.deb
-   percona-server-source_9.7.2-3.bullseye_amd64.deb
-   percona-server-common_9.7.2-3.bullseye_amd64.deb
-   percona-server-test_9.7.2-3.bullseye_amd64.deb
+   libperconaserverclient21-dev_9.7.4-4.bullseye_amd64.deb
+   percona-server-dbg_9.7.4-4.bullseye_amd64.deb
+   libperconaserverclient21_9.7.4-4.bullseye_amd64.deb
+   percona-server-rocksdb_9.7.4-4.bullseye_amd64.deb
+   percona-mysql-router_9.7.4-4.bullseye_amd64.deb
+   percona-server-server_9.7.4-4.bullseye_amd64.deb
+   percona-server-client_9.7.4-4.bullseye_amd64.deb
+   percona-server-source_9.7.4-4.bullseye_amd64.deb
+   percona-server-common_9.7.4-4.bullseye_amd64.deb
+   percona-server-test_9.7.4-4.bullseye_amd64.deb
    ```
 
 1. Install Percona Server for MySQL.
@@ -12729,14 +12729,14 @@ Use standalone packages when repositories are unavailable, or when you must inst
 
    The command installs all packages from the bundle. You can also install only the packages required to run Percona Server for MySQL.
 
-   - `libperconaserverclient21_9.7.2-3.bullseye_amd64.deb`
-   - `percona-server-client_9.7.2-3.bullseye_amd64.deb`
-   - `percona-server-common_9.7.2-3.bullseye_amd64.deb`
-   - `percona-server-server_9.7.2-3.bullseye_amd64.deb`
+   - `libperconaserverclient21_9.7.4-4.bullseye_amd64.deb`
+   - `percona-server-client_9.7.4-4.bullseye_amd64.deb`
+   - `percona-server-common_9.7.4-4.bullseye_amd64.deb`
+   - `percona-server-server_9.7.4-4.bullseye_amd64.deb`
 
    Warning
 
-   When you install packages manually, you must resolve all dependencies and install missing packages yourself. Install the following packages before installing Percona Server for MySQL 9.7.2-3.
+   When you install packages manually, you must resolve all dependencies and install missing packages yourself. Install the following packages before installing Percona Server for MySQL 9.7.4-4.
 
    - `libaio1`
    - `libjemalloc1`
@@ -12751,7 +12751,7 @@ Use standalone packages when repositories are unavailable, or when you must inst
    sudo service mysql restart
    ```
 
-After a successful restart, use Percona Server for MySQL 9.7.2-3.
+After a successful restart, use Percona Server for MySQL 9.7.4-4.
 
 **Red Hat-derived distributions**
 
@@ -12764,10 +12764,10 @@ After a successful restart, use Percona Server for MySQL 9.7.2-3.
    Expected output
 
    ```text
-   percona-server-shared-9.7.2-3.el9.x86_64
-   percona-server-shared-compat-9.7.2-3.el9.x86_64
-   percona-server-client-9.7.2-3.el9.x86_64
-   percona-server-server-9.7.2-3.el9.x86_64
+   percona-server-shared-9.7.4-4.el9.x86_64
+   percona-server-shared-compat-9.7.4-4.el9.x86_64
+   percona-server-client-9.7.4-4.el9.x86_64
+   percona-server-server-9.7.4-4.el9.x86_64
    ```
 
    The `shared-compat` package may also be present, which is required for compatibility.
@@ -12786,16 +12786,16 @@ After a successful restart, use Percona Server for MySQL 9.7.2-3.
    rpm -qa | grep '^mysql-' | xargs rpm -e --nodeps
    ```
 
-1. Download the packages for your architecture from the [download page](https://www.percona.com/downloads) . The bundle includes all packages and is the recommended option. The following example downloads Percona Server for MySQL 9.7.2-3 packages for Red Hat Enterprise Linux (RHEL) 9.
+1. Download the packages for your architecture from the [download page](https://www.percona.com/downloads) . The bundle includes all packages and is the recommended option. The following example downloads Percona Server for MySQL 9.7.4-4 packages for Red Hat Enterprise Linux (RHEL) 9.
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/binary/redhat/9/x86_64/Percona-Server-9.7.2-3-r9927a2fb-el9-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/binary/redhat/9/x86_64/Percona-Server-9.7.4-4-r9927a2fb-el9-x86_64-bundle.tar
    ```
 
 1. Unpack the bundle to get the packages.
 
    ```shell
-   tar xvf Percona-Server-9.7.2-3-r9927a2fb-el9-x86_64-bundle.tar
+   tar xvf Percona-Server-9.7.4-4-r9927a2fb-el9-x86_64-bundle.tar
    ```
 
    After unpacking, you should see the available packages.
@@ -12807,13 +12807,13 @@ After a successful restart, use Percona Server for MySQL 9.7.2-3.
 1. Install Percona Server for MySQL.
 
    ```shell
-   sudo rpm -ivh percona-server-server-9.7.2-3.el9.x86_64.rpm \
-   percona-server-client-9.7.2-3.el9.x86_64.rpm \
-   percona-server-shared-9.7.2-3.el9.x86_64.rpm \
-   percona-server-shared-compat-9.7.2-3.el9.x86_64.rpm
+   sudo rpm -ivh percona-server-server-9.7.4-4.el9.x86_64.rpm \
+   percona-server-client-9.7.4-4.el9.x86_64.rpm \
+   percona-server-shared-9.7.4-4.el9.x86_64.rpm \
+   percona-server-shared-compat-9.7.4-4.el9.x86_64.rpm
    ```
 
-   The command installs only the packages required to run Percona Server for MySQL 9.7.2-3.
+   The command installs only the packages required to run Percona Server for MySQL 9.7.4-4.
 
    Run the following command to install all packages, including debugging and testing packages.
 
@@ -12843,7 +12843,7 @@ After a successful restart, use Percona Server for MySQL 9.7.2-3.
    sudo service mysql restart
    ```
 
-After a successful restart, you can use Percona Server for MySQL 9.7.2-3.
+After a successful restart, you can use Percona Server for MySQL 9.7.4-4.
 
 ## Perform a logical upgrade with mysqldump
 
@@ -13753,9 +13753,9 @@ Expected output
 
 ```text
 Enter password:
-mysql Ver 9.7.2-3 for debian-linux-gnu on x86_64 (Percona Server (GPL), Release '10', Revision 'f446c04')
+mysql Ver 9.7.4-4 for debian-linux-gnu on x86_64 (Percona Server (GPL), Release '10', Revision 'f446c04')
 ...
-Server version      9.7.2-3
+Server version      9.7.4-4
 Protocol version    10
 Connection          Localhost via UNIX socket
 UNIX socket         /var/run/mysqld/mysqld.sock
@@ -14409,7 +14409,7 @@ Add the mysqld profile with the following procedure:
 1. Download the current version of the AppArmor:
 
    ```shell
-   $ wget https://raw.githubusercontent.com/percona/percona-server/release-9.7.2-3/build-ps/debian/percona-server-server.install
+   $ wget https://raw.githubusercontent.com/percona/percona-server/release-9.7.4-4/build-ps/debian/percona-server-server.install
    ```
 
    Expected output
@@ -27843,7 +27843,7 @@ Create a file named `docker-compose.yml` with the following content:
 ```yaml
 services:
   psmysql:
-    image: percona/percona-server:9.7.2-3
+    image: percona/percona-server:9.7.4-4
     environment:
       MYSQL_ROOT_PASSWORD: secret
     volumes:
@@ -27862,7 +27862,7 @@ volumes:
   psmysql-data:
 ```
 
-To run the ARM64 image of Percona Server for MySQL, use the `9.7.2-3` tag instead of `9.7.2-3` in the `image` line.
+To run the ARM64 image of Percona Server for MySQL, use the `9.7.4-4` tag instead of `9.7.4-4` in the `image` line.
 
 The Compose project network lets `psmysql` resolve the collector as `otel-collector`. The containers do not use `localhost` to reach each other.
 
@@ -36332,7 +36332,7 @@ A version number identifies the innovation product release. The product contains
 
 Percona uses semantic version numbering, which follows the pattern of base version and build version. Percona assigns unique, non-negative integers in increasing order for each version release. The version number combines the base [MySQL 9.7](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/) version number and the minor build version.
 
-The version numbers for Percona Server for MySQL 9.7.2-3 define the following information:
+The version numbers for Percona Server for MySQL 9.7.4-4 define the following information:
 
 - Base version - the leftmost numbers indicate [MySQL 9.7](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/) version used as a base.
 - Minor build version - an internal number that increases by one every time Percona Server for MySQL is released.
@@ -36409,7 +36409,7 @@ The following JSON shows a typical installation-time payload:
 "createTime" : "2026-03-26T15:43:18Z",
 "metrics":
 [{"key" : "deployment","value" : "PACKAGE"},
-{"key" : "pillar_version","value" : "9.7.2-3"},
+{"key" : "pillar_version","value" : "9.7.4-4"},
 {"key" : "OS","value" : "Oracle Linux Server 10"},
 {"key" : "hardware_arch","value" : "x86_64 x86_64"}]}]
 ```
@@ -36495,7 +36495,7 @@ Metrics files use JSON. Percona may extend the schema in future releases. Produc
 ```json
 {
   "db_instance_id": "e83c568c-e140-11ee-8320-7e207666b18a",
-  "pillar_version": "9.7.2-3",
+  "pillar_version": "9.7.4-4",
   "active_plugins": [
     "binlog",
     "caching_sha2_password",
@@ -36596,7 +36596,7 @@ The agent reads these environment variables at startup. Restart the service afte
         },
         {
           "key": "pillar_version",
-          "value": "9.7.2-3"
+          "value": "9.7.4-4"
         }
       ]
     }
@@ -36915,9 +36915,85 @@ For help with using Percona Server for MySQL, visit the [Percona Community Forum
 
 ## Releases
 
+- [Percona Server for MySQL 9.7.4-4 (2026-12-07)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.4-4.md)
 - [Percona Server for MySQL 9.7.2-3 (2026-11-12)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.2-3.md)
 - [Percona Server for MySQL 9.7.2-2 (2026-09-28)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.2-2.md)
 - [Percona Server for MySQL 9.7.1-1 (2026-08-05)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.1-1.md)
+
+# Percona Server for MySQL 9.7.4-4 (2026-12-07)
+
+Get started with [Quickstart Guide for Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/quickstart-overview.md).
+
+[Percona Server for MySQL 9.7.4-4](https://www.percona.com/mysql/software) includes all the features and bug fixes available in the MySQL 9.7.4 Community edition and applicable security fixes from MySQL 9.7.4.1 Critical Security Patch Update (CSPU) notice in addition to enterprise-grade features developed by Percona.
+
+## Release highlights
+
+### MySQL 9.7.4
+
+Improvements and bug fixes introduced by Oracle for MySQL 9.7.4 and included in Percona Server for MySQL are the following:
+
+- **Stale Adaptive Hash Index (AHI) Data Fix:** Resolved an issue where point lookups returned outdated data after a modified table’s tablespace was discarded and replaced with an older imported image. Outdated AHI entries are now safely bypassed as cache misses, forcing the system to perform a standard B-tree traversal.
+- **Failed Tablespace Import Cleanup:** Prevented an assertion error that could occur during page eviction if an `ALTER TABLE ... IMPORT TABLESPACE` command failed. The cleanup process now correctly preserves the index space identifier so that leftover AHI entries can be properly purged.
+- **Fatal Page Reorganization Mismatches:** Addressed a severe vulnerability where InnoDB would ignore size discrepancies during page reorganization without logging the necessary redo data, risking database corruption or recovery failures after a crash. These mismatches are now appropriately classified as fatal errors to prevent inconsistent states from persisting.
+- **Self-Referencing Foreign Keys:** Patched a bug that previously caused problems when attempting to rename columns bound by self-referencing foreign key constraints.
+
+Find the complete list of changes in the MySQL release notes:
+
+- [MySQL 9.7.4 release notes](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/news-9-7-4.html) .
+- [MySQL 9.7.4.1 release notes](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/news-9-7-4-1.html) : Critical Security Patch Update (CSPU)
+
+## New features
+
+- [PS-10110](https://perconadev.atlassian.net/browse/PS-10110): Adds improved MyRocks statistics that the query optimizer can use to choose better query plans. Before, MyRocks could underestimate the number of matching rows, and the optimizer could choose a slow join order.
+- [PS-10256](https://perconadev.atlassian.net/browse/PS-10256): Adds vector indexes as a [tech preview](https://docs.percona.com/percona-server/9.7/glossary.md#tech-preview) feature. A vector index speeds up similarity search on a `VECTOR` column. Without an index, a query such as `ORDER BY DISTANCE(...) LIMIT 10` computes the distance to every row in the table. With a vector index, the server compares the query vector with only a small part of the table, so the query stays fast on large tables. Percona Server for MySQL implements vector indexes in InnoDB with the Hierarchical Navigable Small World (HNSW) algorithm, so you can store embeddings next to your business data and query both with standard SQL. The new [`Innodb_hnsw_memory_used`](https://docs.percona.com/percona-server/9.7/vector-index.md#innodb_hnsw_memory_used) status variable shows the memory that all vector index graphs use. See [Vector indexes](https://docs.percona.com/percona-server/9.7/vector-index.md).
+- [PS-11106](https://perconadev.atlassian.net/browse/PS-11106): Adds the [Keyring Encrypted File component](https://docs.percona.com/percona-server/9.7/use-percona-keyring-encrypted-file.md) (`component_percona_keyring_encrypted_file`).
+- [PS-11419](https://perconadev.atlassian.net/browse/PS-11419): Adds support for proxied users with long group names or IDs in the OpenID Connect (OIDC) plugin. See [OpenID Connect authentication](https://docs.percona.com/percona-server/9.7/openid-connect-authentication.md).
+
+## Improvements
+
+- [PS-10355](https://perconadev.atlassian.net/browse/PS-10355): Converts query text to UTF-8 (`utf8mb4`) in the Audit Log Filter component before writing the text to the audit log. Before, the component wrote the query text in the client character set, so JSON audit logs and `audit_log_read()` results could contain invalid UTF-8.
+- [PS-10452](https://perconadev.atlassian.net/browse/PS-10452): Adds the `dropping table` and `after drop` thread states. Before, `DROP TABLE` operations appeared as `checking permissions`. See [Thread states](https://docs.percona.com/percona-server/9.7/thread-states.md).
+- [PS-11118](https://perconadev.atlassian.net/browse/PS-11118): Supports regular expressions in field conditions of Audit Log Filter component filters. You can match many tables or users with one pattern instead of listing every name in the filter.
+- [PS-11495](https://perconadev.atlassian.net/browse/PS-11495): Reduces contention on internal block mutexes, which improves performance under heavy concurrent workloads.
+- [PS-11568](https://perconadev.atlassian.net/browse/PS-11568): Adds an installation script to the OpenID Connect (OIDC) authentication plugin, so you do not need to install and configure the plugin manually.
+- [PS-11929](https://perconadev.atlassian.net/browse/PS-11929): Improves how InnoDB tracks read-write lock holders, which reduces overhead and improves performance under heavy workloads.
+- [PS-11936](https://perconadev.atlassian.net/browse/PS-11936): Returns the snapshot GTID set in the OK packet of `START TRANSACTION WITH CONSISTENT SNAPSHOT` when you set `session_track_gtids` to `ALL_GTIDS`. Clients, such as change data capture (CDC) tools, get the `Binlog_snapshot_gtid_executed` value without an extra query. (Thank you to Marcelo Altmann for your contribution)
+
+## Bug Fixes
+
+- [PS-8313](https://perconadev.atlassian.net/browse/PS-8313): Fixed an issue where stopping replication on a semi-synchronous replica caused the source to log a spurious `[MY-013129]` error (“Got an error reading communication packets”, MY-001158) in the error log.
+- [PS-9704](https://perconadev.atlassian.net/browse/PS-9704): Fixed an issue where the LDAP authentication plugin could not handle usernames that contain double quotes.
+- [PS-11273](https://perconadev.atlassian.net/browse/PS-11273): Fixed an issue where the server could exit unexpectedly when a startup with the `audit_log_filter` component enabled failed or stopped.
+- [PS-11291](https://perconadev.atlassian.net/browse/PS-11291): Fixed telemetry tests that failed on macOS.
+- [PS-11498](https://perconadev.atlassian.net/browse/PS-11498): Fixed an issue where the audit log filter recorded each disconnect event twice when you enabled the thread pool. PS-11576
+- [PS-11538](https://perconadev.atlassian.net/browse/PS-11538): Fixed an issue where OpenTelemetry metrics, such as `created.tmp_tables`, `select_range`, `sort_rows`, and the `read_*` handler metrics, stayed at `0` while the matching global status variables increased.
+- [PS-11547](https://perconadev.atlassian.net/browse/PS-11547): Fixed an issue where ARM packages included the `libcoredumper` library.
+- [PS-11562](https://perconadev.atlassian.net/browse/PS-11562): Fixed an issue where `audit_log_read()` did not work when you stored audit logs outside the data directory.
+- [PS-11576](https://perconadev.atlassian.net/browse/PS-11576): Fixed inaccuracies in the Software Bill of Materials (SBOM) for Percona Server for MySQL.
+- [PS-11593](https://perconadev.atlassian.net/browse/PS-11593): Fixed an issue where the server locked the access control (ACL) cache in write mode even when external roles did not change, which reduced performance. The server now takes the write lock only when external roles change.
+- [PS-11850](https://perconadev.atlassian.net/browse/PS-11850): Fixed an issue in InnoDB that could occur when you resized the buffer pool while InnoDB was reading pages.
+- [PS-11938](https://perconadev.atlassian.net/browse/PS-11938): Fixed an issue where the `asynchronous_connection_failover_add_managed()` function accepted non-constant values for the managed type and managed name arguments. The function now returns an error.
+- [PS-11985](https://perconadev.atlassian.net/browse/PS-11985): Fixed incorrect access to Group Replication flow control status variables.
+- [PS-11991](https://perconadev.atlassian.net/browse/PS-11991): Fixed an issue where the `version_suffix` value did not appear in `VERSION()`, `VERSION_WITH_UPDATE()`, and `@@version_with_update`.
+
+## Builds and packaging
+
+- Percona Server for MySQL releases include a mixture of Profile-Guided Optimization (PGO) and non-PGO builds. Where PGO is enabled, the compiler uses runtime profiling data from representative workloads to guide optimization, which can improve throughput and reduce latency compared with non-PGO builds.
+- See [Profile-Guided Optimization (PGO) and non-PGO builds](https://docs.percona.com/percona-server/9.7/pgo.md) for benefits, considerations, and which build is published for each platform.
+
+## Useful links
+
+Install [Percona Server for MySQL 9.7](https://docs.percona.com/percona-server/9.7/installation.html)
+
+Upgrade [Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/upgrade.md)
+
+The [Percona Server for MySQL GitHub repository](https://github.com/percona/percona-server)
+
+Download product binaries, packages, and tarballs at [Percona Software Downloads](https://www.percona.com/downloads)
+
+[Contribute to the documentation](https://github.com/percona/psmysql-docs/blob/9.7/contributing.md)
+
+For [training](https://www.percona.com/training), contact [Percona Training - Start learning now](https://learn.percona.com/contact-me)
 
 # Percona Server for MySQL 9.7.2-3 (2026-11-12)
 

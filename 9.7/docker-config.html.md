@@ -30,9 +30,9 @@ Expected output
  "Env": [
                 "MYSQL_ROOT_PASSWORD=root",
                 "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-                "PS_VERSION=9.7.2-3",
+                "PS_VERSION=9.7.4-4",
                 "OS_VER=el8",
-                "FULL_PERCONA_VERSION=9.7.2-3.el8"
+                "FULL_PERCONA_VERSION=9.7.4-4.el8"
                ]
 ...
 ```

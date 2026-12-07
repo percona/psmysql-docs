@@ -14,6 +14,7 @@ For help with using Percona Server for MySQL, visit the [Percona Community Forum
 
 ## Releases
 
+- [Percona Server for MySQL 9.7.4-4 (2026-12-07)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.4-4.md)
 - [Percona Server for MySQL 9.7.2-3 (2026-11-12)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.2-3.md)
 - [Percona Server for MySQL 9.7.2-2 (2026-09-28)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.2-2.md)
 - [Percona Server for MySQL 9.7.1-1 (2026-08-05)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.1-1.md)

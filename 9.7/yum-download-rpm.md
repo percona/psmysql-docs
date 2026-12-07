@@ -6,20 +6,20 @@ Download the packages from [Percona Product Downloads](https://www.percona.com/d
 
 The RPM builds for *RHEL* 8 and *RHEL* 9 contain ARM packages with the aarch64.rpm extension. This means that Percona Server for MySQL is available for users on ARM-based systems.
 
-The following example downloads *Percona Server for MySQL* 9.7.2-3 release `x86_64` packages for *RHEL* 9. For *RHEL* 8 or *RHEL* 10, replace `redhat/9` and `el9` with `redhat/8` and `el8` or with `redhat/10` and `el10`.
+The following example downloads *Percona Server for MySQL* 9.7.4-4 release `x86_64` packages for *RHEL* 9. For *RHEL* 8 or *RHEL* 10, replace `redhat/9` and `el9` with `redhat/8` and `el8` or with `redhat/10` and `el10`.
 
 1. Use `wget` to download the tar file:
 
    The download filename includes a `<revision-identifier>` value. This value is *build-specific* and must be obtained from the [Percona Product Downloads](https://www.percona.com/downloads) page for the exact release you are installing. Select the product, version, and operating system, and find the link with the required `<revision identifier>` under the **Download all packages** button. For more details, see the [Instructions for Percona Product Downloads](https://docs.percona.com/percona-server/9.7/download-instructions.md).
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/binary/redhat/9/x86_64/Percona-Server-9.7.2-3-<revision identifier>-el9-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/binary/redhat/9/x86_64/Percona-Server-9.7.4-4-<revision identifier>-el9-x86_64-bundle.tar
    ```
 
 1. Unpack the bundle to get the packages:
 
    ```shell
-   tar xvf Percona-Server-9.7.2-3-<revision identifier>-el9-x86_64-bundle.tar
+   tar xvf Percona-Server-9.7.4-4-<revision identifier>-el9-x86_64-bundle.tar
    ```
 
 1. To view a list of packages, run the following command:
@@ -33,27 +33,27 @@ The following example downloads *Percona Server for MySQL* 9.7.2-3 release `x86_
    Expected output
 
    ```text
-   percona-icu-data-files-9.7.2-3.1.el9.x86_64.rpm
-   percona-mysql-router-9.7.2-3.1.el9.x86_64.rpm
-   percona-mysql-router-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-client-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-client-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-client-plugins-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-client-plugins-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-debugsource-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-devel-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-js-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-js-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-rocksdb-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-rocksdb-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-server-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-server-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-shared-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-shared-compat-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-shared-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-test-9.7.2-3.1.el9.x86_64.rpm
-   percona-server-test-debuginfo-9.7.2-3.1.el9.x86_64.rpm
+   percona-icu-data-files-9.7.4-4.1.el9.x86_64.rpm
+   percona-mysql-router-9.7.4-4.1.el9.x86_64.rpm
+   percona-mysql-router-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-client-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-client-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-client-plugins-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-client-plugins-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-debugsource-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-devel-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-js-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-js-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-rocksdb-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-rocksdb-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-server-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-server-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-shared-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-shared-compat-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-shared-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-test-9.7.4-4.1.el9.x86_64.rpm
+   percona-server-test-debuginfo-9.7.4-4.1.el9.x86_64.rpm
    ```
 
 1. Install `jemalloc` with the following command, if needed. See [When to install jemalloc](#when-to-install-jemalloc) for guidance:

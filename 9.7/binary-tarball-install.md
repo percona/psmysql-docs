@@ -11,19 +11,19 @@ You can download the binary tarballs from the `Linux - Generic` [section](https:
 Fetch and extract the correct binary tarball. For example for Ubuntu 22.04:
 
 ```shell
-wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/binary/tarball/Percona-Server-9.7.2-3-Linux.x86_64.glibc2.35.tar.gz
+wget https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/binary/tarball/Percona-Server-9.7.4-4-Linux.x86_64.glibc2.35.tar.gz
 ```
 
 Extract the tarball into the `/usr/local` directory:
 
 ```shell
-sudo tar -xzf Percona-Server-9.7.2-3-Linux.x86_64.glibc2.35.tar.gz -C /usr/local
+sudo tar -xzf Percona-Server-9.7.4-4-Linux.x86_64.glibc2.35.tar.gz -C /usr/local
 ```
 
 Create a symbolic link so that the default location `/usr/local/mysql` points to the extracted directory:
 
 ```shell
-sudo ln -s /usr/local/Percona-Server-9.7.2-3-Linux.x86_64.glibc2.35 /usr/local/mysql
+sudo ln -s /usr/local/Percona-Server-9.7.4-4-Linux.x86_64.glibc2.35 /usr/local/mysql
 ```
 
 ## After extraction

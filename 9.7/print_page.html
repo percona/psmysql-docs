@@ -461,6 +461,8 @@
       
         
       
+        
+      
     
     
     
@@ -516,6 +518,34 @@
     
   
     Release notes index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="release-notes/9.7.4-4.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Percona Server for MySQL 9.7.4-4 (2026-12-07)
   
 
     
@@ -10623,6 +10653,17 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
         
           <li class="md-nav__item">
+  <a href="#release-notes-9.7.4-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Percona Server for MySQL 9.7.4-4 (2026-12-07)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#release-notes-9.7.2-3" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12069,10 +12110,10 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 
 <h1>Percona Server for MySQL 9.7, a drop-in replacement for MySQL Community with added performance, scalability and backup features, with installation, upgrade, security and operations guides</h1>
 
-<h2>9.7.2-3 (November 12, 2026)</h2>
-<!--<h3>Percona Technical Documentation Team</h3>--></section><section class="print-page"><div id="print-page-toc"><nav role="navigation" class="print-page-toc-nav"><h1 class="print-page-toc-title">Table of Contents</h1><ul><li><a href="#index">Home</a></li><li><a href="#get-help">Get help from Percona</a></li><li><a href="#ps-or-pdps">Choose your path: Percona Server for MySQL, Percona Distribution for MySQL, or Percona Operators</a></li><li><a href="#section-4">Release notes</a><ul><li><a href="#release-notes-release-notes-index">Release notes index</a></li><li><a href="#release-notes-9.7.2-3">Percona Server for MySQL 9.7.2-3 (2026-11-12)</a></li><li><a href="#release-notes-9.7.2-2">Percona Server for MySQL 9.7.2-2 (2026-09-28)</a></li><li><a href="#release-notes-9.7.1-1">Percona Server for MySQL 9.7.1-1 (2026-08-05)</a></li></ul></li><li><a href="#section-5">Features</a><ul><li><a href="#adaptive-network-buffers">Adaptive network buffers</a></li><li><a href="#section-5-2">Audit Log Filter</a></li><li><a href="#binlog-space">Managing binary log disk space</a></li><li><a href="#extended-select-into-outfile">Extended SELECT INTO OUTFILE/DUMPFILE</a></li><li><a href="#innodb-expanded-fast-index-creation">Expanded fast index creation</a></li><li><a href="#fips">FIPS compliance</a></li><li><a href="#section-5-7">JS language support</a></li><li><a href="#kill-idle-trx">Kill idle transaction</a></li><li><a href="#percona-sequence-table">PERCONA_SEQUENCE_TABLE(n) function</a></li><li><a href="#procfs-plugin">The ProcFS plugin</a></li><li><a href="#proxy-protocol-support">Support for PROXY protocol</a></li><li><a href="#slowlog-rotation">Slow query log rotation and expiration</a></li><li><a href="#threadpool">Thread pool</a></li><li><a href="#trigger-updates">Trigger updates</a></li><li><a href="#udf-percona-toolkit">Percona Toolkit UDFs</a></li><li><a href="#utility-user">Utility user</a></li><li><a href="#section-5-17">Vector</a></li></ul></li><li><a href="#section-6">Quickstart</a><ul><li><a href="#quickstart-overview">Quickstart - Overview</a></li><li><a href="#quickstart-docker">Quickstart - Run and create database (containers)</a></li><li><a href="#quickstart-apt">Quickstart - Install and create database (Ubuntu)</a></li><li><a href="#quickstart-yum">Quickstart - Install and create database (Oracle Linux)</a></li><li><a href="#first-five-minutes">Quickstart - First five minutes (security and stability)</a></li><li><a href="#quickstart-database-script">Quickstart - Work with a database</a></li><li><a href="#quickstart-cleanup">Quickstart - Clean up your installation</a></li><li><a href="#quickstart-next-steps">Quickstart - Next steps</a></li></ul></li><li><a href="#section-7">Install</a><ul><li><a href="#installation">Install Percona Server for MySQL from repositories</a></li><li><a href="#pgo">Profile-Guided Optimization (PGO) and non-PGO builds</a></li><li><a href="#section-7-3">Before you start</a></li><li><a href="#section-7-4">Use APT</a></li><li><a href="#section-7-5">Use DNF</a></li><li><a href="#section-7-6">Use binary tarballs</a></li><li><a href="#section-7-7">Compile from source</a></li><li><a href="#section-7-8">Docker</a></li></ul></li><li><a href="#section-8">Upgrade</a><ul><li><a href="#upgrade">Upgrade from 8.4 to 9.7 overview</a></li><li><a href="#section-8-2">Understand what's changing</a></li><li><a href="#section-8-3">MySQL 9.x series</a></li><li><a href="#upgrade-checklist-9.7">Upgrade checklist for 9.7</a></li><li><a href="#upgrade-strategies">Upgrade strategies</a></li><li><a href="#mysql-upgrade-paths">MySQL upgrade paths and supported methods</a></li><li><a href="#upgrade-procedures">Upgrade procedures for 9.7</a></li><li><a href="#upgrade-components">Upgrade from plugins to components</a></li><li><a href="#downgrade">Downgrade Percona Server for MySQL</a></li><li><a href="#migration-from-ps-ce">Migrating to MySQL Community Edition</a></li></ul></li><li><a href="#section-9">Post-Installation</a><ul><li><a href="#first-five-minutes">Quickstart - First five minutes (security and stability)</a></li><li><a href="#sanity-check">Sanity check (First five minutes)</a></li><li><a href="#post-installation">Post-installation</a></li><li><a href="#binlogging-replication-improvements">Binary logs and replication improvements</a></li><li><a href="#section-9-5">AppArmor</a></li><li><a href="#section-9-6">SELinux</a></li></ul></li><li><a href="#section-10">Develop</a><ul><li><a href="#section-10-1">Fundamental SQL operations</a></li><li><a href="#section-10-2">Advanced SQL features</a></li><li><a href="#section-10-3">JSON</a></li></ul></li><li><a href="#section-11">Manage</a><ul><li><a href="#section-11-1">Database management</a></li><li><a href="#extended-show-grants">Review effective privileges with SHOW EFFECTIVE GRANTS</a></li><li><a href="#restrict-dynamic-log-locations">Restrict dynamic log file locations</a></li><li><a href="#clone-plugin">MySQL Clone plugin</a></li><li><a href="#ps-admin">The ps-admin script</a></li><li><a href="#section-11-6">Manage components</a></li></ul></li><li><a href="#section-12">Back up and restore</a><ul><li><a href="#backup-restore-overview">Backup and restore overview</a></li><li><a href="#backup-locks">Backup locks</a></li><li><a href="#extended-mysqldump">Extended mysqldump</a></li><li><a href="#start-transaction-with-consistent-snapshot">Start transaction with consistent snapshot</a></li></ul></li><li><a href="#section-13">Secure</a><ul><li><a href="#section-13-1">LDAP features</a></li><li><a href="#section-13-2">Data masking</a></li><li><a href="#pam-plugin">PAM authentication plugin</a></li><li><a href="#ssl-improvement">SSL improvements</a></li><li><a href="#fido-authentication-plugin">FIDO authentication plugin</a></li><li><a href="#section-13-6">OpenID Connect authentication</a></li><li><a href="#encryption-functions">Encryption functions</a></li><li><a href="#section-13-8">UUID_VX component</a></li><li><a href="#section-13-9">Data-at-rest-encryption</a></li></ul></li><li><a href="#section-14">Replicate</a><ul><li><a href="#group-replication-flow-control">Manage group replication flow control</a></li><li><a href="#group-replication-system-variables">Group replication system variables</a></li><li><a href="#section-14-3">Replication Security</a></li></ul></li><li><a href="#section-15">Monitor</a><ul><li><a href="#audit-log-plugin">Audit log plugin</a></li><li><a href="#jemalloc-profiling">Jemalloc memory allocation profiling</a></li><li><a href="#user-stats">User statistics</a></li><li><a href="#slow-extended">Slow query log</a></li><li><a href="#process-list">Process list</a></li><li><a href="#misc-info-schema-tables">Additional INFORMATION_SCHEMA tables</a></li><li><a href="#additional-performance-schema-tables">Additional PERFORMANCE_SCHEMA tables</a></li><li><a href="#section-15-8">OpenTelemetry</a></li></ul></li><li><a href="#section-16">Troubleshoot</a><ul><li><a href="#troubleshoot-overview">Troubleshooting overview</a></li><li><a href="#advisors">Use Percona Monitoring and Management (PMM) Advisors</a></li><li><a href="#log-connection-error">Too many connections warning</a></li><li><a href="#innodb-corrupt-table-action">Handle corrupted tables</a></li><li><a href="#thread-based-profiling">Thread based profiling</a></li><li><a href="#stacktrace">Stack trace</a></li><li><a href="#libcoredumper">Libcoredumper</a></li></ul></li><li><a href="#section-17">Storage engines</a><ul><li><a href="#section-17-1">Percona XtraDB storage engine</a></li><li><a href="#section-17-2">Percona MyRocks</a></li></ul></li><li><a href="#section-18">Reference</a><ul><li><a href="#reserved-words">Reserved keywords</a></li><li><a href="#percona-server-system-variables">Percona Server for MySQL 9.7 variables</a></li><li><a href="#percona-server-versions-comparison">Percona server versions comparison</a></li><li><a href="#feature-comparison">Feature comparison</a></li><li><a href="#server-version-numbers">Understand version numbers</a></li><li><a href="#development">Development of Percona Server for MySQL</a></li><li><a href="#telemetry">Telemetry and data collection</a></li><li><a href="#trademark-policy">Trademark policy</a></li><li><a href="#index-info-schema-tables">Index of INFORMATION_SCHEMA tables</a></li><li><a href="#faq">Frequently asked questions</a></li><li><a href="#copyright-and-licensing-information">Copyright and licensing information</a></li><li><a href="#glossary">Glossary</a></li><li><a href="#ai-docs">How we use artificial intelligence</a></li></ul></li></ul></nav></div></section><section class="print-page" id="index" heading-number="1"><h1 id="index-percona-server-for-mysql-97-documentation">Percona Server for MySQL 9.7 - Documentation<a class="headerlink" href="#index-percona-server-for-mysql-97-documentation" title="Permanent link">&para;</a></h1>
+<h2>9.7.4-4 (December 7, 2026)</h2>
+<!--<h3>Percona Technical Documentation Team</h3>--></section><section class="print-page"><div id="print-page-toc"><nav role="navigation" class="print-page-toc-nav"><h1 class="print-page-toc-title">Table of Contents</h1><ul><li><a href="#index">Home</a></li><li><a href="#get-help">Get help from Percona</a></li><li><a href="#ps-or-pdps">Choose your path: Percona Server for MySQL, Percona Distribution for MySQL, or Percona Operators</a></li><li><a href="#section-4">Release notes</a><ul><li><a href="#release-notes-release-notes-index">Release notes index</a></li><li><a href="#release-notes-9.7.4-4">Percona Server for MySQL 9.7.4-4 (2026-12-07)</a></li><li><a href="#release-notes-9.7.2-3">Percona Server for MySQL 9.7.2-3 (2026-11-12)</a></li><li><a href="#release-notes-9.7.2-2">Percona Server for MySQL 9.7.2-2 (2026-09-28)</a></li><li><a href="#release-notes-9.7.1-1">Percona Server for MySQL 9.7.1-1 (2026-08-05)</a></li></ul></li><li><a href="#section-5">Features</a><ul><li><a href="#adaptive-network-buffers">Adaptive network buffers</a></li><li><a href="#section-5-2">Audit Log Filter</a></li><li><a href="#binlog-space">Managing binary log disk space</a></li><li><a href="#extended-select-into-outfile">Extended SELECT INTO OUTFILE/DUMPFILE</a></li><li><a href="#innodb-expanded-fast-index-creation">Expanded fast index creation</a></li><li><a href="#fips">FIPS compliance</a></li><li><a href="#section-5-7">JS language support</a></li><li><a href="#kill-idle-trx">Kill idle transaction</a></li><li><a href="#percona-sequence-table">PERCONA_SEQUENCE_TABLE(n) function</a></li><li><a href="#procfs-plugin">The ProcFS plugin</a></li><li><a href="#proxy-protocol-support">Support for PROXY protocol</a></li><li><a href="#slowlog-rotation">Slow query log rotation and expiration</a></li><li><a href="#threadpool">Thread pool</a></li><li><a href="#trigger-updates">Trigger updates</a></li><li><a href="#udf-percona-toolkit">Percona Toolkit UDFs</a></li><li><a href="#utility-user">Utility user</a></li><li><a href="#section-5-17">Vector</a></li></ul></li><li><a href="#section-6">Quickstart</a><ul><li><a href="#quickstart-overview">Quickstart - Overview</a></li><li><a href="#quickstart-docker">Quickstart - Run and create database (containers)</a></li><li><a href="#quickstart-apt">Quickstart - Install and create database (Ubuntu)</a></li><li><a href="#quickstart-yum">Quickstart - Install and create database (Oracle Linux)</a></li><li><a href="#first-five-minutes">Quickstart - First five minutes (security and stability)</a></li><li><a href="#quickstart-database-script">Quickstart - Work with a database</a></li><li><a href="#quickstart-cleanup">Quickstart - Clean up your installation</a></li><li><a href="#quickstart-next-steps">Quickstart - Next steps</a></li></ul></li><li><a href="#section-7">Install</a><ul><li><a href="#installation">Install Percona Server for MySQL from repositories</a></li><li><a href="#pgo">Profile-Guided Optimization (PGO) and non-PGO builds</a></li><li><a href="#section-7-3">Before you start</a></li><li><a href="#section-7-4">Use APT</a></li><li><a href="#section-7-5">Use DNF</a></li><li><a href="#section-7-6">Use binary tarballs</a></li><li><a href="#section-7-7">Compile from source</a></li><li><a href="#section-7-8">Docker</a></li></ul></li><li><a href="#section-8">Upgrade</a><ul><li><a href="#upgrade">Upgrade from 8.4 to 9.7 overview</a></li><li><a href="#section-8-2">Understand what's changing</a></li><li><a href="#section-8-3">MySQL 9.x series</a></li><li><a href="#upgrade-checklist-9.7">Upgrade checklist for 9.7</a></li><li><a href="#upgrade-strategies">Upgrade strategies</a></li><li><a href="#mysql-upgrade-paths">MySQL upgrade paths and supported methods</a></li><li><a href="#upgrade-procedures">Upgrade procedures for 9.7</a></li><li><a href="#upgrade-components">Upgrade from plugins to components</a></li><li><a href="#downgrade">Downgrade Percona Server for MySQL</a></li><li><a href="#migration-from-ps-ce">Migrating to MySQL Community Edition</a></li></ul></li><li><a href="#section-9">Post-Installation</a><ul><li><a href="#first-five-minutes">Quickstart - First five minutes (security and stability)</a></li><li><a href="#sanity-check">Sanity check (First five minutes)</a></li><li><a href="#post-installation">Post-installation</a></li><li><a href="#binlogging-replication-improvements">Binary logs and replication improvements</a></li><li><a href="#section-9-5">AppArmor</a></li><li><a href="#section-9-6">SELinux</a></li></ul></li><li><a href="#section-10">Develop</a><ul><li><a href="#section-10-1">Fundamental SQL operations</a></li><li><a href="#section-10-2">Advanced SQL features</a></li><li><a href="#section-10-3">JSON</a></li></ul></li><li><a href="#section-11">Manage</a><ul><li><a href="#section-11-1">Database management</a></li><li><a href="#extended-show-grants">Review effective privileges with SHOW EFFECTIVE GRANTS</a></li><li><a href="#restrict-dynamic-log-locations">Restrict dynamic log file locations</a></li><li><a href="#clone-plugin">MySQL Clone plugin</a></li><li><a href="#ps-admin">The ps-admin script</a></li><li><a href="#section-11-6">Manage components</a></li></ul></li><li><a href="#section-12">Back up and restore</a><ul><li><a href="#backup-restore-overview">Backup and restore overview</a></li><li><a href="#backup-locks">Backup locks</a></li><li><a href="#extended-mysqldump">Extended mysqldump</a></li><li><a href="#start-transaction-with-consistent-snapshot">Start transaction with consistent snapshot</a></li></ul></li><li><a href="#section-13">Secure</a><ul><li><a href="#section-13-1">LDAP features</a></li><li><a href="#section-13-2">Data masking</a></li><li><a href="#pam-plugin">PAM authentication plugin</a></li><li><a href="#ssl-improvement">SSL improvements</a></li><li><a href="#fido-authentication-plugin">FIDO authentication plugin</a></li><li><a href="#section-13-6">OpenID Connect authentication</a></li><li><a href="#encryption-functions">Encryption functions</a></li><li><a href="#section-13-8">UUID_VX component</a></li><li><a href="#section-13-9">Data-at-rest-encryption</a></li></ul></li><li><a href="#section-14">Replicate</a><ul><li><a href="#group-replication-flow-control">Manage group replication flow control</a></li><li><a href="#group-replication-system-variables">Group replication system variables</a></li><li><a href="#section-14-3">Replication Security</a></li></ul></li><li><a href="#section-15">Monitor</a><ul><li><a href="#audit-log-plugin">Audit log plugin</a></li><li><a href="#jemalloc-profiling">Jemalloc memory allocation profiling</a></li><li><a href="#user-stats">User statistics</a></li><li><a href="#slow-extended">Slow query log</a></li><li><a href="#process-list">Process list</a></li><li><a href="#misc-info-schema-tables">Additional INFORMATION_SCHEMA tables</a></li><li><a href="#additional-performance-schema-tables">Additional PERFORMANCE_SCHEMA tables</a></li><li><a href="#section-15-8">OpenTelemetry</a></li></ul></li><li><a href="#section-16">Troubleshoot</a><ul><li><a href="#troubleshoot-overview">Troubleshooting overview</a></li><li><a href="#advisors">Use Percona Monitoring and Management (PMM) Advisors</a></li><li><a href="#log-connection-error">Too many connections warning</a></li><li><a href="#innodb-corrupt-table-action">Handle corrupted tables</a></li><li><a href="#thread-based-profiling">Thread based profiling</a></li><li><a href="#stacktrace">Stack trace</a></li><li><a href="#libcoredumper">Libcoredumper</a></li></ul></li><li><a href="#section-17">Storage engines</a><ul><li><a href="#section-17-1">Percona XtraDB storage engine</a></li><li><a href="#section-17-2">Percona MyRocks</a></li></ul></li><li><a href="#section-18">Reference</a><ul><li><a href="#reserved-words">Reserved keywords</a></li><li><a href="#percona-server-system-variables">Percona Server for MySQL 9.7 variables</a></li><li><a href="#percona-server-versions-comparison">Percona server versions comparison</a></li><li><a href="#feature-comparison">Feature comparison</a></li><li><a href="#server-version-numbers">Understand version numbers</a></li><li><a href="#development">Development of Percona Server for MySQL</a></li><li><a href="#telemetry">Telemetry and data collection</a></li><li><a href="#trademark-policy">Trademark policy</a></li><li><a href="#index-info-schema-tables">Index of INFORMATION_SCHEMA tables</a></li><li><a href="#faq">Frequently asked questions</a></li><li><a href="#copyright-and-licensing-information">Copyright and licensing information</a></li><li><a href="#glossary">Glossary</a></li><li><a href="#ai-docs">How we use artificial intelligence</a></li></ul></li></ul></nav></div></section><section class="print-page" id="index" heading-number="1"><h1 id="index-percona-server-for-mysql-97-documentation">Percona Server for MySQL 9.7 - Documentation<a class="headerlink" href="#index-percona-server-for-mysql-97-documentation" title="Permanent link">&para;</a></h1>
 <div class="admonition note">
-<p>This documentation is for the latest release: Percona Server for MySQL 9.7.2-3 (<a href="#release-notes-9.7.2-3">Release Notes</a>).</p>
+<p>This documentation is for the latest release: Percona Server for MySQL 9.7.4-4 (<a href="#release-notes-9.7.4-4">Release Notes</a>).</p>
 </div>
 <p>Percona Server for MySQL is a freely available, fully compatible, enhanced, and open source drop-in replacement for any MySQL database. It provides superior and optimized performance, greater scalability and availability, enhanced backups, and increased visibility and instrumentation.</p>
 <p>Thousands of enterprises trust Percona Server for MySQL to provide better performance and concurrency for their most demanding workloads.</p>
@@ -12289,6 +12330,9 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <h2 aria-level="3" id="release-notes-release-notes-index-releases">Releases<a class="headerlink" href="#release-notes-release-notes-index-releases" title="Permanent link">&para;</a></h2>
 <ul>
 <li>
+<p><a href="#release-notes-9.7.4-4">Percona Server for MySQL 9.7.4-4 (2026-12-07)</a></p>
+</li>
+<li>
 <p><a href="#release-notes-9.7.2-3">Percona Server for MySQL 9.7.2-3 (2026-11-12)</a></p>
 </li>
 <li>
@@ -12297,7 +12341,128 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <li>
 <p><a href="#release-notes-9.7.1-1">Percona Server for MySQL 9.7.1-1 (2026-08-05)</a></p>
 </li>
-</ul></section><section class="print-page" id="release-notes-9.7.2-3" heading-number="4.2"><h1 aria-level="2" id="release-notes-9.7.2-3-percona-server-for-mysql-972-3-2026-11-12">Percona Server for MySQL 9.7.2-3 (2026-11-12)<a class="headerlink" href="#release-notes-9.7.2-3-percona-server-for-mysql-972-3-2026-11-12" title="Permanent link">&para;</a></h1>
+</ul></section><section class="print-page" id="release-notes-9.7.4-4" heading-number="4.2"><h1 aria-level="2" id="release-notes-9.7.4-4-percona-server-for-mysql-974-4-2026-12-07">Percona Server for MySQL 9.7.4-4 (2026-12-07)<a class="headerlink" href="#release-notes-9.7.4-4-percona-server-for-mysql-974-4-2026-12-07" title="Permanent link">&para;</a></h1>
+<p>Get started with <a href="#quickstart-overview">Quickstart Guide for Percona Server for MySQL</a>.</p>
+<p><a href="https://www.percona.com/mysql/software">Percona Server for MySQL 9.7.4-4 <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> includes all the features and bug fixes available in the MySQL 9.7.4 Community edition and applicable security fixes from MySQL 9.7.4.1 Critical Security Patch Update (CSPU) notice in addition to enterprise-grade features developed by Percona.</p>
+<h2 aria-level="3" id="release-notes-9.7.4-4-release-highlights">Release highlights<a class="headerlink" href="#release-notes-9.7.4-4-release-highlights" title="Permanent link">&para;</a></h2>
+<h3 aria-level="4" id="release-notes-9.7.4-4-mysql-974">MySQL 9.7.4<a class="headerlink" href="#release-notes-9.7.4-4-mysql-974" title="Permanent link">&para;</a></h3>
+<p>Improvements and bug fixes introduced by Oracle for MySQL 9.7.4 and included in Percona Server for MySQL are the following:</p>
+<ul>
+<li><strong>Stale Adaptive Hash Index (AHI) Data Fix:</strong> Resolved an issue where point lookups returned outdated data after a modified table&rsquo;s tablespace was discarded and replaced with an older imported image. Outdated AHI entries are now safely bypassed as cache misses, forcing the system to perform a standard B-tree traversal.</li>
+<li><strong>Failed Tablespace Import Cleanup:</strong> Prevented an assertion error that could occur during page eviction if an <code>ALTER TABLE ... IMPORT TABLESPACE</code> command failed. The cleanup process now correctly preserves the index space identifier so that leftover AHI entries can be properly purged.</li>
+<li><strong>Fatal Page Reorganization Mismatches:</strong> Addressed a severe vulnerability where InnoDB would ignore size discrepancies during page reorganization without logging the necessary redo data, risking database corruption or recovery failures after a crash. These mismatches are now appropriately classified as fatal errors to prevent inconsistent states from persisting.</li>
+<li><strong>Self-Referencing Foreign Keys:</strong> Patched a bug that previously caused problems when attempting to rename columns bound by self-referencing foreign key constraints.</li>
+</ul>
+<p>Find the complete list of changes in the MySQL release notes:</p>
+<ul>
+<li>
+<p><a href="https://dev.mysql.com/doc/relnotes/mysql/9.7/en/news-9-7-4.html">MySQL 9.7.4 release notes <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>.</p>
+</li>
+<li>
+<p><a href="https://dev.mysql.com/doc/relnotes/mysql/9.7/en/news-9-7-4-1.html">MySQL 9.7.4.1 release notes <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>: Critical Security Patch Update (CSPU)</p>
+</li>
+</ul>
+<h2 aria-level="3" id="release-notes-9.7.4-4-new-features">New features<a class="headerlink" href="#release-notes-9.7.4-4-new-features" title="Permanent link">&para;</a></h2>
+<ul>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-10110">PS-10110</a>: Adds improved MyRocks statistics that the query optimizer can use to choose better query plans. Before, MyRocks could underestimate the number of matching rows, and the optimizer could choose a slow join order.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-10256">PS-10256</a>: Adds vector indexes as a <a href="#glossary-tech-preview">tech preview</a> feature. A vector index speeds up similarity search on a <code>VECTOR</code> column. Without an index, a query such as <code>ORDER BY DISTANCE(...) LIMIT 10</code> computes the distance to every row in the table. With a vector index, the server compares the query vector with only a small part of the table, so the query stays fast on large tables. Percona Server for MySQL implements vector indexes in InnoDB with the Hierarchical Navigable Small World (HNSW) algorithm, so you can store embeddings next to your business data and query both with standard SQL. The new <a href="#vector-index-innodb_hnsw_memory_used"><code>Innodb_hnsw_memory_used</code></a> status variable shows the memory that all vector index graphs use. See <a href="#vector-index">Vector indexes</a>.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11106">PS-11106</a>: Adds the <a href="#use-percona-keyring-encrypted-file">Keyring Encrypted File component</a> (<code>component_percona_keyring_encrypted_file</code>).</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11419">PS-11419</a>: Adds support for proxied users with long group names or IDs in the OpenID Connect (OIDC) plugin. See <a href="#openid-connect-authentication">OpenID Connect authentication</a>.</p>
+</li>
+</ul>
+<h2 aria-level="3" id="release-notes-9.7.4-4-improvements">Improvements<a class="headerlink" href="#release-notes-9.7.4-4-improvements" title="Permanent link">&para;</a></h2>
+<ul>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-10355">PS-10355</a>: Converts query text to UTF-8 (<code>utf8mb4</code>) in the Audit Log Filter component before writing the text to the audit log. Before, the component wrote the query text in the client character set, so JSON audit logs and <code>audit_log_read()</code> results could contain invalid UTF-8.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-10452">PS-10452</a>: Adds the <code>dropping table</code> and <code>after drop</code> thread states. Before, <code>DROP TABLE</code> operations appeared as <code>checking permissions</code>. See <a href="thread-states.html">Thread states</a>.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11118">PS-11118</a>: Supports regular expressions in field conditions of Audit Log Filter component filters. You can match many tables or users with one pattern instead of listing every name in the filter.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11495">PS-11495</a>: Reduces contention on internal block mutexes, which improves performance under heavy concurrent workloads.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11568">PS-11568</a>: Adds an installation script to the OpenID Connect (OIDC) authentication plugin, so you do not need to install and configure the plugin manually.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11929">PS-11929</a>: Improves how InnoDB tracks read-write lock holders, which reduces overhead and improves performance under heavy workloads.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11936">PS-11936</a>: Returns the snapshot GTID set in the OK packet of <code>START TRANSACTION WITH CONSISTENT SNAPSHOT</code> when you set <code>session_track_gtids</code> to <code>ALL_GTIDS</code>. Clients, such as change data capture (CDC) tools, get the <code>Binlog_snapshot_gtid_executed</code> value without an extra query. (Thank you to Marcelo Altmann for your contribution)</p>
+</li>
+</ul>
+<h2 aria-level="3" id="release-notes-9.7.4-4-bug-fixes">Bug Fixes<a class="headerlink" href="#release-notes-9.7.4-4-bug-fixes" title="Permanent link">&para;</a></h2>
+<ul>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-8313">PS-8313</a>: Fixed an issue where stopping replication on a semi-synchronous replica caused the source to log a spurious <code>[MY-013129]</code> error (&ldquo;Got an error reading communication packets&rdquo;, MY-001158) in the error log.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-9704">PS-9704</a>: Fixed an issue where the LDAP authentication plugin could not handle usernames that contain double quotes.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11273">PS-11273</a>: Fixed an issue where the server could exit unexpectedly when a startup with the <code>audit_log_filter</code> component enabled failed or stopped.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11291">PS-11291</a>: Fixed telemetry tests that failed on macOS.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11498">PS-11498</a>: Fixed an issue where the audit log filter recorded each disconnect event twice when you enabled the thread pool.
+PS-11576</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11538">PS-11538</a>: Fixed an issue where OpenTelemetry metrics, such as <code>created.tmp_tables</code>, <code>select_range</code>, <code>sort_rows</code>, and the <code>read_*</code> handler metrics, stayed at <code>0</code> while the matching global status variables increased.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11547">PS-11547</a>: Fixed an issue where ARM packages included the <code>libcoredumper</code> library.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11562">PS-11562</a>: Fixed an issue where <code>audit_log_read()</code> did not work when you stored audit logs outside the data directory.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11576">PS-11576</a>: Fixed inaccuracies in the Software Bill of Materials (SBOM) for Percona Server for MySQL.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11593">PS-11593</a>: Fixed an issue where the server locked the access control (ACL) cache in write mode even when external roles did not change, which reduced performance. The server now takes the write lock only when external roles change.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11850">PS-11850</a>: Fixed an issue in InnoDB that could occur when you resized the buffer pool while InnoDB was reading pages.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11938">PS-11938</a>: Fixed an issue where the <code>asynchronous_connection_failover_add_managed()</code> function accepted non-constant values for the managed type and managed name arguments. The function now returns an error.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11985">PS-11985</a>: Fixed incorrect access to Group Replication flow control status variables.</p>
+</li>
+<li>
+<p><a href="https://perconadev.atlassian.net/browse/PS-11991">PS-11991</a>: Fixed an issue where the <code>version_suffix</code> value did not appear in <code>VERSION()</code>, <code>VERSION_WITH_UPDATE()</code>, and <code>@@version_with_update</code>.</p>
+</li>
+</ul>
+<h2 aria-level="3" id="release-notes-9.7.4-4-builds-and-packaging">Builds and packaging<a class="headerlink" href="#release-notes-9.7.4-4-builds-and-packaging" title="Permanent link">&para;</a></h2>
+<ul>
+<li>
+<p>Percona Server for MySQL releases include a mixture of Profile-Guided Optimization (PGO) and non-PGO builds. Where PGO is enabled, the compiler uses runtime profiling data from representative workloads to guide optimization, which can improve throughput and reduce latency compared with non-PGO builds.</p>
+</li>
+<li>
+<p>See <a href="#pgo">Profile-Guided Optimization (PGO) and non-PGO builds</a> for benefits, considerations, and which build is published for each platform.</p>
+</li>
+</ul>
+<h2 aria-level="3" id="release-notes-9.7.4-4-useful-links">Useful links<a class="headerlink" href="#release-notes-9.7.4-4-useful-links" title="Permanent link">&para;</a></h2>
+<p>Install <a href="https://docs.percona.com/percona-server/9.7/installation.html">Percona Server for MySQL 9.7</a></p>
+<p>Upgrade <a href="#upgrade">Percona Server for MySQL</a></p>
+<p>The <a href="https://github.com/percona/percona-server">Percona Server for MySQL GitHub repository</a></p>
+<p>Download product binaries, packages, and tarballs at <a href="https://www.percona.com/downloads">Percona Software Downloads</a></p>
+<p><a href="https://github.com/percona/psmysql-docs/blob/9.7/contributing.md">Contribute to the documentation</a></p>
+<p>For <a href="https://www.percona.com/training">training</a>, contact <a href="https://learn.percona.com/contact-me">Percona Training - Start learning now</a></p></section><section class="print-page" id="release-notes-9.7.2-3" heading-number="4.3"><h1 aria-level="2" id="release-notes-9.7.2-3-percona-server-for-mysql-972-3-2026-11-12">Percona Server for MySQL 9.7.2-3 (2026-11-12)<a class="headerlink" href="#release-notes-9.7.2-3-percona-server-for-mysql-972-3-2026-11-12" title="Permanent link">&para;</a></h1>
 <p>Get started with <a href="#quickstart-overview">Quickstart Guide for Percona Server for MySQL</a>.</p>
 <p><a href="https://www.percona.com/mysql/software">Percona Server for MySQL 9.7.2-3</a> includes all the features and bug fixes available in the <a href="https://dev.mysql.com/doc/relnotes/mysql/9.7/en/news-9-7-2.html">MySQL 9.7.2 Community Edition</a> and enterprise-grade features developed by Percona.</p>
 <div class="admonition note">
@@ -12318,7 +12483,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>The <a href="https://github.com/percona/percona-server">Percona Server for MySQL GitHub repository</a></p>
 <p>Download product binaries, packages, and tarballs at <a href="https://www.percona.com/downloads">Percona Software Downloads</a></p>
 <p><a href="https://github.com/percona/psmysql-docs/blob/9.7/contributing.md">Contribute to the documentation</a></p>
-<p>For <a href="https://www.percona.com/training">training</a>, contact <a href="https://learn.percona.com/contact-me">Percona Training - Start learning now</a></p></section><section class="print-page" id="release-notes-9.7.2-2" heading-number="4.3"><h1 aria-level="2" id="release-notes-9.7.2-2-percona-server-for-mysql-972-2-2026-09-28">Percona Server for MySQL 9.7.2-2 (2026-09-28)<a class="headerlink" href="#release-notes-9.7.2-2-percona-server-for-mysql-972-2-2026-09-28" title="Permanent link">&para;</a></h1>
+<p>For <a href="https://www.percona.com/training">training</a>, contact <a href="https://learn.percona.com/contact-me">Percona Training - Start learning now</a></p></section><section class="print-page" id="release-notes-9.7.2-2" heading-number="4.4"><h1 aria-level="2" id="release-notes-9.7.2-2-percona-server-for-mysql-972-2-2026-09-28">Percona Server for MySQL 9.7.2-2 (2026-09-28)<a class="headerlink" href="#release-notes-9.7.2-2-percona-server-for-mysql-972-2-2026-09-28" title="Permanent link">&para;</a></h1>
 <p>Get started with <a href="#quickstart-overview">Quickstart Guide for Percona Server for MySQL</a>.</p>
 <p><a href="https://www.percona.com/mysql/software">Percona Server for MySQL 9.7.2-2</a> includes all the features and bug fixes available in the <a href="https://dev.mysql.com/doc/relnotes/mysql/9.7/en/news-9-7-2.html">MySQL 9.7.2 Community Edition</a> and enterprise-grade features developed by Percona.</p>
 <div class="admonition note">
@@ -12428,7 +12593,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>The <a href="https://github.com/percona/percona-server">Percona Server for MySQL GitHub repository</a></p>
 <p>Download product binaries, packages, and tarballs at <a href="https://www.percona.com/downloads">Percona Software Downloads</a></p>
 <p><a href="https://github.com/percona/psmysql-docs/blob/9.7/contributing.md">Contribute to the documentation</a></p>
-<p>For <a href="https://www.percona.com/training">training</a>, contact <a href="https://learn.percona.com/contact-me">Percona Training - Start learning now</a></p></section><section class="print-page" id="release-notes-9.7.1-1" heading-number="4.4"><h1 aria-level="2" id="release-notes-9.7.1-1-percona-server-for-mysql-971-1-2026-08-05">Percona Server for MySQL 9.7.1-1 (2026-08-05)<a class="headerlink" href="#release-notes-9.7.1-1-percona-server-for-mysql-971-1-2026-08-05" title="Permanent link">&para;</a></h1>
+<p>For <a href="https://www.percona.com/training">training</a>, contact <a href="https://learn.percona.com/contact-me">Percona Training - Start learning now</a></p></section><section class="print-page" id="release-notes-9.7.1-1" heading-number="4.5"><h1 aria-level="2" id="release-notes-9.7.1-1-percona-server-for-mysql-971-1-2026-08-05">Percona Server for MySQL 9.7.1-1 (2026-08-05)<a class="headerlink" href="#release-notes-9.7.1-1-percona-server-for-mysql-971-1-2026-08-05" title="Permanent link">&para;</a></h1>
 <div class="admonition note">
 <p>Percona Server for MySQL 9.7.0-1 was not released; 9.7.1-1 is the first build in this series. This release includes enhancements and bug fixes from MySQL 9.7.0 and MySQL 9.7.1.</p>
 </div>
@@ -23837,7 +24002,7 @@ Create Table: CREATE TABLE `documents` (
 <p>Create a directory and add a <code>docker-compose.yml</code> file:</p>
 <div class="language-yaml highlight" id="quickstart-docker-__highlight_1"><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mysql</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona/percona-server:9.7.2-3</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona/percona-server:9.7.4-4</span>
 <span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">psmysql</span>
 <span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"3306:3306"</span>
@@ -23849,7 +24014,7 @@ Create Table: CREATE TABLE `documents` (
 <span class="nt">volumes</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">myvol</span><span class="p">:</span>
 </code></pre></div>
-<p>To run the Docker ARM64 version of Percona Server for MySQL, use the <code>9.7.2-3</code> tag instead of <code>9.7.2-3</code> in the <code>image</code> line. If needed, you can replace the <code>secret</code> password with a <a href="#quickstart-docker-security-best-practices">stronger password</a>.</p>
+<p>To run the Docker ARM64 version of Percona Server for MySQL, use the <code>9.7.4-4</code> tag instead of <code>9.7.4-4</code> in the <code>image</code> line. If needed, you can replace the <code>secret</code> password with a <a href="#quickstart-docker-security-best-practices">stronger password</a>.</p>
 </li>
 <li>
 <p>Start the container:</p>
@@ -23896,21 +24061,21 @@ Create Table: CREATE TABLE `documents` (
 <td>Named volume for persistent storage.</td>
 </tr>
 <tr>
-<td><code>percona/percona-server:9.7.2-3</code></td>
+<td><code>percona/percona-server:9.7.4-4</code></td>
 <td>Image and tag for the release.</td>
 </tr>
 </tbody>
 </table>
-<p>You must set at least one environment variable (for example <code>MYSQL_ROOT_PASSWORD</code>) or the instance refuses to initialize. For more on tags and images, see <a href="https://hub.docker.com/r/percona/percona-server">percona/percona-server on the Docker Hub <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. For ARM64, edit the <code>--platform</code> to <code>linux/arm64</code> and use the <code>9.7.2-3</code> tag instead of <code>9.7.2-3</code>.</p>
+<p>You must set at least one environment variable (for example <code>MYSQL_ROOT_PASSWORD</code>) or the instance refuses to initialize. For more on tags and images, see <a href="https://hub.docker.com/r/percona/percona-server">percona/percona-server on the Docker Hub <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. For ARM64, edit the <code>--platform</code> to <code>linux/arm64</code> and use the <code>9.7.4-4</code> tag instead of <code>9.7.4-4</code>.</p>
 <div class="language-shell highlight" id="quickstart-docker-__highlight_4"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>-p<span class="w"> </span><span class="m">3306</span>:3306<span class="w"> </span>--name<span class="w"> </span>psmysql<span class="w"> </span><span class="se">\</span>
 --platform<span class="w"> </span>linux/amd64<span class="w"> </span><span class="se">\</span>
 -e<span class="w"> </span><span class="nv">MYSQL_ROOT_PASSWORD</span><span class="o">=</span>secret<span class="w"> </span><span class="se">\</span>
 -v<span class="w"> </span>myvol:/var/lib/mysql<span class="w"> </span><span class="se">\</span>
-percona/percona-server:9.7.2-3
+percona/percona-server:9.7.4-4
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="quickstart-docker-__highlight_5"><pre><span></span><code>Unable to find image 'percona/percona-server:9.7.2-3' locally
+<div class="language-text no-copy highlight" id="quickstart-docker-__highlight_5"><pre><span></span><code>Unable to find image 'percona/percona-server:9.7.4-4' locally
 Pulling from percona/percona-server
 b902d6b6048a: Pull complete
 ...
@@ -23966,7 +24131,7 @@ b902d6b6048a: Pull complete
 <summary>Expected output</summary>
 <div class="language-text no-copy highlight" id="quickstart-docker-__highlight_8"><pre><span></span><code>Welcome to the MySQL monitor.  Commands end with ; or \g.
 Your MySQL connection id is 10
-Server version: 9.7.2-3 Percona Server (GPL), Release 1, Revision 238b3c02
+Server version: 9.7.4-4 Percona Server (GPL), Release 1, Revision 238b3c02
 
 Copyright (c) 2009-2026 Percona LLC and/or its affiliates
 Copyright (c) 2000, 2026, Oracle and/or its affiliates.
@@ -24885,14 +25050,14 @@ Rows matched: 1  Changed: 1  Warnings: 0
 </li>
 <li>
 <p>Remove the Docker image:</p>
-<div class="language-shell highlight" id="quickstart-cleanup-__highlight_4"><pre><span></span><code>docker<span class="w"> </span>image<span class="w"> </span>rmi<span class="w"> </span>percona/percona-server:9.7.2-3
+<div class="language-shell highlight" id="quickstart-cleanup-__highlight_4"><pre><span></span><code>docker<span class="w"> </span>image<span class="w"> </span>rmi<span class="w"> </span>percona/percona-server:9.7.4-4
 </code></pre></div>
 <p>If you are running the ARM64 version of Percona Server, use:</p>
-<div class="language-shell highlight" id="quickstart-cleanup-__highlight_5"><pre><span></span><code>docker<span class="w"> </span>image<span class="w"> </span>rmi<span class="w"> </span>percona/percona-server:9.7.2-3
+<div class="language-shell highlight" id="quickstart-cleanup-__highlight_5"><pre><span></span><code>docker<span class="w"> </span>image<span class="w"> </span>rmi<span class="w"> </span>percona/percona-server:9.7.4-4
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="quickstart-cleanup-__highlight_6"><pre><span></span><code>Untagged: percona/percona-server:9.7.2-3
+<div class="language-text no-copy highlight" id="quickstart-cleanup-__highlight_6"><pre><span></span><code>Untagged: percona/percona-server:9.7.4-4
 Untagged: percona/percona-server@sha256:4944f9b365e0dc88f41b3b704ff2a02d1459fd07763d7d1a444b263db8498e1f
 Deleted: sha256:b2588da614b1f382468fc9f44600863e324067a9cae57c204a30a2105d61d9d9
 ...
@@ -25127,7 +25292,7 @@ sudo<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>
 <li>Open <a href="https://www.percona.com/downloads">Percona Software Downloads <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></li>
 <li>Select a product, for example, Percona Server for MySQL</li>
 <li>In <code>Product Group</code>, select which product, for example, Percona Server 9.7</li>
-<li>In <code>Version</code>, select the version, for example, PERCONA-SERVER-9.7.2-3</li>
+<li>In <code>Version</code>, select the version, for example, PERCONA-SERVER-9.7.4-4</li>
 <li>In <code>Platform</code>, select the operating system, for example, DEBIAN GNU/LINUX 12.0 (&ldquo;BOOKWORM&rdquo;).</li>
 </ol>
 <p>The <code>Package Download Options</code> may mix <code>amd64</code> and <code>arm64</code> packages. Select the correct CPU architecture for your system.</p>
@@ -25458,8 +25623,8 @@ sudo<span class="w"> </span>debconf-show<span class="w"> </span>percona-server-s
 you first need to start with a source tarball, either from the Percona
 website or by generating your own by following the instructions above (<a href="#source-tarball">Installing Percona Server for MySQL from the Git Source Tree</a>).</p>
 <p>Extract the source tarball:</p>
-<div class="language-shell highlight" id="build-apt-packages-__highlight_1"><pre><span></span><code>tar<span class="w"> </span>xfz<span class="w"> </span>Percona-Server-9.7.2-3-Linux.x86_64.ssl102.tar.gz
-<span class="nb">cd</span><span class="w"> </span>Percona-Server-9.7.2-3
+<div class="language-shell highlight" id="build-apt-packages-__highlight_1"><pre><span></span><code>tar<span class="w"> </span>xfz<span class="w"> </span>Percona-Server-9.7.4-4-Linux.x86_64.ssl102.tar.gz
+<span class="nb">cd</span><span class="w"> </span>Percona-Server-9.7.4-4
 </code></pre></div>
 <p>Copy the Debian packaging in the directory that Debian expects it to be in:</p>
 <div class="language-shell highlight" id="build-apt-packages-__highlight_2"><pre><span></span><code>cp<span class="w"> </span>-ap<span class="w"> </span>build-ps/debian<span class="w"> </span>debian
@@ -25474,7 +25639,7 @@ in the version number is the revision of the Debian packaging.</p>
 <div class="language-shell highlight" id="build-apt-packages-__highlight_4"><pre><span></span><code>dpkg-buildpackage<span class="w"> </span>-S
 </code></pre></div>
 <p>Use sbuild to build the binary package in a chroot:</p>
-<div class="language-shell highlight" id="build-apt-packages-__highlight_5"><pre><span></span><code>sbuild<span class="w"> </span>-d<span class="w"> </span>sid<span class="w"> </span>percona-server-9.7_9.7.2-3.dsc
+<div class="language-shell highlight" id="build-apt-packages-__highlight_5"><pre><span></span><code>sbuild<span class="w"> </span>-d<span class="w"> </span>sid<span class="w"> </span>percona-server-9.7_9.7.4-4.dsc
 </code></pre></div>
 <p>You can give different distribution options to <code>dch</code> and <code>sbuild</code> to build binary
 packages for all Debian and Ubuntu releases.</p>
@@ -25483,46 +25648,46 @@ packages for all Debian and Ubuntu releases.</p>
 <p><a href="#pam-plugin">PAM Authentication Plugin</a> is not built with the server by default. In order to build the Percona Server for MySQL with PAM plugin, an additional option <code>-DWITH_PAM=ON</code> should be used.</p>
 </div></section><section class="print-page" id="apt-download-deb" heading-number="7.4.4"><h1 aria-level="3" id="apt-download-deb-install-percona-server-for-mysql-97-using-downloaded-deb-packages">Install Percona Server for MySQL 9.7 using downloaded DEB packages<a class="headerlink" href="#apt-download-deb-install-percona-server-for-mysql-97-using-downloaded-deb-packages" title="Permanent link">&para;</a></h1>
 <p>Download the packages from <a href="https://www.percona.com/downloads">Percona Product Downloads <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. If needed, <a href="#download-instructions">Instructions for the Percona Product Download</a> are available.</p>
-<p class="power-number">The following example downloads <em>Percona Server for MySQL</em> 9.7.2-3 release <code>x86_64</code> packages for Debian 13 (<code>trixie</code>). For other distributions, replace <code>trixie</code> with the codename of your distribution, for example, <code>bookworm</code> or <code>noble</code>.</p>
+<p class="power-number">The following example downloads <em>Percona Server for MySQL</em> 9.7.4-4 release <code>x86_64</code> packages for Debian 13 (<code>trixie</code>). For other distributions, replace <code>trixie</code> with the codename of your distribution, for example, <code>bookworm</code> or <code>noble</code>.</p>
 <ol>
 <li>
 <p>Use <code>wget</code> to download the tar file:</p>
 <p>The download filename includes a <code>&lt;revision-identifier&gt;</code> value. This value is <em>build-specific</em> and must be obtained from the <a href="https://www.percona.com/downloads">Percona Product Downloads <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> page for the exact release you are installing. Select the product, version, and operating system, and find the link with the required <code>&lt;revision identifier&gt;</code> under the <strong>Download all packages</strong> button. For more details, see the <a href="#download-instructions">Instructions for Percona Product Downloads</a>.</p>
-<div class="language-shell highlight" id="apt-download-deb-__highlight_1"><pre><span></span><code>wget<span class="w"> </span>https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/binary/debian/trixie/x86_64/Percona-Server-9.7.2-3-&lt;revision-identifier&gt;-trixie-x86_64-bundle.tar
+<div class="language-shell highlight" id="apt-download-deb-__highlight_1"><pre><span></span><code>wget<span class="w"> </span>https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/binary/debian/trixie/x86_64/Percona-Server-9.7.4-4-&lt;revision-identifier&gt;-trixie-x86_64-bundle.tar
 </code></pre></div>
 </li>
 <li>
 <p>Unpack the download to get the packages:</p>
-<div class="language-shell highlight" id="apt-download-deb-__highlight_2"><pre><span></span><code>tar<span class="w"> </span>xvf<span class="w"> </span>Percona-Server-9.7.2-3-&lt;revision-identifier&gt;-trixie-x86_64-bundle.tar
+<div class="language-shell highlight" id="apt-download-deb-__highlight_2"><pre><span></span><code>tar<span class="w"> </span>xvf<span class="w"> </span>Percona-Server-9.7.4-4-&lt;revision-identifier&gt;-trixie-x86_64-bundle.tar
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="apt-download-deb-__highlight_3"><pre><span></span><code>libperconaserverclient24-dbgsym_9.7.2-3-1.trixie_amd64.deb
-libperconaserverclient24-dev-dbgsym_9.7.2-3-1.trixie_amd64.deb
-libperconaserverclient24-dev_9.7.2-3-1.trixie_amd64.deb
-libperconaserverclient24_9.7.2-3-1.trixie_amd64.deb
-percona-client_9.7.2-3-1.trixie_amd64.deb
-percona-mysql-router-dbgsym_9.7.2-3-1.trixie_amd64.deb
-percona-mysql-router_9.7.2-3-1.trixie_amd64.deb
-percona-server-client-core-dbgsym_9.7.2-3-1.trixie_amd64.deb
-percona-server-client-core_9.7.2-3-1.trixie_amd64.deb
-percona-server-client-dbgsym_9.7.2-3-1.trixie_amd64.deb
-percona-server-client-plugins-dbgsym_9.7.2-3-1.trixie_amd64.deb
-percona-server-client-plugins_9.7.2-3-1.trixie_amd64.deb
-percona-server-client_9.7.2-3-1.trixie_amd64.deb
-percona-server-common_9.7.2-3-1.trixie_amd64.deb
-percona-server-js-dbgsym_9.7.2-3-1.trixie_amd64.deb
-percona-server-js_9.7.2-3-1.trixie_amd64.deb
-percona-server-rocksdb-dbgsym_9.7.2-3-1.trixie_amd64.deb
-percona-server-rocksdb_9.7.2-3-1.trixie_amd64.deb
-percona-server-server-core-dbgsym_9.7.2-3-1.trixie_amd64.deb
-percona-server-server-core_9.7.2-3-1.trixie_amd64.deb
-percona-server-server_9.7.2-3-1.trixie_amd64.deb
-percona-server-source_9.7.2-3-1.trixie_amd64.deb
-percona-server-test-dbgsym_9.7.2-3-1.trixie_amd64.deb
-percona-server-test_9.7.2-3-1.trixie_amd64.deb
-percona-server_9.7.2-3-1.trixie_amd64.deb
-percona-testsuite_9.7.2-3-1.trixie_amd64.deb
+<div class="language-text no-copy highlight" id="apt-download-deb-__highlight_3"><pre><span></span><code>libperconaserverclient24-dbgsym_9.7.4-4-1.trixie_amd64.deb
+libperconaserverclient24-dev-dbgsym_9.7.4-4-1.trixie_amd64.deb
+libperconaserverclient24-dev_9.7.4-4-1.trixie_amd64.deb
+libperconaserverclient24_9.7.4-4-1.trixie_amd64.deb
+percona-client_9.7.4-4-1.trixie_amd64.deb
+percona-mysql-router-dbgsym_9.7.4-4-1.trixie_amd64.deb
+percona-mysql-router_9.7.4-4-1.trixie_amd64.deb
+percona-server-client-core-dbgsym_9.7.4-4-1.trixie_amd64.deb
+percona-server-client-core_9.7.4-4-1.trixie_amd64.deb
+percona-server-client-dbgsym_9.7.4-4-1.trixie_amd64.deb
+percona-server-client-plugins-dbgsym_9.7.4-4-1.trixie_amd64.deb
+percona-server-client-plugins_9.7.4-4-1.trixie_amd64.deb
+percona-server-client_9.7.4-4-1.trixie_amd64.deb
+percona-server-common_9.7.4-4-1.trixie_amd64.deb
+percona-server-js-dbgsym_9.7.4-4-1.trixie_amd64.deb
+percona-server-js_9.7.4-4-1.trixie_amd64.deb
+percona-server-rocksdb-dbgsym_9.7.4-4-1.trixie_amd64.deb
+percona-server-rocksdb_9.7.4-4-1.trixie_amd64.deb
+percona-server-server-core-dbgsym_9.7.4-4-1.trixie_amd64.deb
+percona-server-server-core_9.7.4-4-1.trixie_amd64.deb
+percona-server-server_9.7.4-4-1.trixie_amd64.deb
+percona-server-source_9.7.4-4-1.trixie_amd64.deb
+percona-server-test-dbgsym_9.7.4-4-1.trixie_amd64.deb
+percona-server-test_9.7.4-4-1.trixie_amd64.deb
+percona-server_9.7.4-4-1.trixie_amd64.deb
+percona-testsuite_9.7.4-4-1.trixie_amd64.deb
 </code></pre></div>
 </details>
 </li>
@@ -26015,17 +26180,17 @@ All packages are up to date.
 </table></section><section class="print-page" id="yum-download-rpm" heading-number="7.5.3"><h1 aria-level="3" id="yum-download-rpm-install-percona-server-for-mysql-using-downloaded-rpm-packages">Install Percona Server for MySQL using downloaded RPM packages<a class="headerlink" href="#yum-download-rpm-install-percona-server-for-mysql-using-downloaded-rpm-packages" title="Permanent link">&para;</a></h1>
 <p>Download the packages from <a href="https://www.percona.com/downloads">Percona Product Downloads <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. If needed, <a href="#download-instructions">Instructions for the Percona Product Download</a> are available.</p>
 <p>The RPM builds for <em>RHEL</em> 8 and <em>RHEL</em> 9 contain ARM packages with the aarch64.rpm extension. This means that Percona Server for MySQL is available for users on ARM-based systems.</p>
-<p class="power-number">The following example downloads <em>Percona Server for MySQL</em> 9.7.2-3 release <code>x86_64</code> packages for <em>RHEL</em> 9. For <em>RHEL</em> 8 or <em>RHEL</em> 10, replace <code>redhat/9</code> and <code>el9</code> with <code>redhat/8</code> and <code>el8</code> or with <code>redhat/10</code> and <code>el10</code>.</p>
+<p class="power-number">The following example downloads <em>Percona Server for MySQL</em> 9.7.4-4 release <code>x86_64</code> packages for <em>RHEL</em> 9. For <em>RHEL</em> 8 or <em>RHEL</em> 10, replace <code>redhat/9</code> and <code>el9</code> with <code>redhat/8</code> and <code>el8</code> or with <code>redhat/10</code> and <code>el10</code>.</p>
 <ol>
 <li>
 <p>Use <code>wget</code> to download the tar file:</p>
 <p>The download filename includes a <code>&lt;revision-identifier&gt;</code> value. This value is <em>build-specific</em> and must be obtained from the <a href="https://www.percona.com/downloads">Percona Product Downloads <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> page for the exact release you are installing. Select the product, version, and operating system, and find the link with the required <code>&lt;revision identifier&gt;</code> under the <strong>Download all packages</strong> button. For more details, see the <a href="#download-instructions">Instructions for Percona Product Downloads</a>.</p>
-<div class="language-shell highlight" id="yum-download-rpm-__highlight_1"><pre><span></span><code>wget<span class="w"> </span>https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/binary/redhat/9/x86_64/Percona-Server-9.7.2-3-&lt;revision<span class="w"> </span>identifier&gt;-el9-x86_64-bundle.tar
+<div class="language-shell highlight" id="yum-download-rpm-__highlight_1"><pre><span></span><code>wget<span class="w"> </span>https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/binary/redhat/9/x86_64/Percona-Server-9.7.4-4-&lt;revision<span class="w"> </span>identifier&gt;-el9-x86_64-bundle.tar
 </code></pre></div>
 </li>
 <li>
 <p>Unpack the bundle to get the packages: </p>
-<div class="language-shell highlight" id="yum-download-rpm-__highlight_2"><pre><span></span><code>tar<span class="w"> </span>xvf<span class="w"> </span>Percona-Server-9.7.2-3-&lt;revision<span class="w"> </span>identifier&gt;-el9-x86_64-bundle.tar
+<div class="language-shell highlight" id="yum-download-rpm-__highlight_2"><pre><span></span><code>tar<span class="w"> </span>xvf<span class="w"> </span>Percona-Server-9.7.4-4-&lt;revision<span class="w"> </span>identifier&gt;-el9-x86_64-bundle.tar
 </code></pre></div>
 </li>
 <li>
@@ -26035,27 +26200,27 @@ All packages are up to date.
 The output should look like the following:</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="yum-download-rpm-__highlight_4"><pre><span></span><code>percona-icu-data-files-9.7.2-3.1.el9.x86_64.rpm
-percona-mysql-router-9.7.2-3.1.el9.x86_64.rpm
-percona-mysql-router-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-percona-server-client-9.7.2-3.1.el9.x86_64.rpm
-percona-server-client-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-percona-server-client-plugins-9.7.2-3.1.el9.x86_64.rpm
-percona-server-client-plugins-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-percona-server-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-percona-server-debugsource-9.7.2-3.1.el9.x86_64.rpm
-percona-server-devel-9.7.2-3.1.el9.x86_64.rpm
-percona-server-js-9.7.2-3.1.el9.x86_64.rpm
-percona-server-js-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-percona-server-rocksdb-9.7.2-3.1.el9.x86_64.rpm
-percona-server-rocksdb-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-percona-server-server-9.7.2-3.1.el9.x86_64.rpm
-percona-server-server-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-percona-server-shared-9.7.2-3.1.el9.x86_64.rpm
-percona-server-shared-compat-9.7.2-3.1.el9.x86_64.rpm
-percona-server-shared-debuginfo-9.7.2-3.1.el9.x86_64.rpm
-percona-server-test-9.7.2-3.1.el9.x86_64.rpm
-percona-server-test-debuginfo-9.7.2-3.1.el9.x86_64.rpm
+<div class="language-text no-copy highlight" id="yum-download-rpm-__highlight_4"><pre><span></span><code>percona-icu-data-files-9.7.4-4.1.el9.x86_64.rpm
+percona-mysql-router-9.7.4-4.1.el9.x86_64.rpm
+percona-mysql-router-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+percona-server-client-9.7.4-4.1.el9.x86_64.rpm
+percona-server-client-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+percona-server-client-plugins-9.7.4-4.1.el9.x86_64.rpm
+percona-server-client-plugins-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+percona-server-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+percona-server-debugsource-9.7.4-4.1.el9.x86_64.rpm
+percona-server-devel-9.7.4-4.1.el9.x86_64.rpm
+percona-server-js-9.7.4-4.1.el9.x86_64.rpm
+percona-server-js-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+percona-server-rocksdb-9.7.4-4.1.el9.x86_64.rpm
+percona-server-rocksdb-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+percona-server-server-9.7.4-4.1.el9.x86_64.rpm
+percona-server-server-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+percona-server-shared-9.7.4-4.1.el9.x86_64.rpm
+percona-server-shared-compat-9.7.4-4.1.el9.x86_64.rpm
+percona-server-shared-debuginfo-9.7.4-4.1.el9.x86_64.rpm
+percona-server-test-9.7.4-4.1.el9.x86_64.rpm
+percona-server-test-debuginfo-9.7.4-4.1.el9.x86_64.rpm
 </code></pre></div>
 </details>
 </li>
@@ -26178,13 +26343,13 @@ rm<span class="w"> </span>-f<span class="w"> </span>/etc/my.cnf
 <p>See the list of the <a href="#binary-tarball-names">binary tarball available based on the Percona Server for MySQL version</a> to select the right tarball for your environment.</p>
 <p>You can download the binary tarballs from the <code>Linux - Generic</code> <a href="https://www.percona.com/downloads/Percona-Server-9.7/LATEST/binary/tarball/">section <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> on the download page.</p>
 <p>Fetch and extract the correct binary tarball. For example for Ubuntu 22.04:</p>
-<div class="language-shell highlight" id="binary-tarball-install-__highlight_1"><pre><span></span><code>wget<span class="w"> </span>https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/binary/tarball/Percona-Server-9.7.2-3-Linux.x86_64.glibc2.35.tar.gz
+<div class="language-shell highlight" id="binary-tarball-install-__highlight_1"><pre><span></span><code>wget<span class="w"> </span>https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/binary/tarball/Percona-Server-9.7.4-4-Linux.x86_64.glibc2.35.tar.gz
 </code></pre></div>
 <p>Extract the tarball into the <code>/usr/local</code> directory:</p>
-<div class="language-shell highlight" id="binary-tarball-install-__highlight_2"><pre><span></span><code>sudo<span class="w"> </span>tar<span class="w"> </span>-xzf<span class="w"> </span>Percona-Server-9.7.2-3-Linux.x86_64.glibc2.35.tar.gz<span class="w"> </span>-C<span class="w"> </span>/usr/local
+<div class="language-shell highlight" id="binary-tarball-install-__highlight_2"><pre><span></span><code>sudo<span class="w"> </span>tar<span class="w"> </span>-xzf<span class="w"> </span>Percona-Server-9.7.4-4-Linux.x86_64.glibc2.35.tar.gz<span class="w"> </span>-C<span class="w"> </span>/usr/local
 </code></pre></div>
 <p>Create a symbolic link so that the default location <code>/usr/local/mysql</code> points to the extracted directory:</p>
-<div class="language-shell highlight" id="binary-tarball-install-__highlight_3"><pre><span></span><code>sudo<span class="w"> </span>ln<span class="w"> </span>-s<span class="w"> </span>/usr/local/Percona-Server-9.7.2-3-Linux.x86_64.glibc2.35<span class="w"> </span>/usr/local/mysql
+<div class="language-shell highlight" id="binary-tarball-install-__highlight_3"><pre><span></span><code>sudo<span class="w"> </span>ln<span class="w"> </span>-s<span class="w"> </span>/usr/local/Percona-Server-9.7.4-4-Linux.x86_64.glibc2.35<span class="w"> </span>/usr/local/mysql
 </code></pre></div>
 <h2 aria-level="4" id="binary-tarball-install-after-extraction">After extraction<a class="headerlink" href="#binary-tarball-install-after-extraction" title="Permanent link">&para;</a></h2>
 <p>The tarball does not create the <code>mysql</code> user, initialize the data directory, or start the server. To run Percona Server for MySQL, you must:</p>
@@ -26215,7 +26380,7 @@ Written by Roland McGrath and Ulrich Drepper.
 </details>
 <p>If the <code>glibc2</code> version from your operating system is not listed, then this Percona Server for MySQL version does not support that operating system.</p>
 <h2 aria-level="4" id="binary-tarball-names-binary-tarball-file-name-organization">Binary tarball file name organization<a class="headerlink" href="#binary-tarball-names-binary-tarball-file-name-organization" title="Permanent link">&para;</a></h2>
-<p>The following lists the platform and the associated full binary file name used by Percona Server for MySQL tar files 9.7.2-3.</p>
+<p>The following lists the platform and the associated full binary file name used by Percona Server for MySQL tar files 9.7.4-4.</p>
 <table>
 <thead>
 <tr>
@@ -26227,27 +26392,27 @@ Written by Roland McGrath and Ulrich Drepper.
 <tbody>
 <tr>
 <td>Ubuntu 22.04</td>
-<td>Percona-Server-9.7.2-3-Linux.x86_64.glibc2.35.tar.gz</td>
+<td>Percona-Server-9.7.4-4-Linux.x86_64.glibc2.35.tar.gz</td>
 <td>glibc2.35</td>
 </tr>
 <tr>
 <td>Ubuntu 20.04</td>
-<td>Percona-Server-9.7.2-3-Linux.x86_64.glibc2.31.tar.gz</td>
+<td>Percona-Server-9.7.4-4-Linux.x86_64.glibc2.31.tar.gz</td>
 <td>glibc2.31</td>
 </tr>
 <tr>
 <td>Red Hat Enterprise 9</td>
-<td>Percona-Server-9.7.2-3-Linux.x86_64.glibc2.34.tar.gz</td>
+<td>Percona-Server-9.7.4-4-Linux.x86_64.glibc2.34.tar.gz</td>
 <td>glibc2.34</td>
 </tr>
 <tr>
 <td>Red Hat Enterprise 8</td>
-<td>Percona-Server-9.7.2-3-Linux.x86_64.glibc2.28.tar.gz</td>
+<td>Percona-Server-9.7.4-4-Linux.x86_64.glibc2.28.tar.gz</td>
 <td>glibc2.28</td>
 </tr>
 <tr>
 <td>Red Hat Enterprise 7</td>
-<td>Percona-Server-9.7.2-3-Linux.x86_64.glibc2.17.tar.gz</td>
+<td>Percona-Server-9.7.4-4-Linux.x86_64.glibc2.17.tar.gz</td>
 <td>glibc2.17</td>
 </tr>
 </tbody>
@@ -26280,11 +26445,11 @@ Written by Roland McGrath and Ulrich Drepper.
 </tbody>
 </table></section></section><section class='print-page md-section' id='section-7-7' heading-number='7.7'><h1 aria-level="2">Compile from source<a class='headerlink' href='#section-7-7' title='Permanent link'></a></h1><section class="print-page" id="source-tarball" heading-number="7.7.1"><h1 aria-level="3" id="source-tarball-install-percona-server-for-mysql-from-a-source-tarball">Install Percona Server for MySQL from a source tarball<a class="headerlink" href="#source-tarball-install-percona-server-for-mysql-from-a-source-tarball" title="Permanent link">&para;</a></h1>
 <p>Fetch and extract the source tarball. For example:</p>
-<div class="language-shell highlight" id="source-tarball-__highlight_1"><pre><span></span><code>wget<span class="w"> </span>https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/source/tarball/percona-server-9.7.2-3.tar.gz
+<div class="language-shell highlight" id="source-tarball-__highlight_1"><pre><span></span><code>wget<span class="w"> </span>https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/source/tarball/percona-server-9.7.4-4.tar.gz
 </code></pre></div>
 <p>Unpack the download to get the source code:</p>
-<div class="language-shell highlight" id="source-tarball-__highlight_2"><pre><span></span><code>tar<span class="w"> </span>xfz<span class="w"> </span>percona-server-9.7.2-3.tar.gz
-<span class="nb">cd</span><span class="w"> </span>percona-server-9.7.2-3
+<div class="language-shell highlight" id="source-tarball-__highlight_2"><pre><span></span><code>tar<span class="w"> </span>xfz<span class="w"> </span>percona-server-9.7.4-4.tar.gz
+<span class="nb">cd</span><span class="w"> </span>percona-server-9.7.4-4
 </code></pre></div>
 <p>To complete the installation, follow the instructions in <a href="#compile-percona-server">Compile Percona Server for MySQL from Source</a>.</p></section><section class="print-page" id="compile-percona-server" heading-number="7.7.2"><h1 aria-level="3" id="compile-percona-server-compile-percona-server-for-mysql-from-source">Compile Percona Server for MySQL from source<a class="headerlink" href="#compile-percona-server-compile-percona-server-for-mysql-from-source" title="Permanent link">&para;</a></h1>
 <p>The following instructions install Percona Server for MySQL 9.7.</p>
@@ -26351,13 +26516,13 @@ available locally.</p>
 <details class="example">
 <summary>Expected output</summary>
 <div class="language-text no-copy highlight" id="docker-__highlight_4"><pre><span></span><code>Initializing database
-2022-09-07T15:20:03.158128Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 9.7.2-3) initializing of server in progress as process 15
+2022-09-07T15:20:03.158128Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 9.7.4-4) initializing of server in progress as process 15
 2022-09-07T15:20:03.167764Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
 2022-09-07T15:20:03.530600Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
 2022-09-07T15:20:04.367600Z 0 [Warning] [MY-013829] [Server] Missing data directory for ICU regular expressions: /usr/lib64/mysql/private/.
 ...
 2022-09-07T15:20:13.706090Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/lib/mysql/mysqlx.sock
-2022-09-07T15:20:13.706136Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '9.7.2-3'  socket: '/var/lib/mysql/mysql.sock'  port: 3306  Percona Server (GPL), Release 21, Revision c59f87d2854.
+2022-09-07T15:20:13.706136Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '9.7.4-4'  socket: '/var/lib/mysql/mysql.sock'  port: 3306  Percona Server (GPL), Release 21, Revision c59f87d2854.
 </code></pre></div>
 </details>
 <p>You can access the server when you see the <code>ready for connections</code> information in the log.</p>
@@ -26410,7 +26575,7 @@ Your MySQL connection id is 9
 <div class="language-text no-copy highlight" id="docker-__highlight_12"><pre><span></span><code>mysql: [Warning] Using a password on the command line interface can be insecure.
 Welcome to the MySQL monitor.  Commands end with ; or \g.
 Your MySQL connection id is 8
-Server version: 9.7.2-3 Percona Server (GPL), Release 21, Revision c59f87d2854
+Server version: 9.7.4-4 Percona Server (GPL), Release 21, Revision c59f87d2854
 
 Copyright (c) 2009-2022 Percona LLC and/or its affiliates
 Copyright (c) 2000, 2022, Oracle and/or its affiliates.
@@ -26539,9 +26704,9 @@ Add one or more environment variables to the <code>docker run</code> command.</p
  "Env": [
                 "MYSQL_ROOT_PASSWORD=root",
                 "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-                "PS_VERSION=9.7.2-3",
+                "PS_VERSION=9.7.4-4",
                 "OS_VER=el8",
-                "FULL_PERCONA_VERSION=9.7.2-3.el8"
+                "FULL_PERCONA_VERSION=9.7.4-4.el8"
                ]
 ...
 </code></pre></div>
@@ -28872,29 +29037,29 @@ sudo<span class="w"> </span>yum<span class="w"> </span>install<span class="w"> <
 <p><code>percona-server-server</code></p>
 </li>
 </ul>
-<p>The following example downloads Percona Server for MySQL 9.7.2-3 packages for Debian 11.0.</p>
-<div class="language-shell highlight" id="upgrade-procedures-__highlight_20"><pre><span></span><code>wget<span class="w"> </span>https://downloads.percona.com/downloads/Percona-Server-innovative-release/Percona-Server-9.7.2-3/binary/debian/bullseye/x86_64/Percona-Server-9.7.2-3-r582ebeef-bullseye-x86_64-bundle.tar
+<p>The following example downloads Percona Server for MySQL 9.7.4-4 packages for Debian 11.0.</p>
+<div class="language-shell highlight" id="upgrade-procedures-__highlight_20"><pre><span></span><code>wget<span class="w"> </span>https://downloads.percona.com/downloads/Percona-Server-innovative-release/Percona-Server-9.7.4-4/binary/debian/bullseye/x86_64/Percona-Server-9.7.4-4-r582ebeef-bullseye-x86_64-bundle.tar
 </code></pre></div>
 </li>
 <li>
 <p>Unpack the bundle to get the packages.</p>
-<div class="language-shell highlight" id="upgrade-procedures-__highlight_21"><pre><span></span><code>tar<span class="w"> </span>xvf<span class="w"> </span>Percona-Server-9.7.2-3-r582ebeef-bullseye-x86_64-bundle.tar
+<div class="language-shell highlight" id="upgrade-procedures-__highlight_21"><pre><span></span><code>tar<span class="w"> </span>xvf<span class="w"> </span>Percona-Server-9.7.4-4-r582ebeef-bullseye-x86_64-bundle.tar
 </code></pre></div>
 <p>After unpacking, you should see the following packages.</p>
 <div class="language-shell highlight" id="upgrade-procedures-__highlight_22"><pre><span></span><code>ls<span class="w"> </span>*.deb
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="upgrade-procedures-__highlight_23"><pre><span></span><code>libperconaserverclient21-dev_9.7.2-3.bullseye_amd64.deb
-percona-server-dbg_9.7.2-3.bullseye_amd64.deb
-libperconaserverclient21_9.7.2-3.bullseye_amd64.deb
-percona-server-rocksdb_9.7.2-3.bullseye_amd64.deb
-percona-mysql-router_9.7.2-3.bullseye_amd64.deb
-percona-server-server_9.7.2-3.bullseye_amd64.deb
-percona-server-client_9.7.2-3.bullseye_amd64.deb
-percona-server-source_9.7.2-3.bullseye_amd64.deb
-percona-server-common_9.7.2-3.bullseye_amd64.deb
-percona-server-test_9.7.2-3.bullseye_amd64.deb
+<div class="language-text no-copy highlight" id="upgrade-procedures-__highlight_23"><pre><span></span><code>libperconaserverclient21-dev_9.7.4-4.bullseye_amd64.deb
+percona-server-dbg_9.7.4-4.bullseye_amd64.deb
+libperconaserverclient21_9.7.4-4.bullseye_amd64.deb
+percona-server-rocksdb_9.7.4-4.bullseye_amd64.deb
+percona-mysql-router_9.7.4-4.bullseye_amd64.deb
+percona-server-server_9.7.4-4.bullseye_amd64.deb
+percona-server-client_9.7.4-4.bullseye_amd64.deb
+percona-server-source_9.7.4-4.bullseye_amd64.deb
+percona-server-common_9.7.4-4.bullseye_amd64.deb
+percona-server-test_9.7.4-4.bullseye_amd64.deb
 </code></pre></div>
 </details>
 </li>
@@ -28905,21 +29070,21 @@ percona-server-test_9.7.2-3.bullseye_amd64.deb
 <p>The command installs all packages from the bundle. You can also install only the packages required to run Percona Server for MySQL.</p>
 <ul>
 <li>
-<p><code>libperconaserverclient21_9.7.2-3.bullseye_amd64.deb</code></p>
+<p><code>libperconaserverclient21_9.7.4-4.bullseye_amd64.deb</code></p>
 </li>
 <li>
-<p><code>percona-server-client_9.7.2-3.bullseye_amd64.deb</code></p>
+<p><code>percona-server-client_9.7.4-4.bullseye_amd64.deb</code></p>
 </li>
 <li>
-<p><code>percona-server-common_9.7.2-3.bullseye_amd64.deb</code></p>
+<p><code>percona-server-common_9.7.4-4.bullseye_amd64.deb</code></p>
 </li>
 <li>
-<p><code>percona-server-server_9.7.2-3.bullseye_amd64.deb</code></p>
+<p><code>percona-server-server_9.7.4-4.bullseye_amd64.deb</code></p>
 </li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>When you install packages manually, you must resolve all dependencies and install missing packages yourself. Install the following packages before installing Percona Server for MySQL 9.7.2-3.</p>
+<p>When you install packages manually, you must resolve all dependencies and install missing packages yourself. Install the following packages before installing Percona Server for MySQL 9.7.4-4.</p>
 <ul>
 <li>
 <p><code>libaio1</code></p>
@@ -28945,7 +29110,7 @@ percona-server-test_9.7.2-3.bullseye_amd64.deb
 </code></pre></div>
 </li>
 </ol>
-<p>After a successful restart, use Percona Server for MySQL 9.7.2-3.</p>
+<p>After a successful restart, use Percona Server for MySQL 9.7.4-4.</p>
 </div>
 <div class="tabbed-block">
 <ol>
@@ -28955,10 +29120,10 @@ percona-server-test_9.7.2-3.bullseye_amd64.deb
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="upgrade-procedures-__highlight_27"><pre><span></span><code>percona-server-shared-9.7.2-3.el9.x86_64
-percona-server-shared-compat-9.7.2-3.el9.x86_64
-percona-server-client-9.7.2-3.el9.x86_64
-percona-server-server-9.7.2-3.el9.x86_64
+<div class="language-text no-copy highlight" id="upgrade-procedures-__highlight_27"><pre><span></span><code>percona-server-shared-9.7.4-4.el9.x86_64
+percona-server-shared-compat-9.7.4-4.el9.x86_64
+percona-server-client-9.7.4-4.el9.x86_64
+percona-server-server-9.7.4-4.el9.x86_64
 </code></pre></div>
 </details>
 <p>The <code>shared-compat</code> package may also be present, which is required for compatibility.</p>
@@ -28973,13 +29138,13 @@ percona-server-server-9.7.2-3.el9.x86_64
 </code></pre></div>
 </li>
 <li>
-<p>Download the packages for your architecture from the <a href="https://www.percona.com/downloads">download page <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. The bundle includes all packages and is the recommended option. The following example downloads Percona Server for MySQL 9.7.2-3 packages for Red Hat Enterprise Linux (RHEL) 9.</p>
-<div class="language-shell highlight" id="upgrade-procedures-__highlight_30"><pre><span></span><code>wget<span class="w"> </span>https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.2-3/binary/redhat/9/x86_64/Percona-Server-9.7.2-3-r9927a2fb-el9-x86_64-bundle.tar
+<p>Download the packages for your architecture from the <a href="https://www.percona.com/downloads">download page <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. The bundle includes all packages and is the recommended option. The following example downloads Percona Server for MySQL 9.7.4-4 packages for Red Hat Enterprise Linux (RHEL) 9.</p>
+<div class="language-shell highlight" id="upgrade-procedures-__highlight_30"><pre><span></span><code>wget<span class="w"> </span>https://downloads.percona.com/downloads/Percona-Server-9.7/Percona-Server-9.7.4-4/binary/redhat/9/x86_64/Percona-Server-9.7.4-4-r9927a2fb-el9-x86_64-bundle.tar
 </code></pre></div>
 </li>
 <li>
 <p>Unpack the bundle to get the packages.</p>
-<div class="language-shell highlight" id="upgrade-procedures-__highlight_31"><pre><span></span><code>tar<span class="w"> </span>xvf<span class="w"> </span>Percona-Server-9.7.2-3-r9927a2fb-el9-x86_64-bundle.tar
+<div class="language-shell highlight" id="upgrade-procedures-__highlight_31"><pre><span></span><code>tar<span class="w"> </span>xvf<span class="w"> </span>Percona-Server-9.7.4-4-r9927a2fb-el9-x86_64-bundle.tar
 </code></pre></div>
 <p>After unpacking, you should see the available packages.</p>
 <div class="language-shell highlight" id="upgrade-procedures-__highlight_32"><pre><span></span><code>ls<span class="w"> </span>*.rpm
@@ -28987,12 +29152,12 @@ percona-server-server-9.7.2-3.el9.x86_64
 </li>
 <li>
 <p>Install Percona Server for MySQL.</p>
-<div class="language-shell highlight" id="upgrade-procedures-__highlight_33"><pre><span></span><code>sudo<span class="w"> </span>rpm<span class="w"> </span>-ivh<span class="w"> </span>percona-server-server-9.7.2-3.el9.x86_64.rpm<span class="w"> </span><span class="se">\</span>
-percona-server-client-9.7.2-3.el9.x86_64.rpm<span class="w"> </span><span class="se">\</span>
-percona-server-shared-9.7.2-3.el9.x86_64.rpm<span class="w"> </span><span class="se">\</span>
-percona-server-shared-compat-9.7.2-3.el9.x86_64.rpm
+<div class="language-shell highlight" id="upgrade-procedures-__highlight_33"><pre><span></span><code>sudo<span class="w"> </span>rpm<span class="w"> </span>-ivh<span class="w"> </span>percona-server-server-9.7.4-4.el9.x86_64.rpm<span class="w"> </span><span class="se">\</span>
+percona-server-client-9.7.4-4.el9.x86_64.rpm<span class="w"> </span><span class="se">\</span>
+percona-server-shared-9.7.4-4.el9.x86_64.rpm<span class="w"> </span><span class="se">\</span>
+percona-server-shared-compat-9.7.4-4.el9.x86_64.rpm
 </code></pre></div>
-<p>The command installs only the packages required to run Percona Server for MySQL 9.7.2-3.</p>
+<p>The command installs only the packages required to run Percona Server for MySQL 9.7.4-4.</p>
 <p>Run the following command to install all packages, including debugging and testing packages.</p>
 <div class="language-shell highlight" id="upgrade-procedures-__highlight_34"><pre><span></span><code>sudo<span class="w"> </span>rpm<span class="w"> </span>-ivh<span class="w"> </span>*.rpm
 </code></pre></div>
@@ -29017,7 +29182,7 @@ percona-server-shared-compat-9.7.2-3.el9.x86_64.rpm
 </code></pre></div>
 </li>
 </ol>
-<p>After a successful restart, you can use Percona Server for MySQL 9.7.2-3.</p>
+<p>After a successful restart, you can use Percona Server for MySQL 9.7.4-4.</p>
 </div>
 </div>
 </div>
@@ -30426,9 +30591,9 @@ Four sections define the permissions; file or directory, User, Group, and Others
 <details class="example">
 <summary>Expected output</summary>
 <div class="language-text no-copy highlight" id="post-installation-__highlight_7"><pre><span></span><code>Enter password:
-mysql Ver 9.7.2-3 for debian-linux-gnu on x86_64 (Percona Server (GPL), Release '10', Revision 'f446c04')
+mysql Ver 9.7.4-4 for debian-linux-gnu on x86_64 (Percona Server (GPL), Release '10', Revision 'f446c04')
 ...
-Server version      9.7.2-3
+Server version      9.7.4-4
 Protocol version    10
 Connection          Localhost via UNIX socket
 UNIX socket         /var/run/mysqld/mysqld.sock
@@ -31163,7 +31328,7 @@ The following additional packages will be installed:
 <ol>
 <li>
 <p>Download the current version of the AppArmor:</p>
-<div class="language-shell highlight" id="manage-apparmor-profiles-__highlight_3"><pre><span></span><code>$<span class="w"> </span>wget<span class="w"> </span>https://raw.githubusercontent.com/percona/percona-server/release-9.7.2-3/build-ps/debian/percona-server-server.install
+<div class="language-shell highlight" id="manage-apparmor-profiles-__highlight_3"><pre><span></span><code>$<span class="w"> </span>wget<span class="w"> </span>https://raw.githubusercontent.com/percona/percona-server/release-9.7.4-4/build-ps/debian/percona-server-server.install
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
@@ -48199,7 +48364,7 @@ keyword is followed by a number other than zero:</p>
 <p>Create a file named <code>docker-compose.yml</code> with the following content:</p>
 <div class="language-yaml highlight" id="quickstart-opentelemetry-__highlight_2"><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">psmysql</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona/percona-server:9.7.2-3</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona/percona-server:9.7.4-4</span>
 <span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">MYSQL_ROOT_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">secret</span>
 <span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
@@ -48217,7 +48382,7 @@ keyword is followed by a number other than zero:</p>
 <span class="nt">volumes</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">psmysql-data</span><span class="p">:</span>
 </code></pre></div>
-<p>To run the ARM64 image of Percona Server for MySQL, use the <code>9.7.2-3</code> tag instead of <code>9.7.2-3</code> in the <code>image</code> line.</p>
+<p>To run the ARM64 image of Percona Server for MySQL, use the <code>9.7.4-4</code> tag instead of <code>9.7.4-4</code> in the <code>image</code> line.</p>
 <p>The Compose project network lets <code>psmysql</code> resolve the collector as <code>otel-collector</code>. The containers do not use <code>localhost</code> to reach each other.</p>
 <p>The file does not publish port <code>3306</code> or port <code>4318</code> on the host. The test uses <code>docker compose exec</code> and <code>docker compose logs</code>.</p>
 <p>Create a file named <code>otel-collector-config.yaml</code> with the following content:</p>
@@ -64953,7 +65118,7 @@ compared to the standard <em>MySQL</em> database server:</p>
 </tbody>
 </table>
 <p>Percona uses semantic version numbering, which follows the pattern of base version and build version. Percona assigns unique, non-negative integers in increasing order for each version release. The version number combines the base <a href="https://dev.mysql.com/doc/relnotes/mysql/9.7/en/">MySQL 9.7 <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> version number and the minor build version.</p>
-<p>The version numbers for Percona Server for MySQL 9.7.2-3 define the following information:</p>
+<p>The version numbers for Percona Server for MySQL 9.7.4-4 define the following information:</p>
 <ul>
 <li>
 <p>Base version - the leftmost numbers indicate <a href="https://dev.mysql.com/doc/relnotes/mysql/9.7/en/">MySQL 9.7 <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> version used as a base. </p>
@@ -65043,7 +65208,7 @@ somebody else from having to guess how to merge your changes.</p>
 <span class="nt">"createTime"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-03-26T15:43:18Z"</span><span class="p">,</span>
 <span class="nt">"metrics"</span><span class="p">:</span>
 <span class="p">[{</span><span class="nt">"key"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"deployment"</span><span class="p">,</span><span class="nt">"value"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"PACKAGE"</span><span class="p">},</span>
-<span class="p">{</span><span class="nt">"key"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"pillar_version"</span><span class="p">,</span><span class="nt">"value"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"9.7.2-3"</span><span class="p">},</span>
+<span class="p">{</span><span class="nt">"key"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"pillar_version"</span><span class="p">,</span><span class="nt">"value"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"9.7.4-4"</span><span class="p">},</span>
 <span class="p">{</span><span class="nt">"key"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"OS"</span><span class="p">,</span><span class="nt">"value"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"Oracle Linux Server 10"</span><span class="p">},</span>
 <span class="p">{</span><span class="nt">"key"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"hardware_arch"</span><span class="p">,</span><span class="nt">"value"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"x86_64 x86_64"</span><span class="p">}]}]</span>
 </code></pre></div>
@@ -65165,7 +65330,7 @@ somebody else from having to guess how to merge your changes.</p>
 <p>Metrics files use JSON. Percona may extend the schema in future releases. Production files can list many <code>active_plugins</code> entries. The following example shows the core fields:</p>
 <div class="language-json highlight" id="telemetry-__highlight_5"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"db_instance_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e83c568c-e140-11ee-8320-7e207666b18a"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"pillar_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9.7.2-3"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"pillar_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9.7.4-4"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"active_plugins"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="s2">"binlog"</span><span class="p">,</span>
 <span class="w">    </span><span class="s2">"caching_sha2_password"</span><span class="p">,</span>
@@ -65287,7 +65452,7 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class=
 <span class="w">        </span><span class="p">},</span>
 <span class="w">        </span><span class="p">{</span>
 <span class="w">          </span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pillar_version"</span><span class="p">,</span>
-<span class="w">          </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9.7.2-3"</span>
+<span class="w">          </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9.7.4-4"</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">      </span><span class="p">]</span>
 <span class="w">    </span><span class="p">}</span>
@@ -65573,6 +65738,7 @@ contributions and changes from MariaDB.</p>
 <p>The technical writer oversees the integration of AI-driven tools and platforms into the documentation workflow, ensuring that AI-generated text meets the standards for clarity, coherence, and accuracy. While AI assists in tasks such as content generation, language enhancement, and formatting optimization, the technical writer is responsible for validating and refining the output to ensure its suitability for the intended audience.</p>
 <p>Throughout the documentation process, the technical writer reviews the quality and relevance of AI-generated content in detail and with critical judgment. By leveraging their expertise in language, communication, and subject matter knowledge, the technical writer collaborates with AI systems to refine and tailor the documentation to meet the specific needs and preferences of the audience.</p>
 <p>While AI accelerates the documentation process and enhances productivity, the technical writer verifies the information&rsquo;s accuracy and maintains consistency in terminology, style, and tone. The technical writer ensures that the final document reflects the company&rsquo;s commitment to excellence.</p></section></section></div><style>
+
 
 
 

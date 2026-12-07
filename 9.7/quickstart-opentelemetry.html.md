@@ -26,7 +26,7 @@ Create a file named `docker-compose.yml` with the following content:
 ```yaml
 services:
   psmysql:
-    image: percona/percona-server:9.7.2-3
+    image: percona/percona-server:9.7.4-4
     environment:
       MYSQL_ROOT_PASSWORD: secret
     volumes:
@@ -45,7 +45,7 @@ volumes:
   psmysql-data:
 ```
 
-To run the ARM64 image of Percona Server for MySQL, use the `9.7.2-3` tag instead of `9.7.2-3` in the `image` line.
+To run the ARM64 image of Percona Server for MySQL, use the `9.7.4-4` tag instead of `9.7.4-4` in the `image` line.
 
 The Compose project network lets `psmysql` resolve the collector as `otel-collector`. The containers do not use `localhost` to reach each other.
 

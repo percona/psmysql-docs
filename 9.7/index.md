@@ -2,7 +2,7 @@
 
 # Percona Server for MySQL 9.7 - Documentation
 
-This documentation is for the latest release: Percona Server for MySQL 9.7.2-3 ([Release Notes](https://docs.percona.com/percona-server/9.7/release-notes/9.7.2-3.md)).
+This documentation is for the latest release: Percona Server for MySQL 9.7.4-4 ([Release Notes](https://docs.percona.com/percona-server/9.7/release-notes/9.7.4-4.md)).
 
 Percona Server for MySQL is a freely available, fully compatible, enhanced, and open source drop-in replacement for any MySQL database. It provides superior and optimized performance, greater scalability and availability, enhanced backups, and increased visibility and instrumentation.
 
