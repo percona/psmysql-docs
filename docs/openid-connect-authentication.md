@@ -28,7 +28,7 @@ The plugin provides the following capabilities:
 
 * Accept the `RS256`, `RS384`, `RS512`, `ES256`, and `HS256` signature algorithms
 
-Proxy support is a Percona-specific addition. The upstream MySQL OIDC plugin has no proxy support.
+Proxy support is a Percona-specific addition. The MySQL OIDC plugin has no proxy support.
 
 The server-side plugin works with the `authentication_openid_connect_client` client-side plugin in Percona Server for MySQL.
 
@@ -645,6 +645,8 @@ All proxy examples use the [`mysql_no_login` :octicons-link-external-16:](https:
 
 Use named-group proxying when one user belongs to multiple IDP groups. The user selects the group at connect time through the MySQL handshake account.
 
+Do not include a `user` field in the `AS` JSON. Before Percona Server for MySQL 9.7.4-4, the plugin ignores `group` when both fields are present. The plugin then uses direct authentication. Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection. The plugin writes a message to the server error log. `CREATE USER` still succeeds.
+
 Complete these steps:
 
 1. Create one handshake account per IDP group.
@@ -1079,5 +1081,6 @@ The following table lists common failures with symptoms, diagnosis, and solution
 | `JWKS configuration is insecure, use HTTPS` warning in the server log | `jwks-url` uses `http://` | Replace the URL with an `https://` endpoint |
 | `JWKS: HTTP GET from <url> failed` in the server log | IDP is unreachable or returned a non-2xx status | Verify network reachability. See [Route JWKS traffic through an HTTP proxy](#route-jwks-traffic-through-an-http-proxy) for proxy egress. Run `update_jwks()` after recovery |
 | `incorrect number of keys` in the server log | Token has no `kid` header and the IDP has multiple cached keys | Set `keys` to one entry that matches the IDP signing key |
+| `both user and group specified in IDENTIFIED AS, only one is allowed.` in the server log | Starting with Percona Server for MySQL 9.7.4-4, the account `IDENTIFIED ... AS` JSON contains both `user` and `group` | Remove one field with `ALTER USER`. Keep `user` for direct authentication. Keep `group` for named-group proxying |
 | `user is not a member of the required group` in the server log | Named-group proxy account and token `groups` claim do not match | Verify group membership at the IDP or connect with a different handshake account |
 | `both user and group specified in IDENTIFIED AS, only one is allowed.` in the server log | Starting with Percona Server for MySQL 9.7.4-4, the account `IDENTIFIED ... AS` JSON contains both `user` and `group`. | Remove one field with `ALTER USER`. Keep `user` for direct authentication, or keep `group` for named-group proxying. |
