@@ -28289,7 +28289,6 @@ mysqld_safe<span class="w"> </span>--user<span class="o">=</span>mysql<span clas
 <p><a href="#use-keyring-vault-component">Use Keyring Vault component</a></p>
 </li>
 </ul></section><section class="print-page" id="downgrade" heading-number="8.9"><h1 aria-level="2" id="downgrade-downgrade-percona-server-for-mysql">Downgrade Percona Server for MySQL<a class="headerlink" href="#downgrade-downgrade-percona-server-for-mysql" title="Permanent link">&para;</a></h1>
-<p><strong>Topic type</strong>: Concept</p>
 <p>Review <a href="#get-help">Get help from Percona</a> for ways that we can work with you.</p>
 <p><a href="https://www.percona.com/services/expert-support/">Need help planning a downgrade? Percona Support can assist <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>.</p>
 <h2 aria-level="3" id="downgrade-before-you-downgrade">Before you downgrade<a class="headerlink" href="#downgrade-before-you-downgrade" title="Permanent link">&para;</a></h2>
@@ -28309,6 +28308,9 @@ mysqld_safe<span class="w"> </span>--user<span class="o">=</span>mysql<span clas
 </li>
 <li>
 <p>Do not attempt to downgrade below 8.4. Earlier paths are not supported.</p>
+</li>
+<li>
+<p>If the server has vector indexes, drop every vector index before you downgrade to a release earlier than 9.7.4-4. See <a href="#downgrade-downgrade-a-server-with-vector-indexes">Downgrade a server with vector indexes</a>.</p>
 </li>
 </ul>
 <p>For the underlying MySQL guidance, see <a href="https://dev.mysql.com/doc/refman/9.7/en/downgrading.html">Downgrading MySQL <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>.</p>
@@ -28359,6 +28361,61 @@ mysqld_safe<span class="w"> </span>--user<span class="o">=</span>mysql<span clas
 </li>
 </ul>
 <p>For cutover and validation guidance during a downgrade, see <a href="#upgrade-strategies">Upgrade strategies</a>.</p>
+<h2 aria-level="3" id="downgrade-downgrade-a-server-with-vector-indexes">Downgrade a server with vector indexes<a class="headerlink" href="#downgrade-downgrade-a-server-with-vector-indexes" title="Permanent link">&para;</a></h2>
+<p>Percona Server for MySQL 9.7.4-4 introduces <a href="vector-index.md">vector indexes</a>. Releases earlier than 9.7.4-4 cannot read a vector index. Starting an earlier release on a data directory that contains a vector index causes an unexpected server exit when a statement accesses the table. If the server exits during an <code>INSERT</code>, the earlier release cannot restart on that data directory.</p>
+<p>The other downgrade methods fail as well:</p>
+<ul>
+<li>
+<p>A MySQL Clone recipient that runs an earlier release exits unexpectedly on start.</p>
+</li>
+<li>
+<p>A logical dump that contains vector index definitions fails to load on an earlier release with a syntax error.</p>
+</li>
+</ul>
+<p>Before you downgrade to a release earlier than 9.7.4-4, drop every vector index:</p>
+<ol>
+<li>
+<p>List the vector indexes on the server:</p>
+<div class="language-sql highlight" id="downgrade-__highlight_1"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">DISTINCT</span><span class="w"> </span><span class="n">TABLE_SCHEMA</span><span class="p">,</span><span class="w"> </span><span class="k">TABLE_NAME</span><span class="p">,</span><span class="w"> </span><span class="n">INDEX_NAME</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">INFORMATION_SCHEMA</span><span class="p">.</span><span class="k">STATISTICS</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">INDEX_TYPE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'VECTOR'</span><span class="p">;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Drop each vector index that the query returns:</p>
+<div class="language-sql highlight" id="downgrade-__highlight_2"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">schema</span><span class="o">&gt;</span><span class="p">.</span><span class="o">&lt;</span><span class="k">table</span><span class="o">&gt;</span><span class="w"> </span><span class="k">DROP</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="o">&lt;</span><span class="n">index_name</span><span class="o">&gt;</span><span class="p">;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Run the query from step 1 again. The query must return no rows.</p>
+</li>
+<li>
+<p>Shut down the server with a slow shutdown, so that InnoDB writes all changes to the data files:</p>
+<div class="language-sql highlight" id="downgrade-__highlight_3"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">innodb_fast_shutdown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">SHUTDOWN</span><span class="p">;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Downgrade with the method that you chose.</p>
+</li>
+</ol>
+<p>Dropping a vector index keeps your data. The <code>VECTOR</code> columns and their values stay in the table. To use vector search again, upgrade the server and create the indexes again.</p>
+<h3 aria-level="4" id="downgrade-recover-from-a-failed-downgrade">Recover from a failed downgrade<a class="headerlink" href="#downgrade-recover-from-a-failed-downgrade" title="Permanent link">&para;</a></h3>
+<p>If you started a release earlier than 9.7.4-4 on a data directory that contains a vector index, and that server no longer starts, follow these steps:</p>
+<ol>
+<li>
+<p>Start the release that you downgraded from (9.7.4-4 or later) on the same data directory. This release rolls back the incomplete statement.</p>
+</li>
+<li>
+<p>Drop every vector index, as described in the previous steps.</p>
+</li>
+<li>
+<p>Shut down the server with <code>innodb_fast_shutdown = 0</code>.</p>
+</li>
+<li>
+<p>Start the release that you want to downgrade to.</p>
+</li>
+</ol>
 <h2 aria-level="3" id="downgrade-assess-downgrade-risks">Assess downgrade risks<a class="headerlink" href="#downgrade-assess-downgrade-risks" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">Data loss risk</p>
