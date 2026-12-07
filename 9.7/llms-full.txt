@@ -5308,15 +5308,31 @@ You can use stored procedures and functions written in JS with a MySQL-compatibl
 
 ## Limitations
 
-The JS procedure parameters cannot be JS reserved words and must be [legal JS identifiers](https://www.capscode.in/blog/valid-identifier-in-js) .
+The JS procedure parameters cannot be JS reserved words and must be [legal JS identifiers](https://www.capscode.in/blog/valid-identifier-in-js) . A reserved word such as `class`, or a name that is not a legal JS identifier, fails at `CREATE`. The failure does not wait until you call the routine.
+
+```sql
+CREATE FUNCTION f_reserved(class INT) RETURNS INT LANGUAGE JS AS $$
+  return 1;
+$$;
+```
+
+Expected result
+
+```text
+ERROR 6000 (HY000): SyntaxError: Unexpected token ')'
+```
+
+A name that is not a legal JS identifier also fails at `CREATE` with `ERROR 6000`. The message begins with `SyntaxError:`.
 
 Our implementation offers the same level of JS support as the V8 engine inside the context of a database engine. You can check out the details at [v8.dev/docs](https://v8.dev/docs) and [tc39.es/ecma262](https://v8.dev/docs) . Developers have access to standard operators, data types, objects (such as Math), and functions defined in the ECMAScript standard. However, objects and modules specific to Node.NS or DOM, which are only available in browsers, are not accessible.
+
+The names `require`, `process`, `fetch`, `document`, `window`, `XMLHttpRequest`, and `setTimeout` are undefined. `Math` and `JSON` are available.
 
 In a typical database environment, direct access to external files (like reading or writing files on the server’s file system) is restricted. Our implementation adheres to a trusted external routine language policy, ensuring routines cannot perform operations beyond what is normally possible for database users. Consequently, file or network I/O operations are not supported within our routines.
 
 Our system supports asynchronous JS code, but it does not work well for database routines. Since everything runs on the same thread and there is nothing to wait for asynchronously, using asynchronous code is unnecessary and not recommended.
 
-We always run JS code in strict mode, and developers cannot disable or change this setting.
+We always run JS code in strict mode, and developers cannot disable or change this setting. Assigning to an undeclared variable fails with `ERROR 6000: ReferenceError: undeclared_var is not defined`.
 
 ## Type conversions
 
@@ -5341,9 +5357,9 @@ These variables help prevent runaway scripts from consuming excessive memory or 
 
 The js_lang component provides global status variables for monitoring JS routine execution:
 
-- **Memory usage**: `js_lang_total_heap_size`, `js_lang_peak_total_heap_size`, `js_lang_used_heap_size`, `js_lang_peak_used_heap_size`, `js_lang_external_memory_size`, `js_lang_peak_external_memory_size`
-- **Contexts**: `js_lang_contexts`, `js_lang_peak_contexts`
-- **Call count**: `js_lang_stored_program_call_count`
+- **Memory usage**: `Js_lang_total_heap_size`, `Js_lang_peak_total_heap_size`, `Js_lang_used_heap_size`, `Js_lang_peak_used_heap_size`, `Js_lang_external_memory_size`, `Js_lang_peak_external_memory_size`
+- **Contexts**: `Js_lang_contexts`, `Js_lang_peak_contexts`
+- **Call count**: `Js_lang_stored_program_call_count`
 
 Note
 
@@ -5358,7 +5374,7 @@ The following UDFs are helpful for debugging JS code:
 - `JS_GET_LAST_ERROR()`: Returns the error message for the last JS error that occurred in the current connection for the current user.
 - `JS_GET_LAST_ERROR_INFO()`: Returns extended information about the last JS error that occurred in the current connection for the current user. In addition to the error message, it tries to provide the exact line and column where the problem occurred, as well as the stack trace if available.
 - `JS_CLEAR_LAST_ERROR()`: Resets the information about the last JS error for the current connection and user, as if no error had occurred.
-- `JS_GET_MEMORY_USAGE_JSON()`: Returns information about memory usage by the JS environment (isolate) for the current user and connection pair, as well as total memory usage by all JS environments in the server, in the form of a JSON object. The returned object includes `local` (per-environment) and `global` (aggregated) memory statistics with heap sizes, external memory, and context counts. If there is no JS environment for the current user-connection pair, the `local` member is `null`.
+- `JS_GET_MEMORY_USAGE_JSON()`: Returns information about memory usage by the JS environment (isolate) for the current user and connection pair, as well as total memory usage by all JS environments in the server, in the form of a JSON object. The object has `local` and `global` members. `local` is JSON `null` until the connection runs its first JS routine. After that routine, `local` is an object with `usedHeapSize`, `totalHeapSize`, and `externalMemorySize`. The `global` member has `contexts`, `peakContexts`, `usedHeapSize`, `totalHeapSize`, `peakUsedHeapSize`, `peakTotalHeapSize`, `externalMemorySize`, and `peakExternalMemorySize`.
 
 For more information about using these functions for troubleshooting, see [Troubleshoot js_lang procedures and functions](https://docs.percona.com/percona-server/9.7/js-lang-troubleshoot.md).
 
@@ -5387,15 +5403,51 @@ This feature is a [tech preview](https://docs.percona.com/percona-server/9.7/glo
 
 The `plugin_dir` system variable specifies where the component library is located. If you need to, you should set the `plugin_dir` variable when you start the server.
 
+Install the `percona-server-js` package before you install the `js_lang` component. This package provides support for server-side JavaScript stored programs in Percona Server.
+
+Run the command for your operating system:
+
+**Ubuntu**
+
+```shell
+sudo apt install percona-server-js
+```
+
+The `apt` package installs the library in `/usr/lib/mysql/plugin/`. This path is the value of `plugin_dir`.
+
+**RHEL**
+
+```shell
+sudo dnf install percona-server-js
+```
+
+For more information about the `percona-server-js` package, see [DEB repository package list](https://docs.percona.com/percona-server/9.7/apt-files.md) and [Yum repository package list](https://docs.percona.com/percona-server/9.7/yum-files.md).
+
 To install the `js_lang` component, you need to run the following command:
 
 ```sql
 INSTALL COMPONENT 'file://component_js_lang';
 ```
 
-If you decide to uninstall the component, you may have to restart the server before you can reinstall it.
+When you install the `component_js_lang`, it gives you a new global privilege called `CREATE_JS_ROUTINE`. This privilege enables you to create JS routines within the database.
 
-When you install the `component_js_lang`, it gives you a new global privilege called `CREATE_JS_ROUTINE`. This privilege allows you to create JS routines within the database.
+Grant `CREATE_JS_ROUTINE` to the account that will create routines, even `root`.
+
+```sql
+GRANT CREATE_JS_ROUTINE ON *.* TO root@localhost;
+```
+
+Creating a routine without this privilege fails with `ERROR 1227`. The error names `CREATE_JS_ROUTINE`.
+
+For more information about this privilege, see [js_lang privileges](https://docs.percona.com/percona-server/9.7/js-lang-privileges.md).
+
+Note
+
+Running `INSTALL COMPONENT` a second time returns `ERROR 3529: Cannot load component from specified URN`.
+
+If you [uninstall the js_lang component](https://docs.percona.com/percona-server/9.7/uninstall-js-lang.md), restart the server before you install it again. Reinstalling without a restart fails with `ERROR 6000: Re-installing the component without server restart is not supported`.
+
+After the restart, run `INSTALL COMPONENT` again.
 
 For more details, check out [INSTALL COMPONENT](https://docs.percona.com/percona-server/9.7/install-component.md).
 
@@ -5418,12 +5470,31 @@ The following sections describe the system variables available in the js_lang co
 
 The following js_lang system variables are available:
 
-| Variable name                                                                    | Description                           |
-| -------------------------------------------------------------------------------- | ------------------------------------- |
-| [js_lang.max_mem_size](#js_langmax_mem_size)                                     | Maximum memory size for JS routines   |
-| [js_lang.max_mem_size_hard_limit_factor](#js_langmax_mem_size_hard_limit_factor) | Maximum memory size hard limit factor |
+| Variable name                                                                    | Description                                                      |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [js_lang.max_console_log_size](#js_langmax_console_log_size)                     | Maximum console log size, in bytes, for each user and connection |
+| [js_lang.max_mem_size](#js_langmax_mem_size)                                     | Maximum memory size for JS routines                              |
+| [js_lang.max_mem_size_hard_limit_factor](#js_langmax_mem_size_hard_limit_factor) | Maximum memory size hard limit factor                            |
 
 The following variables are described in detail:
+
+### `js_lang.max_console_log_size`
+
+| Options       | Description |
+| ------------- | ----------- |
+| Dynamic       | Yes         |
+| Scope         | Global      |
+| Default       | 1048576     |
+| Minimum value | 10240       |
+| Maximum value | 1073741824  |
+
+This variable limits the console log size in bytes. It does not limit the number of messages. For more information about the console log size, see [js_lang Console API](https://docs.percona.com/percona-server/9.7/js-lang-console-api.md).
+
+```sql
+SET GLOBAL js_lang.max_console_log_size = 1;
+```
+
+The stored value is 10240. The server does not return an error.
 
 ### `js_lang.max_mem_size`
 
@@ -5440,11 +5511,13 @@ The following variables are described in detail:
 
 This variable sets the soft memory allocation limit for JS routines. The component configures V8 with this limit. Since every JS execution (or session, depending on the isolation mode) creates a V8 environment, this limit prevents a single poorly written script or a loop from consuming all the server’s physical memory.
 
-Values are rounded down to the nearest multiple of 1024 bytes (block size). V8 requires a minimum heap size to start, which is typically around 10 MB.
+Values are rounded down to the nearest multiple of 1024 bytes (block size). For example, 16778216 is stored as 16777216.
+
+An out-of-range value is adjusted silently. The server does not return an error. A value of 1048576 is stored as 3145728. A value of 2147483648 is stored as 1073741824.
 
 V8 behavior with the soft limit:
 
-The soft limit is a threshold that triggers V8’s garbage collection (GC) process. When memory usage approaches the soft limit configured by this variable, V8 starts incremental marking in the background to identify objects that can be freed. This background GC runs without pausing JS execution. If the soft limit is reached or exceeded and GC cannot free enough memory, V8 Isolate Termination is triggered, stopping JS execution and returning a “Memory limit exceeded” error to the MySQL client.
+The soft limit is a threshold that triggers V8’s garbage collection (GC) process. When memory usage approaches the soft limit configured by this variable, V8 starts incremental marking in the background to identify objects that can be freed. This background GC runs without pausing JS execution. If the soft limit is reached or exceeded and GC cannot free enough memory, V8 Isolate Termination is triggered, stopping JS execution and returning `ERROR 6000 (HY000): Memory limit exceeded.` The server keeps running.
 
 Relationship to hard limit:
 
@@ -5476,6 +5549,8 @@ js_lang.max_mem_size = 16777216
 | Default       | 0                                             |
 | Minimum value | 0                                             |
 | Maximum value | 1024                                          |
+
+An out-of-range value is adjusted silently. The server does not return an error. A value of 2000 is stored as 1024.
 
 This variable controls the hard limit for JS routine memory allocation. When set to a non-zero value, the component calculates the hard limit as `js_lang.max_mem_size * js_lang.max_mem_size_hard_limit_factor` in bytes.
 
@@ -5519,8 +5594,22 @@ Privileges control what users can do. You use them to give specific permissions 
 
 To create routines within a database, you must be granted the `CREATE_JS_ROUTINE` privilege and the standard `CREATE ROUTINE` privilege.
 
+`CREATE_JS_ROUTINE` is a global privilege. The grant must use `ON *.*`.
+
 ```sql
 GRANT CREATE_JS_ROUTINE ON *.* TO user1@localhost;
+```
+
+A schema-level grant fails.
+
+```sql
+GRANT CREATE_JS_ROUTINE ON jsdb.* TO user1@localhost;
+```
+
+Expected result
+
+```text
+ERROR 3619: Illegal privilege level specified
 ```
 
 If a user is granted the ability to create routines and holds the CREATE_JS_ROUTINE privilege, they are capable of creating stored functions and procedures using JS.
@@ -5547,12 +5636,12 @@ CREATE
     [DEFINER = user]
     FUNCTION [IF NOT EXISTS] sp_name ([func_parameter[,...]])
     RETURNS type
-    LANGUAGE JS [other-func-characteristic ...] AS js_routine_body
+    LANGUAGE JS [other-func-characteristic ...] AS routine_body
 
 CREATE
     [DEFINER = user]
     PROCEDURE [IF NOT EXISTS] sp_name ([proc_parameter[,...]])
-    LANGUAGE JS [other-proc-characteristic ...] AS js_routine_body
+    LANGUAGE JS [other-proc-characteristic ...] AS routine_body
 
 routine_body:
         text_string_literal | dollar_quoted_string
@@ -5560,14 +5649,40 @@ routine_body:
 
 Use the `LANGUAGE JS` clause when creating a routine.
 
+End each statement with a semicolon. Without a statement terminator, the client sends the statements as one statement and the server returns `ERROR 1064`.
+
+When binary logging is enabled, `CREATE FUNCTION` fails with `ERROR 1418` unless the function declares `DETERMINISTIC`, `NO SQL`, or `READS SQL DATA`. You can set `log_bin_trust_function_creators` instead.
+
 ```sql
-CREATE FUNCTION f1(n INT) RETURNS INT LANGUAGE JS AS $$
+CREATE FUNCTION f1(n INT) RETURNS INT LANGUAGE JS DETERMINISTIC AS $$
     return n*42;
-$$
+$$;
 
 CREATE PROCEDURE p1(a INT, b INT, OUT r INT) LANGUAGE JS AS $$
   r = a * b;
-$$
+$$;
+
+SELECT f1(2);
+CALL p1(6, 7, @r);
+SELECT @r;
+```
+
+Expected result
+
+```text
++-------+
+| f1(2) |
++-------+
+|    84 |
++-------+
+```
+
+```text
++------+
+| @r   |
++------+
+|   42 |
++------+
 ```
 
 You can modify or delete stored programs in JS by using the standard `ALTER PROCEDURE/FUNCTION` and `DROP PROCEDURE/FUNCTION` statements. These statements do not require the `CREATE_JS_ROUTINE` privilege.
@@ -5591,20 +5706,20 @@ SQL and JS use different data types, so the js_lang component converts values wh
 
 SQL `NULL` values are converted to JS `null` values.
 
-| SQL type                                                | JS return type   | Notes                                                 |
-| ------------------------------------------------------- | ---------------- | ----------------------------------------------------- |
-| BOOLEAN, TINYINT, SHORTINT, MEDIUMINT, INT              | Number           |                                                       |
-| BIGINT                                                  | Number or BigInt | Number for values [-2^53-1, 2^53-1], BigInt otherwise |
-| DECIMAL                                                 | String           |                                                       |
-| FLOAT, DOUBLE                                           | Number           |                                                       |
-| BIT(k)                                                  | Number or BigInt | Number for k ≤ 53, BigInt for k > 53                  |
-| TIME, DATE, TIMESTAMP, DATETIME                         | String           |                                                       |
-| YEAR                                                    | Number           |                                                       |
-| CHAR, VARCHAR, TINYTEXT, TEXT, MEDIUMTEXT, LONGTEXT     | String           | Fails if length exceeds 2^29 - 24                     |
-| BINARY, VARBINARY, TINYBLOB, BLOB, MEDIUMBLOB, LONGBLOB | DataView         |                                                       |
-| ENUM, SET                                               | String           |                                                       |
-| GEOMETRY and spatial types                              | DataView         |                                                       |
-| JSON                                                    | Object           |                                                       |
+| SQL type                                                | JS return type           | Notes                                                                                                                                                                                                |
+| ------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BOOLEAN, TINYINT, SMALLINT, MEDIUMINT, INT              | Number                   |                                                                                                                                                                                                      |
+| BIGINT                                                  | Number or BigInt         | Number for values in [-(2^53-1), 2^53-1]. The magnitude limit is 9007199254740991. BigInt outside that range. `9007199254740991` is a Number. `-9007199254740992` and `9007199254740992` are BigInt. |
+| DECIMAL                                                 | String                   |                                                                                                                                                                                                      |
+| FLOAT, DOUBLE                                           | Number                   |                                                                                                                                                                                                      |
+| BIT(k)                                                  | Number or BigInt         | Number for k ≤ 53, BigInt for k > 53                                                                                                                                                                 |
+| TIME, DATE, TIMESTAMP, DATETIME                         | String                   |                                                                                                                                                                                                      |
+| YEAR                                                    | Number                   |                                                                                                                                                                                                      |
+| CHAR, VARCHAR, TINYTEXT, TEXT, MEDIUMTEXT, LONGTEXT     | String                   | Fails if length exceeds 2^29 - 24                                                                                                                                                                    |
+| BINARY, VARBINARY, TINYBLOB, BLOB, MEDIUMBLOB, LONGBLOB | DataView                 |                                                                                                                                                                                                      |
+| ENUM, SET                                               | String                   |                                                                                                                                                                                                      |
+| GEOMETRY and spatial types                              | DataView                 |                                                                                                                                                                                                      |
+| JSON                                                    | Object, Array, or number | An object arrives as Object. An array arrives as Array. A scalar such as `1` arrives as number.                                                                                                      |
 
 When the data converts to a JS string, it automatically changes from the SQL parameter’s character set to `utf8mb4`, which JS uses.
 
@@ -5612,24 +5727,51 @@ When the data converts to a JS string, it automatically changes from the SQL par
 
 The system uses the target SQL data type to determine how to convert each value. It typically converts a JS value into a basic type—such as a string, integer, or double—based on the specified SQL type. Once converted, the system stores the result in the corresponding SQL parameter or return value.
 
-If a value exceeds allowed limits or uses an unsupported format, the conversion fails and triggers an error. During this process, the system automatically converts JS strings from the utf8mb4 encoding to the character set defined by the SQL parameter.
+In strict SQL mode, an integer value past the target type’s limit returns `ERROR 1264`. `FLOAT` can store a rounded value when it can represent the number.
 
-The system always maps JS null and undefined values to SQL NULL, regardless of the target SQL type.
+The system converts JS strings from the utf8mb4 encoding to the character set defined by the SQL parameter.
+
+JS `null` and `undefined` become SQL `NULL` for all 25 parameter types tested. Function return values were tested for `INT` and `VARCHAR`. Both become SQL `NULL`.
 
 ### JS to SQL type conversion rules
 
-| Target SQL Data Type                                           | Conversion Rules                                                                                                                                                                                                                                                                             | Explanation                                                                                  | Example                                            |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `BOOLEAN`, `TINYINT`, `SHORTINT`, `MEDIUMINT`, `INT`, `BIGINT` | (Version 8.4.5) - Numbers: stored as integers - Booleans: `true` → `1`, `false` → `0` - BigInts: stored as integers when possible - Other types: converted to strings first (Version 8.4.4) - JS Integers/Numbers: integers stored as-is, BigInts attempted as integers, others as strings.) | Preserves native numeric forms where possible; other values default to string representation | `42` → `42` `3.14` → `"3.14"` `true` → `"1"`       |
-| `DECIMAL`                                                      | - All values converted to strings - Booleans: converted to `0`/`1`, then stored as doubles                                                                                                                                                                                                   | Supports precision formatting; special handling ensures Booleans fit numeric context         | `123.45` → `"123.45"` `true` → `1.0`               |
-| `FLOAT`, `DOUBLE`                                              | - Numbers: stored as doubles - (Version 8.4.5) - Booleans: converted to `0`/`1`, then stored as doubles - Others: converted to strings                                                                                                                                                       | Treats numeric and Boolean inputs consistently using floating-point representation           | `3.14` → `3.14` `true` → `1.0` `"3.14"` → `"3.14"` |
-| `BIT`                                                          | Converted to SQL BIT type                                                                                                                                                                                                                                                                    | Only binary-compatible values allowed                                                        | `1` → `BIT(1)`                                     |
-| `TIME`, `DATE`, `TIMESTAMP`, `DATETIME`                        | All values converted to strings                                                                                                                                                                                                                                                              | Usually expects ISO date formats or equivalents                                              | `Date()` → `"2024-01-30"`                          |
-| `CHAR`, `VARCHAR`, `TEXT`, etc.                                | All values converted to strings Charset conversion from `utf8mb4` if needed                                                                                                                                                                                                                  | Supports text types with encoding fallback                                                   | `"hello"` → `"hello"`                              |
-| `BINARY`, `VARBINARY`, `BLOB`, etc.                            | - `ArrayBuffer`/`View`: stored directly - Others: converted to strings                                                                                                                                                                                                                       | Binary data must be explicitly wrapped; others fallback to string                            | `buffer` → binary                                  |
-| `SET`                                                          | - Numbers: stored as integers/doubles - BigInts: stored as integers - Others: converted to strings with charset conversion if needed                                                                                                                                                         | Tries native storage before falling back to strings                                          | `1` → `1` `"value"` → `"value"`                    |
-| `GEOMETRY`                                                     | - Valid `ArrayBuffer`/`View`: stored as binary - Others: cause an error                                                                                                                                                                                                                      | Enforces format rules to maintain spatial integrity                                          | valid buffer → `GEOMETRY`                          |
-| `JSON`                                                         | Converted using `JSON.stringify()`                                                                                                                                                                                                                                                           | Converts objects or arrays to serialized strings                                             | `{key: "value"}` → `"{"key":"value"}"`             |
+These rules were tested on Percona Server for MySQL 9.7.2.
+
+| Target SQL Data Type                                           | Conversion Rules                                                                                                                                            | Explanation                                                                                                                                                                                                       | Example                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BOOLEAN`, `TINYINT`, `SMALLINT`, `MEDIUMINT`, `INT`, `BIGINT` | - Numbers: stored as integers - Booleans: `true` → `1`, `false` → `0` - BigInts: stored as integers when possible - Other types: converted to strings first | These types round non-integer Numbers to the nearest integer. Halves round away from zero. `true` and `false` are stored as the integers `1` and `0`. The strings `"3.14"` and `"3.5"` are stored as `3` and `4`. | `42` → `42` `3.14` → `3` `3.5` → `4` `2.5` → `3` `-3.5` → `-4` `0.5` → `1` `-0.5` → `-1` `123.45` → `123` `true` → `1` `false` → `0` `"3.14"` → `3` `"3.5"` → `4` `'abc'` → `ERROR 1366` `NaN` → `ERROR 1366 Incorrect integer value: 'NaN'` `9007199254740991n` into `INT` → `ERROR 1264` `9007199254740991n` into `BIGINT` is stored exactly |
+| `DECIMAL`                                                      | - All values converted to strings - Booleans: converted to `0`/`1`                                                                                          | The stored value is a `DECIMAL` at the column’s scale. For `DECIMAL(10,2)`, `true` is stored as `1.00`. `JSON_TYPE` returns `DECIMAL`.                                                                            | `123.45` → `123.45` `3.14` → `3.14` `true` → `1.00` `false` → `0.00` `"3.14"` is stored `"3.5"` is stored                                                                                                                                                                                                                                      |
+| `FLOAT`, `DOUBLE`                                              | - Numbers: stored as doubles - Booleans: `true` → `1`, `false` → `0` - Others: converted to strings                                                         | `3.14` stays `3.14`. `NaN` fails with `ERROR 1264` (out of range). `FLOAT` stores `12345678901.23` as `12345678848` and returns `ERROR 1264` for `1e39`. `DOUBLE` stores both values.                             | `3.14` → `3.14` `true` → `1` `false` → `0` `'abc'` → `ERROR 1366` `NaN` → `ERROR 1264` `9007199254740991n` into `DOUBLE` keeps all digits `9007199254740991n` into `FLOAT` → `9.0072e15`                                                                                                                                                       |
+| `BIT`                                                          | Converted to SQL BIT type                                                                                                                                   | Only binary-compatible values allowed                                                                                                                                                                             | `1` → `BIT(1)`                                                                                                                                                                                                                                                                                                                                 |
+| `TIME`                                                         | A time string is stored as given. A datetime string keeps only the time. A Number is read as `hhmmss`. A date-only string returns `ERROR 1292`.             | `3.14` is stored as `00:00:03`.                                                                                                                                                                                   | `"12:34:56"` → `12:34:56` `"2024-01-30 12:34:56"` → `12:34:56` `123456` → `12:34:56` `2024` → `00:20:24` `1` → `00:00:01` `"2024-01-30"` → `ERROR 1292`                                                                                                                                                                                        |
+| `DATE`                                                         | A date string is stored as given. A datetime string keeps only the date. Every Number returns `ERROR 1292`.                                                 |                                                                                                                                                                                                                   | `"2024-01-30"` → `2024-01-30` `"2024-01-30 12:34:56"` → `2024-01-30` `"12:34:56"` → `ERROR 1292` `123456` → `ERROR 1292`                                                                                                                                                                                                                       |
+| `TIMESTAMP`, `DATETIME`                                        | A datetime string is stored as given. A date-only string is stored with time `00:00:00`. A time-only string or a Number returns `ERROR 1292`.               | `TIMESTAMP` and `DATETIME` matched for these values.                                                                                                                                                              | `"2024-01-30 12:34:56"` is stored as given `"2024-01-30"` → `2024-01-30 00:00:00` `"12:34:56"` → `ERROR 1292`                                                                                                                                                                                                                                  |
+| `CHAR`, `VARCHAR`, `TEXT`, etc.                                | All values converted to strings Charset conversion from `utf8mb4` if needed                                                                                 | Supports text types with encoding fallback. For `VARCHAR`, `true` is stored as the text `true`, not `1`. A string containing a character the target charset lacks fails with `ERROR 1366`.                        | `"hello"` → `"hello"` `true` → `true` `'abc'` is stored `U+4E2D` into a `latin1` column → `ERROR 1366`                                                                                                                                                                                                                                         |
+| `BINARY`, `VARBINARY`, `BLOB`, etc.                            | - `ArrayBuffer`/`View`: stored directly - Others: converted to strings                                                                                      | Binary data must be explicitly wrapped; others fallback to string                                                                                                                                                 | `buffer` → binary                                                                                                                                                                                                                                                                                                                              |
+| `SET`                                                          | - Numbers: stored as integers/doubles - BigInts: stored as integers - Others: converted to strings with charset conversion if needed                        | Tries native storage before falling back to strings                                                                                                                                                               | `1` → `1` `"value"` → `"value"`                                                                                                                                                                                                                                                                                                                |
+| `GEOMETRY`                                                     | - Valid `ArrayBuffer`/`View`: stored as binary - Others: cause an error                                                                                     | Only ArrayBuffer-based values are accepted. A JS string causes an error.                                                                                                                                          | valid buffer → `GEOMETRY`                                                                                                                                                                                                                                                                                                                      |
+| `JSON`                                                         | Converted using `JSON.stringify()`                                                                                                                          | Converts objects or arrays to serialized strings                                                                                                                                                                  | `{key: "value"}` → `"{"key":"value"}"`                                                                                                                                                                                                                                                                                                         |
+
+These `TIME`, `DATE`, `TIMESTAMP`, and `DATETIME` results are from strict SQL mode. `true`, `"a"`, `"c"`, `"abc"`, and a `Date` object return `ERROR 1292` for all four types. `Date()` returns a string such as `Sat Oct 10 2026 13:53:24 GMT+0000 (UTC)`.
+
+In strict SQL mode, a value past an integer type’s limit returns `ERROR 1264`. `TINYINT` is signed, from -128 to 127, so `255` returns `ERROR 1264`. `BOOLEAN` matches `TINYINT`.
+
+| JS value                  | BOOLEAN and TINYINT | SMALLINT     | MEDIUMINT    | INT          | BIGINT       |
+| ------------------------- | ------------------- | ------------ | ------------ | ------------ | ------------ |
+| 999, -999, 128, -129, 255 | `ERROR 1264`        | stored       | stored       | stored       | stored       |
+| 32768                     | `ERROR 1264`        | `ERROR 1264` | stored       | stored       | stored       |
+| 8388608                   | `ERROR 1264`        | `ERROR 1264` | `ERROR 1264` | stored       | stored       |
+| 2147483648                | `ERROR 1264`        | `ERROR 1264` | `ERROR 1264` | `ERROR 1264` | stored       |
+| BigInt 2^63-1             | `ERROR 1264`        | `ERROR 1264` | `ERROR 1264` | `ERROR 1264` | stored       |
+| BigInt 2^63               | `ERROR 1264`        | `ERROR 1264` | `ERROR 1264` | `ERROR 1264` | `ERROR 1264` |
+
+`DECIMAL(10,2)` returns `ERROR 1264` for `1e39` and `12345678901.23`.
+
+If a value has more decimal places than the column’s scale, it is rounded to the nearest value. Halves round away from zero. In a `DECIMAL(10,2)` column, `3.145` is stored as `3.15` and `-3.145` is stored as `-3.15`. MySQL raises a note with code 1265, `Data truncated`. The statement does not return an error. The message says truncated, but the value is rounded. This behavior is the same in strict and non-strict SQL mode. `2.675` is stored as `2.68`. `1.005` is stored as `1.01`.
+
+When the routine is created with an empty `sql_mode`, an out-of-range `TINYINT`, `INT`, or `DECIMAL` value is clamped. An out-of-range `ENUM` value is stored as the empty string. An out-of-range `YEAR` value is stored as `0` or as the leading digits. Each of these results includes a warning. The routine uses the `sql_mode` from creation time. The session `sql_mode` at call time does not change it.
+
+`BOOLEAN`, `TINYINT`, `SMALLINT`, `MEDIUMINT`, `INT`, and `BIGINT` round non-integer Numbers to the nearest integer. Halves round away from zero.
 
 ## Further reading
 
@@ -5689,14 +5831,20 @@ Each user in each connection gets access to its own separate instance of the con
 
 ## Console log size limits
 
-The number of console log messages that are kept for each user-connection pair is limited by the global dynamic `js_lang.max_console_log_size` variable. Once the console instance for the pair reaches this limit, we start to discard the oldest messages from the console log when new messages are added.
+The global dynamic `js_lang.max_console_log_size` variable limits the console log size in bytes for each user and connection. It does not limit the number of messages. When the log reaches the limit, the oldest messages are discarded. The newest messages are kept.
+
+At the minimum value of 10240, 30,000 six-character messages left 1,280 messages, from `m28721` to `m30000`. Each kept message used 8 bytes.
 
 ## Accessing console logs
 
 The following UDFs are available for accessing and managing console logs:
 
-- `JS_GET_CONSOLE_LOG()`: Returns a simple and plain representation of the console log for the current user and connection pair. We only show the text of the log messages in this representation (for example, no timestamps or level of log messages is shown). Each log message gets its own line and is indented according to its grouping.
-- `JS_GET_CONSOLE_LOG_JSON()`: Returns a JSON representation of the console log for the current user and connection pair. Each log entry is represented by an object in a JSON array returned. This object contains all the available information about the log entry, such as the log entry timestamp, its log level, whether it belongs to a group (in which case we provide the hierarchy of the groups it belongs to in the form of an array), and whether it is a group header. This representation can be used for advanced processing of console log output such as filtering by severity or providing an interactive version of the log output.
+- `JS_GET_CONSOLE_LOG()`: Returns a simple and plain representation of the console log for the current user and connection pair. We only show the text of the log messages in this representation (for example, no timestamps or level of log messages is shown). Each log message gets its own line and is indented two spaces for each group level.
+
+  A failed `console.assert` prints `Assertion failed: ...`. A counter prints `default: 1`. A timer prints `t: 0.001 ms`. `%o` prints `[object Array]`. `%O` prints `#<Object>`.
+
+- `JS_GET_CONSOLE_LOG_JSON()`: Returns a JSON representation of the console log for the current user and connection pair. Each log entry is represented by an object in a JSON array returned. Each object includes `timestamp`, `level`, and `message`. A `level` value can be `"Info"`. A group header includes `isGroupLabel` set to `true`. A message inside a group includes the group hierarchy as an array. This representation can be used for advanced processing of console log output such as filtering by severity or providing an interactive version of the log output.
+
 - `JS_CLEAR_CONSOLE_LOG()`: Empties the console log for the current user and connection pair. It also returns the number of log entries it has removed. Note that unlike the similar `console.clear()` call, this UDF does not reset the current group stack for the console instance.
 
 ## Further reading

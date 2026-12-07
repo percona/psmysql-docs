@@ -10705,14 +10705,14 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </thead>
 <tbody>
 <tr>
-<td>BOOLEAN, TINYINT, SHORTINT, MEDIUMINT, INT</td>
+<td>BOOLEAN, TINYINT, SMALLINT, MEDIUMINT, INT</td>
 <td>Number</td>
 <td></td>
 </tr>
 <tr>
 <td>BIGINT</td>
 <td>Number or BigInt</td>
-<td>Number for values [-2^53-1, 2^53-1], BigInt otherwise</td>
+<td>Number for values in [-(2^53-1), 2^53-1]. The magnitude limit is 9007199254740991. BigInt outside that range. <code>9007199254740991</code> is a Number. <code>-9007199254740992</code> and <code>9007199254740992</code> are BigInt.</td>
 </tr>
 <tr>
 <td>DECIMAL</td>
@@ -10761,19 +10761,19 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </tr>
 <tr>
 <td>JSON</td>
-<td>Object</td>
-<td></td>
+<td>Object, Array, or number</td>
+<td>An object arrives as Object. An array arrives as Array. A scalar such as <code>1</code> arrives as number.</td>
 </tr>
 </tbody>
 </table>
 <p>When the data converts to a JS string, it automatically changes from the SQL parameter&rsquo;s character set to <code>utf8mb4</code>, which JS uses.</p>
 <h2 id="convert-js-data-types-to-sql">Convert JS data types to SQL<a data-markdown-ignore class="headerlink" href="#convert-js-data-types-to-sql" title="Permanent link">&para;</a></h2>
 <p>The system uses the target SQL data type to determine how to convert each value. It typically converts a JS value into a basic type—such as a string, integer, or double—based on the specified SQL type. Once converted, the system stores the result in the corresponding SQL parameter or return value.</p>
-<p>If a value exceeds allowed limits or uses an unsupported format, the conversion fails and triggers an error. During this process, the system automatically converts JS strings from the utf8mb4 encoding to the character set defined by the SQL parameter.</p>
-<p>The system always maps JS null and undefined values to SQL NULL, regardless of the target SQL type.</p>
+<p>In strict SQL mode, an integer value past the target type&rsquo;s limit returns <code>ERROR 1264</code>. <code>FLOAT</code> can store a rounded value when it can represent the number.</p>
+<p>The system converts JS strings from the utf8mb4 encoding to the character set defined by the SQL parameter.</p>
+<p>JS <code>null</code> and <code>undefined</code> become SQL <code>NULL</code> for all 25 parameter types tested. Function return values were tested for <code>INT</code> and <code>VARCHAR</code>. Both become SQL <code>NULL</code>.</p>
 <h3 id="js-to-sql-type-conversion-rules">JS to SQL type conversion rules<a data-markdown-ignore class="headerlink" href="#js-to-sql-type-conversion-rules" title="Permanent link">&para;</a></h3>
-<!-- Clarify what the versions here refer to.-->
-
+<p>These rules were tested on Percona Server for MySQL 9.7.2.</p>
 <table>
 <thead>
 <tr>
@@ -10785,22 +10785,22 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </thead>
 <tbody>
 <tr>
-<td><code>BOOLEAN</code>, <code>TINYINT</code>, <code>SHORTINT</code>, <code>MEDIUMINT</code>, <code>INT</code>, <code>BIGINT</code></td>
-<td>(Version 8.4.5) - Numbers: stored as integers<br>- Booleans: <code>true</code> → <code>1</code>, <code>false</code> → <code>0</code><br>- BigInts: stored as integers when possible<br>- Other types: converted to strings first<br>(Version 8.4.4) - JS Integers/Numbers: integers stored as-is, BigInts attempted as integers, others as strings.)</td>
-<td>Preserves native numeric forms where possible; other values default to string representation</td>
-<td><code>42</code> → <code>42</code><br><code>3.14</code> → <code>"3.14"</code><br><code>true</code> → <code>"1"</code></td>
+<td><code>BOOLEAN</code>, <code>TINYINT</code>, <code>SMALLINT</code>, <code>MEDIUMINT</code>, <code>INT</code>, <code>BIGINT</code></td>
+<td>- Numbers: stored as integers<br>- Booleans: <code>true</code> → <code>1</code>, <code>false</code> → <code>0</code><br>- BigInts: stored as integers when possible<br>- Other types: converted to strings first</td>
+<td>These types round non-integer Numbers to the nearest integer. Halves round away from zero. <code>true</code> and <code>false</code> are stored as the integers <code>1</code> and <code>0</code>. The strings <code>"3.14"</code> and <code>"3.5"</code> are stored as <code>3</code> and <code>4</code>.</td>
+<td><code>42</code> → <code>42</code><br><code>3.14</code> → <code>3</code><br><code>3.5</code> → <code>4</code><br><code>2.5</code> → <code>3</code><br><code>-3.5</code> → <code>-4</code><br><code>0.5</code> → <code>1</code><br><code>-0.5</code> → <code>-1</code><br><code>123.45</code> → <code>123</code><br><code>true</code> → <code>1</code><br><code>false</code> → <code>0</code><br><code>"3.14"</code> → <code>3</code><br><code>"3.5"</code> → <code>4</code><br><code>'abc'</code> → <code>ERROR 1366</code><br><code>NaN</code> → <code>ERROR 1366 Incorrect integer value: 'NaN'</code><br><code>9007199254740991n</code> into <code>INT</code> → <code>ERROR 1264</code><br><code>9007199254740991n</code> into <code>BIGINT</code> is stored exactly</td>
 </tr>
 <tr>
 <td><code>DECIMAL</code></td>
-<td>- All values converted to strings<br>- Booleans: converted to <code>0</code>/<code>1</code>, then stored as doubles</td>
-<td>Supports precision formatting; special handling ensures Booleans fit numeric context</td>
-<td><code>123.45</code> → <code>"123.45"</code><br><code>true</code> → <code>1.0</code></td>
+<td>- All values converted to strings<br>- Booleans: converted to <code>0</code>/<code>1</code></td>
+<td>The stored value is a <code>DECIMAL</code> at the column&rsquo;s scale. For <code>DECIMAL(10,2)</code>, <code>true</code> is stored as <code>1.00</code>. <code>JSON_TYPE</code> returns <code>DECIMAL</code>.</td>
+<td><code>123.45</code> → <code>123.45</code><br><code>3.14</code> → <code>3.14</code><br><code>true</code> → <code>1.00</code><br><code>false</code> → <code>0.00</code><br><code>"3.14"</code> is stored<br><code>"3.5"</code> is stored</td>
 </tr>
 <tr>
 <td><code>FLOAT</code>, <code>DOUBLE</code></td>
-<td>- Numbers: stored as doubles<br>- (Version 8.4.5) - Booleans: converted to <code>0</code>/<code>1</code>, then stored as doubles<br>- Others: converted to strings</td>
-<td>Treats numeric and Boolean inputs consistently using floating-point representation</td>
-<td><code>3.14</code> → <code>3.14</code><br><code>true</code> → <code>1.0</code><br><code>"3.14"</code> → <code>"3.14"</code></td>
+<td>- Numbers: stored as doubles<br>- Booleans: <code>true</code> → <code>1</code>, <code>false</code> → <code>0</code><br>- Others: converted to strings</td>
+<td><code>3.14</code> stays <code>3.14</code>. <code>NaN</code> fails with <code>ERROR 1264</code> (out of range). <code>FLOAT</code> stores <code>12345678901.23</code> as <code>12345678848</code> and returns <code>ERROR 1264</code> for <code>1e39</code>. <code>DOUBLE</code> stores both values.</td>
+<td><code>3.14</code> → <code>3.14</code><br><code>true</code> → <code>1</code><br><code>false</code> → <code>0</code><br><code>'abc'</code> → <code>ERROR 1366</code><br><code>NaN</code> → <code>ERROR 1264</code><br><code>9007199254740991n</code> into <code>DOUBLE</code> keeps all digits<br><code>9007199254740991n</code> into <code>FLOAT</code> → <code>9.0072e15</code></td>
 </tr>
 <tr>
 <td><code>BIT</code></td>
@@ -10809,16 +10809,28 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <td><code>1</code> → <code>BIT(1)</code></td>
 </tr>
 <tr>
-<td><code>TIME</code>, <code>DATE</code>, <code>TIMESTAMP</code>, <code>DATETIME</code></td>
-<td>All values converted to strings</td>
-<td>Usually expects ISO date formats or equivalents</td>
-<td><code>Date()</code> → <code>"2024-01-30"</code></td>
+<td><code>TIME</code></td>
+<td>A time string is stored as given. A datetime string keeps only the time. A Number is read as <code>hhmmss</code>. A date-only string returns <code>ERROR 1292</code>.</td>
+<td><code>3.14</code> is stored as <code>00:00:03</code>.</td>
+<td><code>"12:34:56"</code> → <code>12:34:56</code><br><code>"2024-01-30 12:34:56"</code> → <code>12:34:56</code><br><code>123456</code> → <code>12:34:56</code><br><code>2024</code> → <code>00:20:24</code><br><code>1</code> → <code>00:00:01</code><br><code>"2024-01-30"</code> → <code>ERROR 1292</code></td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td>A date string is stored as given. A datetime string keeps only the date. Every Number returns <code>ERROR 1292</code>.</td>
+<td></td>
+<td><code>"2024-01-30"</code> → <code>2024-01-30</code><br><code>"2024-01-30 12:34:56"</code> → <code>2024-01-30</code><br><code>"12:34:56"</code> → <code>ERROR 1292</code><br><code>123456</code> → <code>ERROR 1292</code></td>
+</tr>
+<tr>
+<td><code>TIMESTAMP</code>, <code>DATETIME</code></td>
+<td>A datetime string is stored as given. A date-only string is stored with time <code>00:00:00</code>. A time-only string or a Number returns <code>ERROR 1292</code>.</td>
+<td><code>TIMESTAMP</code> and <code>DATETIME</code> matched for these values.</td>
+<td><code>"2024-01-30 12:34:56"</code> is stored as given<br><code>"2024-01-30"</code> → <code>2024-01-30 00:00:00</code><br><code>"12:34:56"</code> → <code>ERROR 1292</code></td>
 </tr>
 <tr>
 <td><code>CHAR</code>, <code>VARCHAR</code>, <code>TEXT</code>, etc.</td>
 <td>All values converted to strings<br>Charset conversion from <code>utf8mb4</code> if needed</td>
-<td>Supports text types with encoding fallback</td>
-<td><code>"hello"</code> → <code>"hello"</code></td>
+<td>Supports text types with encoding fallback. For <code>VARCHAR</code>, <code>true</code> is stored as the text <code>true</code>, not <code>1</code>. A string containing a character the target charset lacks fails with <code>ERROR 1366</code>.</td>
+<td><code>"hello"</code> → <code>"hello"</code><br><code>true</code> → <code>true</code><br><code>'abc'</code> is stored<br><code>U+4E2D</code> into a <code>latin1</code> column → <code>ERROR 1366</code></td>
 </tr>
 <tr>
 <td><code>BINARY</code>, <code>VARBINARY</code>, <code>BLOB</code>, etc.</td>
@@ -10835,7 +10847,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <tr>
 <td><code>GEOMETRY</code></td>
 <td>- Valid <code>ArrayBuffer</code>/<code>View</code>: stored as binary<br>- Others: cause an error</td>
-<td>Enforces format rules to maintain spatial integrity</td>
+<td>Only ArrayBuffer-based values are accepted. A JS string causes an error.</td>
 <td>valid buffer → <code>GEOMETRY</code></td>
 </tr>
 <tr>
@@ -10846,6 +10858,74 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </tr>
 </tbody>
 </table>
+<p>These <code>TIME</code>, <code>DATE</code>, <code>TIMESTAMP</code>, and <code>DATETIME</code> results are from strict SQL mode. <code>true</code>, <code>"a"</code>, <code>"c"</code>, <code>"abc"</code>, and a <code>Date</code> object return <code>ERROR 1292</code> for all four types. <code>Date()</code> returns a string such as <code>Sat Oct 10 2026 13:53:24 GMT+0000 (UTC)</code>.</p>
+<p>In strict SQL mode, a value past an integer type&rsquo;s limit returns <code>ERROR 1264</code>. <code>TINYINT</code> is signed, from -128 to 127, so <code>255</code> returns <code>ERROR 1264</code>. <code>BOOLEAN</code> matches <code>TINYINT</code>.</p>
+<table>
+<thead>
+<tr>
+<th>JS value</th>
+<th>BOOLEAN and TINYINT</th>
+<th>SMALLINT</th>
+<th>MEDIUMINT</th>
+<th>INT</th>
+<th>BIGINT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>999, -999, 128, -129, 255</td>
+<td><code>ERROR 1264</code></td>
+<td>stored</td>
+<td>stored</td>
+<td>stored</td>
+<td>stored</td>
+</tr>
+<tr>
+<td>32768</td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+<td>stored</td>
+<td>stored</td>
+<td>stored</td>
+</tr>
+<tr>
+<td>8388608</td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+<td>stored</td>
+<td>stored</td>
+</tr>
+<tr>
+<td>2147483648</td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+<td>stored</td>
+</tr>
+<tr>
+<td>BigInt 2^63-1</td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+<td>stored</td>
+</tr>
+<tr>
+<td>BigInt 2^63</td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+<td><code>ERROR 1264</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>DECIMAL(10,2)</code> returns <code>ERROR 1264</code> for <code>1e39</code> and <code>12345678901.23</code>.</p>
+<p>If a value has more decimal places than the column&rsquo;s scale, it is rounded to the nearest value. Halves round away from zero. In a <code>DECIMAL(10,2)</code> column, <code>3.145</code> is stored as <code>3.15</code> and <code>-3.145</code> is stored as <code>-3.15</code>. MySQL raises a note with code 1265, <code>Data truncated</code>. The statement does not return an error. The message says truncated, but the value is rounded. This behavior is the same in strict and non-strict SQL mode. <code>2.675</code> is stored as <code>2.68</code>. <code>1.005</code> is stored as <code>1.01</code>.</p>
+<p>When the routine is created with an empty <code>sql_mode</code>, an out-of-range <code>TINYINT</code>, <code>INT</code>, or <code>DECIMAL</code> value is clamped. An out-of-range <code>ENUM</code> value is stored as the empty string. An out-of-range <code>YEAR</code> value is stored as <code>0</code> or as the leading digits. Each of these results includes a warning. The routine uses the <code>sql_mode</code> from creation time. The session <code>sql_mode</code> at call time does not change it.</p>
+<p><code>BOOLEAN</code>, <code>TINYINT</code>, <code>SMALLINT</code>, <code>MEDIUMINT</code>, <code>INT</code>, and <code>BIGINT</code> round non-integer Numbers to the nearest integer. Halves round away from zero.</p>
 <h2 id="further-reading">Further reading<a data-markdown-ignore class="headerlink" href="#further-reading" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="js-lang-overview.html">js_lang stored procedure and function overview</a></li>
@@ -10874,7 +10954,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="March 13, 2026 17:53:49 UTC">March 13, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 15:55:43 UTC">December 7, 2026</span>
   </span>
 
     
