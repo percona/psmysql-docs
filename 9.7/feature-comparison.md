@@ -73,16 +73,17 @@ We provide these benefits by significantly enhancing *Percona Server for MySQL* 
 | Password Rotation Policy                                                               | Yes                          | Yes             |
 | [PAM Authentication Plugin](https://docs.percona.com/percona-server/9.7/pam-plugin.md) | Yes                          | Enterprise-Only |
 
-| Encryption Features                                                                                  | Percona Server for MySQL 9.7 | MySQL 9.7       |
-| ---------------------------------------------------------------------------------------------------- | ---------------------------- | --------------- |
-| Storing Keyring in a File                                                                            | Yes                          | Yes             |
-| Storing Keyring in Hashicorp Vault                                                                   | Yes                          | Enterprise Only |
-| Encrypt InnoDB Data                                                                                  | Yes                          | Yes             |
-| Encrypt InnoDB Logs                                                                                  | Yes                          | Yes             |
-| Encrypt Built-In InnoDB Tablespaces (General, System, Undo, Temp)                                    | Yes                          | Yes             |
-| [Encrypt Binary Logs](https://docs.percona.com/percona-server/9.7/encrypt-binary-relay-log-files.md) | Yes                          | No              |
-| [Encrypt Temporary Files](https://docs.percona.com/percona-server/9.7/encrypt-temporary-files.md)    | Yes                          | No              |
-| Enforce Encryption                                                                                   | Yes                          | No              |
+| Encryption Features                                                                                                             | Percona Server for MySQL 9.7 | MySQL 9.7       |
+| ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------- |
+| Storing Keyring in a File                                                                                                       | Yes                          | Yes             |
+| [Storing Keyring in an Encrypted Local File](https://docs.percona.com/percona-server/9.7/use-percona-keyring-encrypted-file.md) | Yes                          | Enterprise Only |
+| Storing Keyring in Hashicorp Vault                                                                                              | Yes                          | Enterprise Only |
+| Encrypt InnoDB Data                                                                                                             | Yes                          | Yes             |
+| Encrypt InnoDB Logs                                                                                                             | Yes                          | Yes             |
+| Encrypt Built-In InnoDB Tablespaces (General, System, Undo, Temp)                                                               | Yes                          | Yes             |
+| [Encrypt Binary Logs](https://docs.percona.com/percona-server/9.7/encrypt-binary-relay-log-files.md)                            | Yes                          | No              |
+| [Encrypt Temporary Files](https://docs.percona.com/percona-server/9.7/encrypt-temporary-files.md)                               | Yes                          | No              |
+| Enforce Encryption                                                                                                              | Yes                          | No              |
 
 | Operational Improvements                                                                                                                                | Percona Server for MySQL 9.7 | MySQL 9.7       |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------- |

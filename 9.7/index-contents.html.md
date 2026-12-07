@@ -225,6 +225,7 @@
 - [Use the Amazon Key Management Service (AWS KMS)](https://docs.percona.com/percona-server/9.7/using-amz-kms.md)
 - [Use the Key Management Interoperability Protocol (KMIP)](https://docs.percona.com/percona-server/9.7/using-kmip.md)
 - [Use the keyring file component](https://docs.percona.com/percona-server/9.7/use-keyring-file.md)
+- [Use the Percona encrypted keyring file component](https://docs.percona.com/percona-server/9.7/use-percona-keyring-encrypted-file.md)
 - [Use the keyring vault component](https://docs.percona.com/percona-server/9.7/use-keyring-vault-component.md)
 - [User statistics](https://docs.percona.com/percona-server/9.7/user-stats.md)
 - [Using LDAP authentication plugins](https://docs.percona.com/percona-server/9.7/ldap-authentication.md)

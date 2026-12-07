@@ -14,6 +14,8 @@ Percona Server supports the following keyring components:
 
 [Use the keyring file component](https://docs.percona.com/percona-server/9.7/use-keyring-file.md)
 
+[Use the Percona encrypted keyring file component](https://docs.percona.com/percona-server/9.7/use-percona-keyring-encrypted-file.md)
+
 [Use the keyring vault component](https://docs.percona.com/percona-server/9.7/use-keyring-vault-component.md)
 
 [Use the Key Management Interoperability Protocol (KMIP)](https://docs.percona.com/percona-server/9.7/using-amz-kms.md)

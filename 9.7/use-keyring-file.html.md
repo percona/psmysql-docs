@@ -4,6 +4,8 @@
 
 The `component_keyring_file` component stores encryption keys in a local file on the server filesystem. Percona Server for MySQL uses this component for [data at rest encryption](https://docs.percona.com/percona-server/9.7/data-at-rest-encryption.md), including InnoDB tablespace encryption and encrypted redo and undo logs. Other server features that need a keyring, such as the audit log filter component, can also use it.
 
+For a password-protected encrypted keyring file, see [Use the Percona encrypted keyring file component](https://docs.percona.com/percona-server/9.7/use-percona-keyring-encrypted-file.md) (`component_percona_keyring_encrypted_file`).
+
 In Percona Server for MySQL 9.7, the supported keyring model is component-based. The legacy `keyring_file` plugin is not available.
 
 Important
@@ -329,6 +331,8 @@ Do not delete the keyring data file if any data on the instance was encrypted wi
 See also
 
 [Keyring components overview](https://docs.percona.com/percona-server/9.7/keyring-components-plugins-overview.md)
+
+[Use the Percona encrypted keyring file component](https://docs.percona.com/percona-server/9.7/use-percona-keyring-encrypted-file.md)
 
 [Get Started with component keyring](https://docs.percona.com/percona-server/9.7/quickstart-component-keyring.md)
 
