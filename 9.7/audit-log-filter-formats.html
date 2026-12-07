@@ -1046,6 +1046,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#query-text-character-set" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Query text character set
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#additional-reading" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10579,6 +10590,17 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#query-text-character-set" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Query text character set
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#additional-reading" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10651,6 +10673,112 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </table>
 <p>By default, JSONL logs are neither compressed nor encrypted.</p>
 <p>When you change <code>audit_log_filter.format</code>, rename <code>audit_log_filter.file</code> as well. For example, use <code>audit.json</code> or <code>audit.jsonl</code> for JSON or JSONL. Reusing one base name obscures format changes across rotated files.</p>
+<h2 id="query-text-character-set">Query text character set<a data-markdown-ignore class="headerlink" href="#query-text-character-set" title="Permanent link">&para;</a></h2>
+<p>Starting with Percona Server for MySQL 9.7.4-4, the component converts SQL statement text to UTF-8.</p>
+<p>The component does not rewrite log files from earlier versions.</p>
+<h3 id="statement-text-in-the-log">Statement text in the log<a data-markdown-ignore class="headerlink" href="#statement-text-in-the-log" title="Permanent link">&para;</a></h3>
+<p>The component converts SQL statement text from the client character set (<code>character_set_client</code>) to UTF-8 (<code>utf8mb4</code>).</p>
+<p>The component converts statement text in the following log formats:</p>
+<ul>
+<li>
+<p>JSON</p>
+</li>
+<li>
+<p>JSONL</p>
+</li>
+<li>
+<p>NEW XML</p>
+</li>
+<li>
+<p>Syslog output (<code>audit_log_filter.handler = SYSLOG</code>)</p>
+</li>
+</ul>
+<p><a href="audit-log-filter-variables.html#audit_log_read"><code>audit_log_read()</code></a> returns the UTF-8 statement text.</p>
+<p>Before 9.7.4-4, the component writes each byte as the client sends that byte.</p>
+<p>Before 9.7.4-4, the log can contain invalid UTF-8 when a client with a non-UTF-8 character set sends non-ASCII characters.</p>
+<p>Before 9.7.4-4, <code>audit_log_read()</code> can return that invalid UTF-8.</p>
+<p>A <code>latin1</code> client logs the following bytes for <code>é</code> in <code>SELECT 'café'</code>:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Bytes for <code>é</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before 9.7.4-4</td>
+<td><code>E9</code> (latin1, unchanged)</td>
+</tr>
+<tr>
+<td>9.7.4-4 and higher</td>
+<td><code>C3 A9</code> (UTF-8)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="filter-comparisons">Filter comparisons<a data-markdown-ignore class="headerlink" href="#filter-comparisons" title="Permanent link">&para;</a></h3>
+<p>Filter conditions on the query text (<code>general_query.str</code>, <code>query.str</code>) compare the original client bytes.</p>
+<p>For statements with a password, the filter compares the password-obfuscated statement the server selects.</p>
+<p>The filter does not compare the raw client text.</p>
+<p>The query length fields (<code>general_query.length</code>, <code>query.length</code>) count the bytes before conversion or replacement.</p>
+<p>A UTF-8 filter value with <code>café</code> matches the statement from a <code>utf8mb4</code> client.</p>
+<p>The same filter value does not match the same statement from a <code>latin1</code> client.</p>
+<p>If another condition selects the latin1 statement, the component still logs that statement as UTF-8 <code>café</code>.</p>
+<p>Regex conditions on the query text use the original client bytes. See <a href="write-filter-definitions.html#test-event-field-values">Test event field values</a>.</p>
+<h3 id="characters-that-cannot-be-converted">Characters that cannot be converted<a data-markdown-ignore class="headerlink" href="#characters-that-cannot-be-converted" title="Permanent link">&para;</a></h3>
+<p>The component replaces unconvertible input as follows:</p>
+<ul>
+<li>
+<p>Malformed bytes become <code>?</code>.</p>
+</li>
+<li>
+<p>Characters without a Unicode mapping become <code>?</code>.</p>
+</li>
+<li>
+<p>Each byte of an incomplete final sequence becomes its own <code>?</code>.</p>
+</li>
+<li>
+<p>Conversion resumes after each malformed byte or unmappable character.</p>
+</li>
+<li>
+<p>The component keeps the rest of the statement.</p>
+</li>
+</ul>
+<p>The component does not write the event in these cases:</p>
+<ul>
+<li>
+<p>The component cannot convert the query text. Examples include an unknown character set and insufficient memory.</p>
+</li>
+<li>
+<p>The component exhausts memory while the component formats or escapes the record. An example is a large converted query.</p>
+</li>
+</ul>
+<p>In both cases, the component counts the event in <a href="audit-log-filter-variables.html#audit-log-filter-status-variables"><code>audit_log_filter_events_lost</code></a>.</p>
+<p><a href="audit-log-filter-variables.html#audit_log_read_bookmark"><code>audit_log_read_bookmark()</code></a> does not advance for that event.</p>
+<p>The component never writes the raw query bytes.</p>
+<h3 id="prepared-statements">Prepared statements<a data-markdown-ignore class="headerlink" href="#prepared-statements" title="Permanent link">&para;</a></h3>
+<p>The server reports the character set active when the server generates the event.</p>
+<p>The server does not report the character set used to parse the prepared statement.</p>
+<p>If <code>character_set_client</code> changes after <code>PREPARE</code>, the component converts <code>EXECUTE</code> and <code>COM_STMT_EXECUTE</code> text from the wrong character set:</p>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="k">NAMES</span><span class="w"> </span><span class="n">utf8mb4</span><span class="p">;</span>
+<span class="k">PREPARE</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="s1">'SELECT "é"'</span><span class="p">;</span>
+<span class="k">SET</span><span class="w"> </span><span class="k">NAMES</span><span class="w"> </span><span class="n">latin1</span><span class="p">;</span>
+<span class="k">EXECUTE</span><span class="w"> </span><span class="n">s</span><span class="p">;</span><span class="w">   </span><span class="c1">-- logged as SELECT "Ã©"</span>
+</code></pre></div>
+<p>In a non-UTF-8 session, the server stores a <code>PREPARE ... FROM '&lt;literal&gt;'</code> literal as <code>utf8mb3</code>.</p>
+<p>The component converts that literal from the wrong character set.</p>
+<h3 id="binary-labeled-query-text">Binary-labeled query text<a data-markdown-ignore class="headerlink" href="#binary-labeled-query-text" title="Permanent link">&para;</a></h3>
+<p>The component validates binary-labeled query text as UTF-8.</p>
+<p>One example is a statement the server rewrites to hide a password.</p>
+<p>The component keeps valid sequences.</p>
+<p>The component replaces malformed sequences with <code>?</code>.</p>
+<p>In rewritten SQL, literal fragments in mixed encodings can still be replaced with <code>?</code>.</p>
+<p>The component converts only SQL statement text.</p>
+<h3 id="audit_log_read-and-large-records"><code>audit_log_read()</code> and large records<a data-markdown-ignore class="headerlink" href="#audit_log_read-and-large-records" title="Permanent link">&para;</a></h3>
+<p>Starting with Percona Server for MySQL 9.7.4-4, <code>audit_log_read()</code> returns a whole record larger than <a href="audit-log-filter-variables.html#audit_log_filterread_buffer_size"><code>audit_log_filter.read_buffer_size</code></a>.</p>
+<p><code>audit_log_read()</code> returns that record in a batch of one record.</p>
+<p><code>audit_log_read()</code> does not fail on that record.</p>
+<p>Batches after that record use <code>audit_log_filter.read_buffer_size</code>.</p>
 <h2 id="additional-reading">Additional reading<a data-markdown-ignore class="headerlink" href="#additional-reading" title="Permanent link">&para;</a></h2>
 <ul>
 <li>
@@ -10694,7 +10822,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="July 30, 2026 11:21:18 UTC">July 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 15:48:26 UTC">December 7, 2026</span>
   </span>
 
     
