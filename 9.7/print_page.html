@@ -37959,29 +37959,32 @@ plugin-load-add=authentication_fido.so
 <td><code>identity_provider</code>, <code>user</code>, <code>group</code></td>
 <td>Before Percona Server for MySQL 9.7.4-4</td>
 <td>Direct authentication</td>
-<td>The handshake account. The plugin ignores the <code>group</code> field.</td>
+<td>The handshake account. The <code>group</code> field is ignored.</td>
 </tr>
 <tr>
 <td><code>identity_provider</code>, <code>user</code>, <code>group</code></td>
 <td>Starting with Percona Server for MySQL 9.7.4-4</td>
 <td>Connection denied</td>
-<td>The plugin creates no session</td>
+<td>No session is created</td>
 </tr>
 </tbody>
 </table>
 <div class="admonition warning">
 <p class="admonition-title">Do not combine <code>user</code> and <code>group</code></p>
 <p>When the <code>IDENTIFIED ... AS</code> JSON contains both <code>user</code> and <code>group</code>, the combination is ambiguous.</p>
-<p>Before Percona Server for MySQL 9.7.4-4, the plugin ignores <code>group</code>. The plugin uses direct authentication.</p>
-<p>Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection. The plugin writes this message to the server error log:</p>
+<p>Before Percona Server for MySQL 9.7.4-4, the plugin ignores <code>group</code> and uses direct authentication.</p>
+<p>Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection and writes this message to the server error log:</p>
 <p><code>both user and group specified in IDENTIFIED AS, only one is allowed.</code></p>
 <p><code>CREATE USER</code> and <code>ALTER USER</code> still accept the JSON. The denial happens when the user connects.</p>
 <p>Use <code>user</code> for direct authentication. Use <code>group</code> for named-group proxying.</p>
 </div>
 <p>Direct authentication verifies the <code>sub</code> claim against <code>user</code>. Proxy modes verify group membership instead.</p>
-<p>Both proxy modes require <code>group-claim</code>. The plugin reads group membership from the token through this key.</p>
+<p>The plugin denies the connection when the <code>AS</code> JSON contains both <code>user</code> and <code>group</code>. The plugin also denies the connection when <code>user</code> is an empty string.</p>
+<p>All proxy modes require <code>group-claim</code>. The plugin reads group membership from the token through this key.</p>
 <p>In named-group proxying, the plugin checks that the configured <code>group</code> value appears in the claim. The session authenticates as the proxied account for that group.</p>
+<p>Group-to-account proxying extends named-group proxying. The plugin finds the first configured group that appears in the claim and authenticates as the proxied account paired with it.</p>
 <p>In anonymous proxying, the plugin uses the first claim entry as the proxied account.</p>
+<p>In named-group and anonymous proxying, the proxied account name equals the group value from the token. MySQL limits account names to 32 characters, so these two modes cannot use group names longer than 32 characters. To proxy a longer group name or a group ID, use group-to-account proxying.</p>
 <p>The proxying account must hold <code>PROXY</code> privilege on the proxied account. See <a href="#openid-connect-authentication-proxying">Proxying</a> for end-to-end examples and safety notes for proxy modes.</p>
 <p>When both <code>group-claim</code> and <code>group-role</code> are configured, the plugin reads the group claim from the token. The plugin grants the connection any matching MySQL roles for the session.</p>
 <p>The plugin rejects the connection when any check fails. The plugin writes a diagnostic message to the server error log.</p>
@@ -38146,6 +38149,12 @@ plugin-load-add=auth_openid_connect.so
 </li>
 <li>
 <p>The claim value must be a string or an array of strings</p>
+</li>
+<li>
+<p>Named-group and anonymous proxying cannot use group names longer than 32 characters</p>
+</li>
+<li>
+<p>Group-to-account proxying supports longer group names</p>
 </li>
 </ul>
 <h4 aria-level="6" id="openid-connect-authentication-group-role"><code>group-role</code><a class="headerlink" href="#openid-connect-authentication-group-role" title="Permanent link">&para;</a></h4>
@@ -38327,7 +38336,7 @@ auth_openid_connect_configuration='FILE:///etc/mysql/oidc/idps.json'
 <p><code>user</code> must match the <code>sub</code> claim in the Identity tokens that the IDP issues for this user.</p>
 </li>
 </ul>
-<p>Do not add a <code>group</code> field to this JSON. Before Percona Server for MySQL 9.7.4-4, the plugin ignores <code>group</code>. The plugin uses direct authentication. Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection. The plugin writes <code>both user and group specified in IDENTIFIED AS, only one is allowed.</code> to the server error log. <code>CREATE USER</code> still succeeds. See <a href="#openid-connect-authentication-how-does-openid-connect-authentication-work">How does OpenID Connect authentication work?</a>.</p>
+<p>Do not add a <code>group</code> field to this JSON. Before Percona Server for MySQL 9.7.4-4, the plugin ignores <code>group</code> and uses direct authentication. Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection and writes <code>both user and group specified in IDENTIFIED AS, only one is allowed.</code> to the server error log. <code>CREATE USER</code> still succeeds. See <a href="#openid-connect-authentication-how-does-openid-connect-authentication-work">How does OpenID Connect authentication work?</a>.</p>
 <p>For Keycloak, the <code>sub</code> claim contains the user UUID. Other providers may use an email address or another stable identifier in the <code>sub</code> claim.</p>
 <p>The server validates the JSON at connection time, not at user creation. The connection fails when either field is missing. The connection also fails when the configuration has no entry for the referenced IDP.</p>
 <p>Grant privileges to the account with <code>GRANT</code>. Use the same process as for any other MySQL account.</p>
@@ -38448,7 +38457,7 @@ chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/
 <p>Keycloak stores realm roles in <code>realm_access.roles</code> and client roles in <code>resource_access.&lt;client&gt;.roles</code> by default. Add a Keycloak client scope mapper that emits a flat top-level claim:</p>
 <ul>
 <li>
-<p>For groups, add a <code>Group Membership</code> mapper with <code>Full group path</code> enabled</p>
+<p>For groups, add a <code>Group Membership</code> mapper with <code>Full group path</code> enabled. Prefer group names over group IDs. Named-group and anonymous proxying cannot use group names longer than 32 characters. For longer group names, see <a href="#openid-connect-authentication-group-to-account-proxying">Group-to-account proxying</a>.</p>
 </li>
 <li>
 <p>For realm roles, add a <code>User Realm Role</code> mapper with <code>Multivalued</code> enabled</p>
@@ -38473,6 +38482,11 @@ chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/
 <td>Value of <code>group</code></td>
 </tr>
 <tr>
+<td>Group-to-account proxying</td>
+<td><code>identity_provider</code>, <code>group</code> as <code>[[&lt;group_name&gt;, &lt;proxied_account&gt;], ...]</code></td>
+<td><code>&lt;proxied_account&gt;</code> of the first pair whose group is in the token</td>
+</tr>
+<tr>
 <td>Anonymous proxying</td>
 <td><code>identity_provider</code> only</td>
 <td>First group in the token <code>groups</code> claim</td>
@@ -38484,6 +38498,11 @@ chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Proxy modes do not verify the <code>sub</code> claim. The plugin accepts any token signed by a configured IDP that contains the required group. Use proxy modes only when group membership is the trust boundary.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Group name length limit</p>
+<p>In named-group and anonymous proxying, the plugin maps each group value from the ID token to a MySQL account of the same name. MySQL limits account names to 32 characters.</p>
+<p>Group names in the token&rsquo;s group claim must not exceed 32 characters. A longer value causes authentication to fail when the client connects. <code>CREATE USER</code> and <code>ALTER USER</code> fail only when the <code>AS</code> clause is longer than 65,535 bytes. Keep group names at 32 characters or fewer. If your IDP issues tokens with long group IDs in the <code>groups</code> claim, use <a href="#openid-connect-authentication-group-to-account-proxying">Group-to-account proxying</a>. For example, Microsoft Entra sends the Group Object ID instead of the group name.</p>
 </div>
 <p>Complete these steps before you configure proxy modes:</p>
 <ol>
@@ -38497,7 +38516,7 @@ chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/
 <p>Confirm that tokens include the configured group claim.</p>
 </li>
 </ol>
-<p>Both proxy examples use the <a href="https://dev.mysql.com/doc/refman/9.7/en/no-login-pluggable-authentication.html"><code>mysql_no_login</code> <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> plugin for proxy target accounts. Target accounts cannot authenticate directly.</p>
+<p>All proxy examples use the <a href="https://dev.mysql.com/doc/refman/9.7/en/no-login-pluggable-authentication.html"><code>mysql_no_login</code> <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> plugin for proxy target accounts. Target accounts cannot authenticate directly.</p>
 <h3 aria-level="5" id="openid-connect-authentication-named-group-proxying">Named-group proxying<a class="headerlink" href="#openid-connect-authentication-named-group-proxying" title="Permanent link">&para;</a></h3>
 <p>Use named-group proxying when one user belongs to multiple IDP groups. The user selects the group at connect time through the MySQL handshake account.</p>
 <p>Do not include a <code>user</code> field in the <code>AS</code> JSON. Before Percona Server for MySQL 9.7.4-4, the plugin ignores <code>group</code> when both fields are present. The plugin then uses direct authentication. Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection. The plugin writes a message to the server error log. <code>CREATE USER</code> still succeeds.</p>
@@ -38517,6 +38536,7 @@ chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/
 </li>
 </ol>
 <h4 aria-level="6" id="openid-connect-authentication-step-1-create-handshake-accounts">Step 1. Create handshake accounts<a class="headerlink" href="#openid-connect-authentication-step-1-create-handshake-accounts" title="Permanent link">&para;</a></h4>
+<p>Do not include a <code>user</code> field in the same JSON. Before Percona Server for MySQL 9.7.4-4, the plugin ignores <code>group</code> and uses direct authentication when both fields are present. Starting with Percona Server for MySQL 9.7.4-4, the plugin denies the connection and writes a message to the server error log. <code>CREATE USER</code> still succeeds.</p>
 <div class="language-sql highlight" id="openid-connect-authentication-__highlight_25"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'accounting'</span><span class="o">@</span><span class="s1">'%'</span>
 <span class="w">  </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="s1">'auth_openid_connect'</span>
 <span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="s1">'{"identity_provider": "my-keycloak", "group": "/accounting"}'</span><span class="p">;</span>
@@ -38567,6 +38587,42 @@ Query OK, 0 rows affected (0.00 sec)
 </code></pre></div>
 </details>
 <p><code>USER()</code> returns the handshake account (<code>marketing</code>). <code>CURRENT_USER()</code> returns the proxied target (<code>/marketing@%</code>). The target account holds the session privileges.</p>
+<h3 aria-level="5" id="openid-connect-authentication-group-to-account-proxying">Group-to-account proxying<a class="headerlink" href="#openid-connect-authentication-group-to-account-proxying" title="Permanent link">&para;</a></h3>
+<p>Starting with Percona Server for MySQL 9.7.4-4, the server includes group-to-account proxying.</p>
+<p>In group-to-account proxying, the <code>group</code> field is an array of <code>[&lt;group_name&gt;, &lt;proxied_account&gt;]</code> pairs, written as <code>[[&lt;group_name&gt;, &lt;proxied_account&gt;], ...]</code>. Each pair maps a group name in the token to a MySQL proxied account. The group name can be longer than 32 characters. The proxied account name is limited to 32 characters. Use this mode when your IDP sends long group IDs, such as the Microsoft Entra Group Object ID.</p>
+<p>The following example maps two groups to two proxied accounts:</p>
+<div class="language-sql highlight" id="openid-connect-authentication-__highlight_32"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">''</span><span class="o">@</span><span class="s1">''</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="s1">'auth_openid_connect'</span>
+<span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="s1">'{"identity_provider": "my-keycloak", "group": [["/accounting", "acc"], ["/marketing", "mar"]]}'</span><span class="p">;</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'acc'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="s1">'mysql_no_login'</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="n">PROXY</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="s1">'acc'</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">''</span><span class="o">@</span><span class="s1">''</span><span class="p">;</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'mar'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="s1">'mysql_no_login'</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="n">PROXY</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="s1">'mar'</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">''</span><span class="o">@</span><span class="s1">''</span><span class="p">;</span>
+</code></pre></div>
+<p>A token holder in the <code>/accounting</code> group connects as <code>acc</code>. A token holder in the <code>/marketing</code> group connects as <code>mar</code>.</p>
+<p>The plugin applies the following rules:</p>
+<ul>
+<li>
+<p>The plugin checks the pairs in the order of the array. The first pair whose group name is in the token&rsquo;s group claim selects the proxied account. The order of groups in the token does not affect the selection.</p>
+</li>
+<li>
+<p>The plugin denies the connection when no pair matches a group in the token.</p>
+</li>
+<li>
+<p>Each pair must contain exactly two non-empty strings, and the array must not be empty.</p>
+</li>
+<li>
+<p>Write the value as an array of pairs, including when you map one group, for example <code>[["/accounting", "acc"]]</code>. A flat array such as <code>["/accounting", "/marketing"]</code> is forbidden. The plugin denies the connection.</p>
+</li>
+<li>
+<p>A proxied account name can be at most 32 characters, the MySQL account name limit. The plugin denies the connection when the name is longer. The authentication string in the <code>AS</code> clause can be at most 65,535 bytes.</p>
+</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">When validation runs</p>
+<p>The plugin validates the <code>AS</code> JSON at connection time, not when you run <code>CREATE USER</code>.</p>
+</div>
 <h3 aria-level="5" id="openid-connect-authentication-anonymous-proxying">Anonymous proxying<a class="headerlink" href="#openid-connect-authentication-anonymous-proxying" title="Permanent link">&para;</a></h3>
 <p>Use anonymous proxying when the handshake username does not matter. The plugin selects the proxy target from the first group in the token <code>groups</code> claim.</p>
 <div class="admonition warning">
@@ -38599,17 +38655,17 @@ Query OK, 0 rows affected (0.00 sec)
 </li>
 </ol>
 <h4 aria-level="6" id="openid-connect-authentication-step-1-create-the-anonymous-handshake-account">Step 1. Create the anonymous handshake account<a class="headerlink" href="#openid-connect-authentication-step-1-create-the-anonymous-handshake-account" title="Permanent link">&para;</a></h4>
-<div class="language-sql highlight" id="openid-connect-authentication-__highlight_32"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">''</span><span class="o">@</span><span class="s1">''</span>
+<div class="language-sql highlight" id="openid-connect-authentication-__highlight_33"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">''</span><span class="o">@</span><span class="s1">''</span>
 <span class="w">  </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="s1">'auth_openid_connect'</span>
 <span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="s1">'{"identity_provider": "my-keycloak"}'</span><span class="p">;</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_33"><pre><span></span><code>Query OK, 0 rows affected (0.01 sec)
+<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_34"><pre><span></span><code>Query OK, 0 rows affected (0.01 sec)
 </code></pre></div>
 </details>
 <h4 aria-level="6" id="openid-connect-authentication-step-2-and-3-create-target-accounts-and-grant-proxy_1">Step 2 and 3. Create target accounts and grant PROXY<a class="headerlink" href="#openid-connect-authentication-step-2-and-3-create-target-accounts-and-grant-proxy_1" title="Permanent link">&para;</a></h4>
-<div class="language-sql highlight" id="openid-connect-authentication-__highlight_34"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'/accounting'</span><span class="o">@</span><span class="s1">'%'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="s1">'mysql_no_login'</span><span class="p">;</span>
+<div class="language-sql highlight" id="openid-connect-authentication-__highlight_35"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'/accounting'</span><span class="o">@</span><span class="s1">'%'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="s1">'mysql_no_login'</span><span class="p">;</span>
 <span class="k">GRANT</span><span class="w"> </span><span class="n">PROXY</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="s1">'/accounting'</span><span class="o">@</span><span class="s1">'%'</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">''</span><span class="o">@</span><span class="s1">''</span><span class="p">;</span>
 
 <span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'/marketing'</span><span class="o">@</span><span class="s1">'%'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="s1">'mysql_no_login'</span><span class="p">;</span>
@@ -38617,7 +38673,7 @@ Query OK, 0 rows affected (0.00 sec)
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_35"><pre><span></span><code>Query OK, 0 rows affected (0.01 sec)
+<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_36"><pre><span></span><code>Query OK, 0 rows affected (0.01 sec)
 Query OK, 0 rows affected (0.00 sec)
 Query OK, 0 rows affected (0.01 sec)
 Query OK, 0 rows affected (0.00 sec)
@@ -38627,15 +38683,15 @@ Query OK, 0 rows affected (0.00 sec)
 <p>Grant privileges on the target accounts with <code>GRANT</code>. Use the same process as for any other MySQL account.</p>
 <h4 aria-level="6" id="openid-connect-authentication-connect-and-verify_1">Connect and verify<a class="headerlink" href="#openid-connect-authentication-connect-and-verify_1" title="Permanent link">&para;</a></h4>
 <p>Connect with any handshake username. The first group in the token selects the proxied target:</p>
-<div class="language-bash highlight" id="openid-connect-authentication-__highlight_36"><pre><span></span><code>mysql<span class="w"> </span>-u<span class="w"> </span>anyname<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight" id="openid-connect-authentication-__highlight_37"><pre><span></span><code>mysql<span class="w"> </span>-u<span class="w"> </span>anyname<span class="w"> </span><span class="se">\</span>
 <span class="w">      </span>--authentication-openid-connect-client-id-token-file<span class="o">=</span>id_token.jwt
 </code></pre></div>
 <p>Verify the proxied session:</p>
-<div class="language-sql highlight" id="openid-connect-authentication-__highlight_37"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">USER</span><span class="p">(),</span><span class="w"> </span><span class="k">CURRENT_USER</span><span class="p">();</span>
+<div class="language-sql highlight" id="openid-connect-authentication-__highlight_38"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">USER</span><span class="p">(),</span><span class="w"> </span><span class="k">CURRENT_USER</span><span class="p">();</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_38"><pre><span></span><code>+-------------------+----------------+
+<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_39"><pre><span></span><code>+-------------------+----------------+
 | USER()            | CURRENT_USER() |
 +-------------------+----------------+
 | anyname@localhost | /marketing@%   |
@@ -38662,11 +38718,11 @@ Query OK, 0 rows affected (0.00 sec)
 </ul>
 <p>Schedule the UDF when your IDP rotates keys on a fixed schedule. See <a href="#openid-connect-authentication-schedule-periodic-refresh">Schedule periodic refresh</a> for an event-based example.</p>
 <p>Call the UDF without arguments to refresh keys for every configured IDP that has a <code>jwks-url</code>:</p>
-<div class="language-sql highlight" id="openid-connect-authentication-__highlight_39"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">update_jwks</span><span class="p">();</span>
+<div class="language-sql highlight" id="openid-connect-authentication-__highlight_40"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">update_jwks</span><span class="p">();</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_40"><pre><span></span><code>+---------------+
+<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_41"><pre><span></span><code>+---------------+
 | update_jwks() |
 +---------------+
 |             1 |
@@ -38675,11 +38731,11 @@ Query OK, 0 rows affected (0.00 sec)
 </code></pre></div>
 </details>
 <p>Call the UDF with one string argument to refresh a single IDP:</p>
-<div class="language-sql highlight" id="openid-connect-authentication-__highlight_41"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">update_jwks</span><span class="p">(</span><span class="s1">'my-keycloak'</span><span class="p">);</span>
+<div class="language-sql highlight" id="openid-connect-authentication-__highlight_42"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">update_jwks</span><span class="p">(</span><span class="s1">'my-keycloak'</span><span class="p">);</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_42"><pre><span></span><code>+-----------------------------+
+<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_43"><pre><span></span><code>+-----------------------------+
 | update_jwks('my-keycloak')  |
 +-----------------------------+
 |                           1 |
@@ -38713,21 +38769,21 @@ Query OK, 0 rows affected (0.00 sec)
 <h3 aria-level="5" id="openid-connect-authentication-schedule-periodic-refresh">Schedule periodic refresh<a class="headerlink" href="#openid-connect-authentication-schedule-periodic-refresh" title="Permanent link">&para;</a></h3>
 <p>Schedule the UDF to match the key rotation policy of the IDP. A MySQL event runs inside the server and needs no external tools. You can also use external tools such as <code>cron</code> or a Kubernetes CronJob.</p>
 <p>The following event refreshes keys for every configured IDP once per hour:</p>
-<div class="language-sql highlight" id="openid-connect-authentication-__highlight_43"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="n">EVENT</span><span class="w"> </span><span class="n">update_oidc_keys</span>
+<div class="language-sql highlight" id="openid-connect-authentication-__highlight_44"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="n">EVENT</span><span class="w"> </span><span class="n">update_oidc_keys</span>
 <span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">SCHEDULE</span><span class="w"> </span><span class="k">EVERY</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">HOUR</span>
 <span class="w">  </span><span class="k">DO</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="n">update_jwks</span><span class="p">();</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_44"><pre><span></span><code>Query OK, 0 rows affected (0.00 sec)
+<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_45"><pre><span></span><code>Query OK, 0 rows affected (0.00 sec)
 </code></pre></div>
 </details>
 <p>The event scheduler must run for the event to fire. Check and enable the scheduler at runtime:</p>
-<div class="language-sql highlight" id="openid-connect-authentication-__highlight_45"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'event_scheduler'</span><span class="p">;</span>
+<div class="language-sql highlight" id="openid-connect-authentication-__highlight_46"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'event_scheduler'</span><span class="p">;</span>
 <span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">event_scheduler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
 </code></pre></div>
 <p>To enable the scheduler on every server start, set the variable in <code>my.cnf</code>:</p>
-<div class="language-text highlight" id="openid-connect-authentication-__highlight_46"><pre><span></span><code>[mysqld]
+<div class="language-text highlight" id="openid-connect-authentication-__highlight_47"><pre><span></span><code>[mysqld]
 event_scheduler=ON
 </code></pre></div>
 <p>The account that runs <code>CREATE EVENT</code> requires the <code>EVENT</code> privilege on the schema that holds the event.</p>
@@ -38747,12 +38803,12 @@ event_scheduler=ON
 </li>
 </ul>
 <p>The variables must reach mysqld, not the interactive shell that the DBA uses. On systemd systems, set the variables in the service unit:</p>
-<div class="language-ini highlight" id="openid-connect-authentication-__highlight_47"><pre><span></span><code><span class="k">[Service]</span>
+<div class="language-ini highlight" id="openid-connect-authentication-__highlight_48"><pre><span></span><code><span class="k">[Service]</span>
 <span class="na">Environment</span><span class="o">=</span><span class="s">"https_proxy=http://proxy.example.com:8080"</span>
 <span class="na">Environment</span><span class="o">=</span><span class="s">"no_proxy=keycloak.internal,.example.lan,127.0.0.1"</span>
 </code></pre></div>
 <p>After editing the unit, reload systemd and restart mysqld:</p>
-<div class="language-bash highlight" id="openid-connect-authentication-__highlight_48"><pre><span></span><code>systemctl<span class="w"> </span>daemon-reload
+<div class="language-bash highlight" id="openid-connect-authentication-__highlight_49"><pre><span></span><code>systemctl<span class="w"> </span>daemon-reload
 systemctl<span class="w"> </span>restart<span class="w"> </span>mysql
 </code></pre></div>
 <div class="admonition warning">
@@ -38766,27 +38822,27 @@ systemctl<span class="w"> </span>restart<span class="w"> </span>mysql
 <p>Drop every UDF that depends on the plugin before you uninstall the plugin. When <code>UNINSTALL PLUGIN</code> runs while a UDF still references the library, a stale function definition remains. Drop scheduled events that call the UDF as well.</p>
 </div>
 <p>If you scheduled a refresh event, drop it first:</p>
-<div class="language-sql highlight" id="openid-connect-authentication-__highlight_49"><pre><span></span><code><span class="k">DROP</span><span class="w"> </span><span class="n">EVENT</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">update_oidc_keys</span><span class="p">;</span>
+<div class="language-sql highlight" id="openid-connect-authentication-__highlight_50"><pre><span></span><code><span class="k">DROP</span><span class="w"> </span><span class="n">EVENT</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">update_oidc_keys</span><span class="p">;</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_50"><pre><span></span><code>Query OK, 0 rows affected (0.00 sec)
+<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_51"><pre><span></span><code>Query OK, 0 rows affected (0.00 sec)
 </code></pre></div>
 </details>
 <p>Drop the UDF:</p>
-<div class="language-sql highlight" id="openid-connect-authentication-__highlight_51"><pre><span></span><code><span class="k">DROP</span><span class="w"> </span><span class="k">FUNCTION</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">update_jwks</span><span class="p">;</span>
+<div class="language-sql highlight" id="openid-connect-authentication-__highlight_52"><pre><span></span><code><span class="k">DROP</span><span class="w"> </span><span class="k">FUNCTION</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">update_jwks</span><span class="p">;</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_52"><pre><span></span><code>Query OK, 0 rows affected (0.00 sec)
+<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_53"><pre><span></span><code>Query OK, 0 rows affected (0.00 sec)
 </code></pre></div>
 </details>
 <p>Uninstall the plugin:</p>
-<div class="language-sql highlight" id="openid-connect-authentication-__highlight_53"><pre><span></span><code><span class="n">UNINSTALL</span><span class="w"> </span><span class="n">PLUGIN</span><span class="w"> </span><span class="n">auth_openid_connect</span><span class="p">;</span>
+<div class="language-sql highlight" id="openid-connect-authentication-__highlight_54"><pre><span></span><code><span class="n">UNINSTALL</span><span class="w"> </span><span class="n">PLUGIN</span><span class="w"> </span><span class="n">auth_openid_connect</span><span class="p">;</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_54"><pre><span></span><code>Query OK, 0 rows affected (0.00 sec)
+<div class="language-text no-copy highlight" id="openid-connect-authentication-__highlight_55"><pre><span></span><code>Query OK, 0 rows affected (0.00 sec)
 </code></pre></div>
 </details>
 <h2 aria-level="4" id="openid-connect-authentication-system-variable-reference">System variable reference<a class="headerlink" href="#openid-connect-authentication-system-variable-reference" title="Permanent link">&para;</a></h2>
@@ -38907,6 +38963,11 @@ systemctl<span class="w"> </span>restart<span class="w"> </span>mysql
 <td><code>user is not a member of the required group</code> in the server log</td>
 <td>Named-group proxy account and token <code>groups</code> claim do not match</td>
 <td>Verify group membership at the IDP or connect with a different handshake account</td>
+</tr>
+<tr>
+<td><code>both user and group specified in IDENTIFIED AS, only one is allowed.</code> in the server log</td>
+<td>Starting with Percona Server for MySQL 9.7.4-4, the account <code>IDENTIFIED ... AS</code> JSON contains both <code>user</code> and <code>group</code>.</td>
+<td>Remove one field with <code>ALTER USER</code>. Keep <code>user</code> for direct authentication, or keep <code>group</code> for named-group proxying.</td>
 </tr>
 </tbody>
 </table></section><section class="print-page" id="quickstart-openid-connect" heading-number="13.6.2"><h1 aria-level="3" id="quickstart-openid-connect-get-started-with-openid-connect-authentication">Get started with OpenID Connect authentication<a class="headerlink" href="#quickstart-openid-connect-get-started-with-openid-connect-authentication" title="Permanent link">&para;</a></h1>
