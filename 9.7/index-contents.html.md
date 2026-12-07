@@ -177,6 +177,7 @@
 - [Secure Percona Server for MySQL with SELinux](https://docs.percona.com/percona-server/9.7/selinux.md)
 - [SELECT statement](https://docs.percona.com/percona-server/9.7/select.md)
 - [SELinux contexts and labels](https://docs.percona.com/percona-server/9.7/selinux-contexts.md)
+- [SHOW ENGINE ROCKSDB TRANSACTION STATUS](https://docs.percona.com/percona-server/9.7/myrocks-transaction-status.md)
 - [Show storage engines](https://docs.percona.com/percona-server/9.7/show-engines.md)
 - [Slow query log](https://docs.percona.com/percona-server/9.7/slow-extended.md)
 - [Slow query log rotation and expiration](https://docs.percona.com/percona-server/9.7/slowlog-rotation.md)

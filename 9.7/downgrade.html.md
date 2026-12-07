@@ -59,6 +59,12 @@ The following table lists the risks of downgrading.
 | Performance     | Downgrading can reduce performance.                                                                                   |
 | Security        | Older versions lack security updates available in upgraded versions, which can increase exposure.                     |
 
+## MyRocks downgrade
+
+MyRocks 9.7.4-1 has additional downgrade steps.
+
+See [Downgrade to MyRocks 9.3.1](https://docs.percona.com/percona-server/9.7/myrocks-added-features.md#downgrade-to-myrocks-931).
+
 ## Further reading
 
 The following Percona Server for MySQL pages cover related topics:

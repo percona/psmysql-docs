@@ -9411,6 +9411,8 @@
       
         
       
+        
+      
     
     
     
@@ -9521,7 +9523,7 @@
   <span class="md-ellipsis">
     
   
-    Updated supported features
+    Macro Syntax Error
   
 
     
@@ -9662,6 +9664,34 @@
     
   
     MyRocks status variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="myrocks-transaction-status.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SHOW ENGINE ROCKSDB TRANSACTION STATUS
   
 
     
@@ -27982,6 +28012,9 @@ mysqld_safe<span class="w"> </span>--user<span class="o">=</span>mysql<span clas
 </tr>
 </tbody>
 </table>
+<h2 aria-level="3" id="downgrade-myrocks-downgrade">MyRocks downgrade<a class="headerlink" href="#downgrade-myrocks-downgrade" title="Permanent link">&para;</a></h2>
+<p>MyRocks 9.7.4-1 has additional downgrade steps.</p>
+<p>See <a href="#myrocks-added-features-downgrade-to-myrocks-931">Downgrade to MyRocks 9.3.1</a>.</p>
 <h2 aria-level="3" id="downgrade-further-reading">Further reading<a class="headerlink" href="#downgrade-further-reading" title="Permanent link">&para;</a></h2>
 <p>The following Percona Server for MySQL pages cover related topics:</p>
 <ul>
@@ -33900,7 +33933,11 @@ the storage engine is using the reverse order column for a primary key.</p>
 <p><strong>mysqldump</strong> detects when MyRocks is installed and available.
 If there is a session variable named
 <code>rocksdb_skip_fill_cache</code>, <strong>mysqldump</strong> sets the variable to <strong>1</strong>.</p>
-<p><strong>mysqldump</strong> automatically enables <code>rocksdb_bulk_load</code> if the the target server supports the variable.</p></section><section class="print-page" id="start-transaction-with-consistent-snapshot" heading-number="12.4"><h1 aria-level="2" id="start-transaction-with-consistent-snapshot-start-transaction-with-consistent-snapshot">Start transaction with consistent snapshot<a class="headerlink" href="#start-transaction-with-consistent-snapshot-start-transaction-with-consistent-snapshot" title="Permanent link">&para;</a></h1>
+<p><strong>mysqldump</strong> automatically enables <code>rocksdb_bulk_load</code> if the the target server supports the variable.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, <code>mysqldump</code> restores <code>rocksdb_bulk_load</code> at the end of the dump.</p>
+<p><code>mysqldump</code> restores the value from before the dump.</p>
+<p>Previously the end of the dump referred to variables that were never set.</p>
+<p>The bulk load of the last MyRocks table stayed open until the restoring session disconnected.</p></section><section class="print-page" id="start-transaction-with-consistent-snapshot" heading-number="12.4"><h1 aria-level="2" id="start-transaction-with-consistent-snapshot-start-transaction-with-consistent-snapshot">Start transaction with consistent snapshot<a class="headerlink" href="#start-transaction-with-consistent-snapshot-start-transaction-with-consistent-snapshot" title="Permanent link">&para;</a></h1>
 <p>Percona Server for MySQL has ported MariaDB <a href="https://mariadb.com/docs/server/ha-and-performance/standard-replication/enhancements-for-start-transaction-with-consistent-snapshot/">enhancement <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> for <code>START TRANSACTION WITH CONSISTENT SNAPSHOTS</code> feature to the group commit implementation. This enhancement makes binary log positions consistent with InnoDB transaction snapshots.</p>
 <p>This feature obtains logical backups with correct positions without running a <code>FLUSH TABLES WITH READ LOCK</code>. Binary log position can be obtained by two newly implemented status variables: <a href="#start-transaction-with-consistent-snapshot-binlog_snapshot_file">Binlog_snapshot_file</a> and <a href="#start-transaction-with-consistent-snapshot-binlog_snapshot_position">Binlog_snapshot_position</a>. After starting a transaction using the <code>START TRANSACTION WITH CONSISTENT SNAPSHOT</code>, these two variables provide you with the binlog position that corresponds to the state of the database when the consistent snapshot is created and ignores which other transactions have been committed since the snapshot was created.</p>
 <h2 aria-level="3" id="start-transaction-with-consistent-snapshot-snapshot-cloning">Snapshot cloning<a class="headerlink" href="#start-transaction-with-consistent-snapshot-snapshot-cloning" title="Permanent link">&para;</a></h2>
@@ -51213,16 +51250,14 @@ engines, if your workload uses fast storage, such as SSD:</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
 <p>The latest MyRocks storage engine is based on recent RocksDB source code, with minor modifications applied by Percona.</p>
+<p>Percona Server for MySQL 9.7.4-4 bundles RocksDB 9.7.4.</p>
+<p>The previous bundle was RocksDB 9.3.1.</p>
+<p><a href="#myrocks-added-features-rocksdb-940-to-974">RocksDB 9.4.0 to 9.7.4</a> lists the user-visible RocksDB changes.</p>
+<p><a href="#myrocks-added-features-downgrade-to-myrocks-931">Downgrade to MyRocks 9.3.1</a> lists the downgrade steps.</p>
 <p>To check the RocksDB version currently used by MyRocks, run the following command:</p>
 <div class="language-bash highlight" data-prompt="$"><pre><span></span><code>$<span class="w"> </span>head<span class="w"> </span>storage/rocksdb/rocksdb/HISTORY.md
 </code></pre></div>
-<details class="example">
-<summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="myrocks-index-__highlight_1"><pre><span></span><code>...
-## 8.5.1 (08/31/2023)
-...
-</code></pre></div>
-</details>
+<p>The first version heading in <code>HISTORY.md</code> is the bundled RocksDB version.</p>
 </div>
 <p><a href="#install-myrocks">Percona MyRocks Installation Guide</a></p>
 <p><a href="#myrocks-limitations">MyRocks Limitations</a></p>
@@ -51230,6 +51265,7 @@ engines, if your workload uses fast storage, such as SSD:</p>
 <p><a href="myrocks-column-families.html"><em>MyRocks</em> Column Families</a></p>
 <p><a href="#myrocks-server-variables">MyRocks Server Variables</a></p>
 <p><a href="#myrocks-information-schema-tables">MyRocks Information Schema Tables</a></p>
+<p><a href="#myrocks-transaction-status">SHOW ENGINE ROCKSDB TRANSACTION STATUS</a></p>
 <p><a href="performance-schema-myrocks-changes.html">Performance Schema MyRocks changes</a></p></section><section class="print-page" id="install-myrocks" heading-number="17.2.2"><h1 aria-level="3" id="install-myrocks-percona-myrocks-installation-guide">Percona MyRocks installation guide<a class="headerlink" href="#install-myrocks-percona-myrocks-installation-guide" title="Permanent link">&para;</a></h1>
 <p>Percona MyRocks is distributed as a separate package that can be enabled as a
 plugin for Percona Server for MySQL 9.7 and later versions.</p>
@@ -51397,30 +51433,11 @@ and restart <em>Percona Server for MySQL</em>.</p>
 <span class="n">UNINSTALL</span><span class="w"> </span><span class="n">PLUGIN</span><span class="w"> </span><span class="n">ROCKSDB_LOCKS</span><span class="p">;</span>
 <span class="n">UNINSTALL</span><span class="w"> </span><span class="n">PLUGIN</span><span class="w"> </span><span class="n">ROCKSDB_TRX</span><span class="p">;</span>
 <span class="n">UNINSTALL</span><span class="w"> </span><span class="n">PLUGIN</span><span class="w"> </span><span class="n">ROCKSDB_DEADLOCK</span><span class="p">;</span>
-</code></pre></div></section><section class="print-page" id="myrocks-added-features" heading-number="17.2.3"><h1 aria-level="3" id="myrocks-added-features-updated-supported-features">Updated supported features<a class="headerlink" href="#myrocks-added-features-updated-supported-features" title="Permanent link">&para;</a></h1>
-<p>The following is a list of the latest supported features:</p>
-<ul>
-<li>
-<p>Percona Server for MySQLsupports <code>SELECT FOR UPDATE SKIP LOCKED/NOWAIT</code>. The transaction isolation level must be <code>READ COMMITTED</code>.</p>
-</li>
-<li>
-<p>Percona Server for MySQL adds the ability to cancel ongoing manual compactions. The cancel methods are the following:</p>
-<ul>
-<li>
-<p>Using either Control+C (from a session) or KILL (from another session) for client sessions running manual compactions by <code>SET GLOBAL rocksdb_compact_cf (variable)</code>.</p>
-</li>
-<li>
-<p>Using a global variable <code>rocksdb_cancel_manual_compactions</code> to cancel all ongoing manual compactions.</p>
-</li>
-</ul>
-</li>
-<li>
-<p>Percona Server for MySQL adds supported for <a href="https://dev.mysql.com/doc/refman/9.7/en/create-table-generated-columns.html">Generated Columns <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> and index are supported.</p>
-</li>
-<li>
-<p>Percona Server for MySQL adds support for <a href="https://dev.mysql.com/doc/refman/9.7/en/data-type-defaults.html">explicit DEFAULT value expressions <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. </p>
-</li>
-</ul></section><section class="print-page" id="myrocks-limitations" heading-number="17.2.4"><h1 aria-level="3" id="myrocks-limitations-myrocks-limitations">MyRocks limitations<a class="headerlink" href="#myrocks-limitations-myrocks-limitations" title="Permanent link">&para;</a></h1>
+</code></pre></div></section><section class="print-page" id="myrocks-added-features" heading-number="17.2.3"><h1 aria-level="3" id="myrocks-added-features-macro-syntax-error"><em>Macro Syntax Error</em><a class="headerlink" href="#myrocks-added-features-macro-syntax-error" title="Permanent link">&para;</a></h1>
+<p><em>File</em>: <code>myrocks-added-features.md</code></p>
+<p><em>Line 85 in Markdown file:</em> <strong>Missing end of comment tag</strong>
+<div class="language-markdown highlight" id="myrocks-added-features-__highlight_1"><pre><span></span><code><span class="gu">## RocksDB 9.4.0 to 9.7.4 {#rocksdb-940-to-974}</span>
+</code></pre></div></p></section><section class="print-page" id="myrocks-limitations" heading-number="17.2.4"><h1 aria-level="3" id="myrocks-limitations-myrocks-limitations">MyRocks limitations<a class="headerlink" href="#myrocks-limitations-myrocks-limitations" title="Permanent link">&para;</a></h1>
 <h2 aria-level="4" id="myrocks-limitations-online-ddl-limitations">Online DDL limitations<a class="headerlink" href="#myrocks-limitations-online-ddl-limitations" title="Permanent link">&para;</a></h2>
 <p>MyRocks has limited support for <a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-online-ddl.html">Online DDL operations <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> due to the lack of <a href="#glossary-atomic-ddl-data-definition-language">atomic DDL</a>. As a result the schema changes are more restricted compared to InnoDB.</p>
 <h3 aria-level="5" id="myrocks-limitations-traditional-myrocks-ddl-behavior">Traditional MyRocks DDL behavior<a class="headerlink" href="#myrocks-limitations-traditional-myrocks-ddl-behavior" title="Permanent link">&para;</a></h3>
@@ -51500,6 +51517,7 @@ These operations does not require a full table rebuild. However, operations that
 <li>When the variable is <code>ON</code> but <code>ALGORITHM=INSTANT</code> is omitted, MyRocks falls back to the default (non‑instant) algorithm.</li>
 <li>When the variable is <code>OFF</code>, any <code>ALTER TABLE … ALGORITHM=INSTANT</code> statement fails with an error.</li>
 </ul>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. A failed in-place <code>ALTER TABLE ... ADD INDEX</code> no longer leaves its sorted keys in the session. Previously, the next in-place index creation in the same session failed or, when it created several indexes, could leave one of them empty.</p>
 <h2 aria-level="4" id="myrocks-limitations-unsupported-innodb-features-in-myrocks">Unsupported InnoDB features in MyRocks<a class="headerlink" href="#myrocks-limitations-unsupported-innodb-features-in-myrocks" title="Permanent link">&para;</a></h2>
 <ul>
 <li>
@@ -51521,7 +51539,7 @@ These operations does not require a full table rebuild. However, operations that
 <p><a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-fulltext-index.html">Fulltext indexes <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></p>
 </li>
 <li>
-<p><a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-locking.html#innodb-gap-locks">Gap locks <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></p>
+<p><a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-locking.html#innodb-gap-locks">Gap locks <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. MyRocks does not take gap locks. <a href="#myrocks-server-variables-rocksdb_gap_lock_raise_error"><code>rocksdb_gap_lock_raise_error</code></a> controls queries that would need one. See <a href="#myrocks-gap-locks-detection">Gap locks detection</a>.</p>
 </li>
 <li>
 <p><a href="https://dev.mysql.com/doc/refman/9.7/en/group-replication.html">Group Replication <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></p>
@@ -52221,6 +52239,7 @@ client operation.</p>
 </table>
 <h2 aria-level="4" id="myrocks-information-schema-tables-rocksdb_deadlock">ROCKSDB_DEADLOCK<a class="headerlink" href="#myrocks-information-schema-tables-rocksdb_deadlock" title="Permanent link">&para;</a></h2>
 <p>This table records information about deadlocks.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. Queries of this table no longer walk the list of all transactions. The result is unchanged. The change is performance only.</p>
 <h3 aria-level="5" id="myrocks-information-schema-tables-columns_13">Columns<a class="headerlink" href="#myrocks-information-schema-tables-columns_13" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -52263,7 +52282,66 @@ client operation.</p>
 <td>bigint(8)</td>
 </tr>
 </tbody>
-</table></section><section class="print-page" id="myrocks-server-variables" heading-number="17.2.7"><h1 aria-level="3" id="myrocks-server-variables-myrocks-server-variables">MyRocks server variables<a class="headerlink" href="#myrocks-server-variables-myrocks-server-variables" title="Permanent link">&para;</a></h1>
+</table>
+<h2 aria-level="4" id="myrocks-information-schema-tables-rocksdb_bulk_load_history">ROCKSDB_BULK_LOAD_HISTORY<a class="headerlink" href="#myrocks-information-schema-tables-rocksdb_bulk_load_history" title="Permanent link">&para;</a></h2>
+<p>Added in Percona Server for MySQL 9.7.4-4, the <code>INFORMATION_SCHEMA</code> table <code>ROCKSDB_BULK_LOAD_HISTORY</code> was added.</p>
+<p>The table lists active bulk load sessions and the last <a href="#myrocks-server-variables-rocksdb_bulk_load_history_size"><code>rocksdb_bulk_load_history_size</code></a> completed sessions, in the order the sessions started.</p>
+<h3 aria-level="5" id="myrocks-information-schema-tables-columns_14">Columns<a class="headerlink" href="#myrocks-information-schema-tables-columns_14" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SESSION_ID</code></td>
+<td>Identifier of the bulk load session, for example <code>sys-12</code>.</td>
+</tr>
+<tr>
+<td><code>TYPE</code></td>
+<td><code>SST_FILE_WRITER</code> for a bulk load. <code>DDL</code> for an <code>ALTER TABLE</code>, <code>DROP TABLE</code>, <code>RENAME TABLE</code>, or <code>TRUNCATE TABLE</code>, recorded to keep DDL and bulk loads apart.</td>
+</tr>
+<tr>
+<td><code>STATUS</code></td>
+<td><code>ACTIVE</code>, <code>COMPLETED</code>, <code>FAILED</code>, or <code>ABORTED</code>. <code>ABORTED</code> means the connection closed during the load.</td>
+</tr>
+<tr>
+<td><code>RETURN_CODE</code></td>
+<td>Error code the session finished with. <code>0</code> on success.</td>
+</tr>
+<tr>
+<td><code>TABLE_COUNT</code></td>
+<td>Number of tables loaded in the session.</td>
+</tr>
+<tr>
+<td><code>TABLES</code></td>
+<td>Comma-separated list of <code>db.table</code> names.</td>
+</tr>
+<tr>
+<td><code>SST_FILES</code></td>
+<td>Number of SST files ingested.</td>
+</tr>
+<tr>
+<td><code>CREATED_TIME</code></td>
+<td>When the session started.</td>
+</tr>
+<tr>
+<td><code>COMPLETED_TIME</code></td>
+<td>When the session finished. <code>NULL</code> while the session is active.</td>
+</tr>
+</tbody>
+</table>
+<div class="language-sql highlight" id="myrocks-information-schema-tables-__highlight_1"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">TYPE</span><span class="p">,</span><span class="w"> </span><span class="n">STATUS</span><span class="p">,</span><span class="w"> </span><span class="n">RETURN_CODE</span><span class="p">,</span><span class="w"> </span><span class="n">TABLE_COUNT</span><span class="p">,</span><span class="w"> </span><span class="n">TABLES</span><span class="p">,</span><span class="w"> </span><span class="n">SST_FILES</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">rocksdb_bulk_load_history</span><span class="p">;</span>
+</code></pre></div>
+<details class="example">
+<summary>Expected output</summary>
+<div class="language-text no-copy highlight" id="myrocks-information-schema-tables-__highlight_2"><pre><span></span><code>TYPE            STATUS     RETURN_CODE TABLE_COUNT TABLES                   SST_FILES
+SST_FILE_WRITER COMPLETED  0           3           test.t1,test.t2,test.t3  6
+</code></pre></div>
+</details></section><section class="print-page" id="myrocks-server-variables" heading-number="17.2.7"><h1 aria-level="3" id="myrocks-server-variables-myrocks-server-variables">MyRocks server variables<a class="headerlink" href="#myrocks-server-variables-myrocks-server-variables" title="Permanent link">&para;</a></h1>
 <p>The MyRocks server variables expose configuration of the underlying RocksDB engine. There several ways to set these variables:</p>
 <ul>
 <li>
@@ -52356,6 +52434,9 @@ client operation.</p>
 </tr>
 <tr>
 <td><a href="#myrocks-server-variables-rocksdb_bulk_load_fail_if_not_bottommost_level"><code>rocksdb_bulk_load_fail_if_not_bottommost_level</code></a></td>
+</tr>
+<tr>
+<td><a href="#myrocks-server-variables-rocksdb_bulk_load_history_size"><code>rocksdb_bulk_load_history_size</code></a></td>
 </tr>
 <tr>
 <td><a href="#myrocks-server-variables-rocksdb_bulk_load_partial_index"><code>rocksdb_bulk_load_partial_index</code></a></td>
@@ -52502,6 +52583,9 @@ client operation.</p>
 <td><a href="#myrocks-server-variables-rocksdb_disable_instant_ddl"><code>rocksdb_disable_instant_ddl</code></a></td>
 </tr>
 <tr>
+<td><a href="#myrocks-server-variables-rocksdb_enable_autoinc_compat_mode"><code>rocksdb_enable_autoinc_compat_mode</code></a></td>
+</tr>
+<tr>
 <td><a href="#myrocks-server-variables-rocksdb_enable_bulk_load_api"><code>rocksdb_enable_bulk_load_api</code></a></td>
 </tr>
 <tr>
@@ -52556,6 +52640,9 @@ client operation.</p>
 <td><a href="#myrocks-server-variables-rocksdb_error_on_suboptimal_collation"><code>rocksdb_error_on_suboptimal_collation</code></a></td>
 </tr>
 <tr>
+<td><a href="#myrocks-server-variables-rocksdb_fault_injection_options"><code>rocksdb_fault_injection_options</code></a></td>
+</tr>
+<tr>
 <td><a href="#myrocks-server-variables-rocksdb_file_checksums"><code>rocksdb_file_checksums</code></a></td>
 </tr>
 <tr>
@@ -52578,6 +52665,9 @@ client operation.</p>
 </tr>
 <tr>
 <td><a href="#myrocks-server-variables-rocksdb_force_index_records_in_range"><code>rocksdb_force_index_records_in_range</code></a></td>
+</tr>
+<tr>
+<td><a href="#myrocks-server-variables-rocksdb_gap_lock_raise_error"><code>rocksdb_gap_lock_raise_error</code></a></td>
 </tr>
 <tr>
 <td><a href="#myrocks-server-variables-rocksdb_hash_index_allow_collision"><code>rocksdb_hash_index_allow_collision</code></a></td>
@@ -52670,6 +52760,9 @@ client operation.</p>
 <td><a href="#myrocks-server-variables-rocksdb_max_total_wal_size"><code>rocksdb_max_total_wal_size</code></a></td>
 </tr>
 <tr>
+<td><a href="#myrocks-server-variables-rocksdb_max_trash_db_ratio_pct"><code>rocksdb_max_trash_db_ratio_pct</code></a></td>
+</tr>
+<tr>
 <td><a href="#myrocks-server-variables-rocksdb_merge_buf_size"><code>rocksdb_merge_buf_size</code></a></td>
 </tr>
 <tr>
@@ -52736,6 +52829,9 @@ client operation.</p>
 <td><a href="#myrocks-server-variables-rocksdb_records_in_range"><code>rocksdb_records_in_range</code></a></td>
 </tr>
 <tr>
+<td><a href="#myrocks-server-variables-rocksdb_records_in_range_dive_threshold"><code>rocksdb_records_in_range_dive_threshold</code></a></td>
+</tr>
+<tr>
 <td><a href="#myrocks-server-variables-rocksdb_reset_stats"><code>rocksdb_reset_stats</code></a></td>
 </tr>
 <tr>
@@ -52755,6 +52851,9 @@ client operation.</p>
 </tr>
 <tr>
 <td><a href="#myrocks-server-variables-rocksdb_skip_bloom_filter_on_read"><code>rocksdb_skip_bloom_filter_on_read</code></a></td>
+</tr>
+<tr>
+<td><a href="#myrocks-server-variables-rocksdb_skip_bulk_load_notify_ddl"><code>rocksdb_skip_bulk_load_notify_ddl</code></a></td>
 </tr>
 <tr>
 <td><a href="#myrocks-server-variables-rocksdb_skip_fill_cache"><code>rocksdb_skip_fill_cache</code></a></td>
@@ -52878,6 +52977,9 @@ client operation.</p>
 </tr>
 <tr>
 <td><a href="#myrocks-server-variables-rocksdb_write_batch_max_bytes"><code>rocksdb_write_batch_max_bytes</code></a></td>
+</tr>
+<tr>
+<td><a href="#myrocks-server-variables-rocksdb_write_batch_mem_free_threshold"><code>rocksdb_write_batch_mem_free_threshold</code></a></td>
 </tr>
 <tr>
 <td><a href="#myrocks-server-variables-rocksdb_write_disable_wal"><code>rocksdb_write_disable_wal</code></a></td>
@@ -53025,6 +53127,7 @@ If you enable this, make sure that rocksdb_use_direct_reads is disabled.</p>
 </table>
 <p>Specifies whether to allow the OS to map a data file into memory for writes.
 Disabled by default.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. With this variable <code>ON</code> and <a href="#myrocks-server-variables-rocksdb_flush_log_at_trx_commit"><code>rocksdb_flush_log_at_trx_commit=0</code></a>, <code>FLUSH LOGS</code> no longer fails. See <a href="#myrocks-server-variables-rocksdb_flush_log_at_trx_commit"><code>rocksdb_flush_log_at_trx_commit</code></a>.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_allow_to_start_after_corruption"><code>rocksdb_allow_to_start_after_corruption</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_allow_to_start_after_corruption" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -53460,6 +53563,18 @@ Disabled by default.
 Enable this only if you are certain that there are no row conflicts,
 for example, when setting up a new MyRocks instance from a MySQL dump.</p>
 <p>When the <code>rocksdb_bulk_load</code> variable is enabled, it behaves as if the variable <code>rocksdb_commit_in_the_middle</code> is enabled, even if the variable <code>rocksdb_commit_in_the_middle</code> is disabled.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the behavior of this variable has changed. The changes are:</p>
+<ul>
+<li>
+<p><strong>DDL during a bulk load.</strong> <code>ALTER TABLE</code>, <code>DROP TABLE</code>, <code>RENAME TABLE</code>, and <code>TRUNCATE TABLE</code> on a table with an unfinished bulk load fail with <code>ER_LOCK_REFUSED_BY_ENGINE</code> (<code>Lock acquisition refused by storage engine</code>). The failure also occurs in the session that loads the table. A warning names the table. The warning says to finish the load with <code>SET rocksdb_bulk_load=0</code> in the session that loads the table. A bulk load fails on a table with an active <code>ALTER TABLE</code> or <code>DROP TABLE</code>. DDL on other tables is unaffected. That DDL includes tables of other storage engines. <code>ALTER TABLE ... ENABLE KEYS</code> and <code>ALTER TABLE ... DISABLE KEYS</code> are no-ops in MyRocks. A bulk load session ignores those statements. <a href="#myrocks-server-variables-rocksdb_skip_bulk_load_notify_ddl"><code>rocksdb_skip_bulk_load_notify_ddl</code></a> disables this check.</p>
+</li>
+<li>
+<p><strong>Bulk load commit.</strong> An <code>ALTER TABLE</code> that uses the copy algorithm while <code>rocksdb_bulk_load</code> is enabled commits its SST files when the <code>ALTER</code> completes. Previously those files were committed when <code>rocksdb_bulk_load</code> was set back to <code>0</code>. A regular bulk load is still committed only by <code>SET rocksdb_bulk_load = 0</code>. <code>ALTER TABLE ... ALGORITHM=COPY</code> also checks a unique key that the statement adds. The check runs with <a href="#myrocks-server-variables-rocksdb_bulk_load_enable_unique_key_check"><code>rocksdb_bulk_load_enable_unique_key_check=OFF</code></a>. The statement fails with <code>ER_DUP_ENTRY</code>. Previously the <code>ALTER TABLE</code> succeeded and left the unique index empty.</p>
+</li>
+<li>
+<p><strong>Disconnect during a bulk load.</strong> A disconnect with <code>rocksdb_bulk_load=ON</code> finishes the pending bulk load. That action matches <code>SET SESSION rocksdb_bulk_load=OFF</code>. A dump restored by the <code>mysql</code> client keeps its last table. The behavior matches earlier releases.</p>
+</li>
+</ul>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_bulk_load_allow_sk"><code>rocksdb_bulk_load_allow_sk</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_bulk_load_allow_sk" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -53592,6 +53707,11 @@ sorted by the bulkloader itself, at a performance penalty.</p>
 </table>
 <p>Controls whether the unique key constraint is checked during bulk loading.
 This setting can only be changed when bulk loading is disabled.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, <code>ALTER TABLE ... ALGORITHM=COPY</code> checks a unique key that the statement adds.</p>
+<p>The check runs while <a href="#myrocks-server-variables-rocksdb_bulk_load"><code>rocksdb_bulk_load</code></a> is enabled.</p>
+<p>The check also runs when <code>rocksdb_bulk_load_enable_unique_key_check</code> is <code>OFF</code>.</p>
+<p>The statement fails with <code>ER_DUP_ENTRY</code>.</p>
+<p>Previously the <code>ALTER TABLE</code> succeeded and left the unique index empty.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_bulk_load_fail_if_not_bottommost_level"><code>rocksdb_bulk_load_fail_if_not_bottommost_level</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_bulk_load_fail_if_not_bottommost_level" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -53630,6 +53750,47 @@ This setting can only be changed when bulk loading is disabled.</p>
 <p class="admonition-title">Warning</p>
 <p>When <code>rocksdb_bulk_load_fail_if_not_bottommost_level</code> is disabled, it may cause severe performance impact.</p>
 </div>
+<h3 aria-level="5" id="myrocks-server-variables-rocksdb_bulk_load_history_size"><code>rocksdb_bulk_load_history_size</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_bulk_load_history_size" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command-line</td>
+<td>&ndash;rocksdb-bulk-load-history-size</td>
+</tr>
+<tr>
+<td>Dynamic</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Global</td>
+</tr>
+<tr>
+<td>Data type</td>
+<td>Numeric</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Minimum</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Maximum</td>
+<td>1024</td>
+</tr>
+</tbody>
+</table>
+<p>Added in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_bulk_load_history_size</code> variable was added.</p>
+<p>Controls how many completed bulk load sessions are kept in memory for <a href="#myrocks-information-schema-tables-rocksdb_bulk_load_history"><code>INFORMATION_SCHEMA.ROCKSDB_BULK_LOAD_HISTORY</code></a>. The table lists active sessions and this many completed sessions, in the order the sessions started.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_bulk_load_partial_index"><code>rocksdb_bulk_load_partial_index</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_bulk_load_partial_index" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -53662,6 +53823,7 @@ This setting can only be changed when bulk loading is disabled.</p>
 </tbody>
 </table>
 <p>Materializes partial index during bulk load instead of leaving the index empty.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. A failure to write an SST file while bulk loading a table with a partial index reports its error code instead of a generic error.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_bulk_load_size"><code>rocksdb_bulk_load_size</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_bulk_load_size" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -54208,6 +54370,12 @@ not.</p>
 </tbody>
 </table>
 <p>Specifies the name of the column family to compact.</p>
+<p>After an upgrade to RocksDB 9.7.4, compact each affected column family.</p>
+<p>Compact a column family that uses a prefix Bloom filter, <code>whole_key_filtering=false</code>, and partitioned filters.</p>
+<div class="language-sql highlight" id="myrocks-server-variables-__highlight_1"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">rocksdb_compact_cf</span><span class="o">=</span><span class="s1">'&lt;cf&gt;'</span><span class="p">;</span>
+</code></pre></div>
+<p>SST files written by an earlier RocksDB version can miss rows on a descending scan until compaction rewrites those files.</p>
+<p>See <a href="#myrocks-added-features-rocksdb-940-to-974">RocksDB 9.4.0 to 9.7.4</a>.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_compact_lzero_now"><code>rocksdb_compact_lzero_now</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_compact_lzero_now" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -54541,6 +54709,7 @@ The maximum value is <code>UINT64_MAX (0xffffffffffffffff)</code>.</p>
 </li>
 </ul>
 <p>The default value is <code>ERROR</code> that means the query fails with the error <code>HA_ERR_ROCKSDB_CORRUPT_DATA</code>.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the behavior of this variable has changed. The change is that when <code>ABORT_SERVER</code> aborts the server, the error log also records the database and the query that hit the corruption.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_create_checkpoint"><code>rocksdb_create_checkpoint</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_create_checkpoint" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -54574,6 +54743,11 @@ The maximum value is <code>UINT64_MAX (0xffffffffffffffff)</code>.</p>
 </table>
 <p>Specifies the directory where MyRocks should create a checkpoint.
 Empty by default.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, a checkpoint keeps the RocksDB database ID of its source.</p>
+<p>The checkpoint does not sync the live WAL.</p>
+<p>The checkpoint contains one extra empty WAL file.</p>
+<p>The same rules apply to a checkpoint created for a clone.</p>
+<p>See <a href="#myrocks-added-features-rocksdb-940-to-974">RocksDB 9.4.0 to 9.7.4</a>.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_create_if_missing"><code>rocksdb_create_if_missing</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_create_if_missing" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -54668,11 +54842,8 @@ Disabled by default.</p>
 </tr>
 </tbody>
 </table>
-<p>When specified it will create a temporary RocksDB ‘checkpoint’ or
-‘snapshot’ in the datadir. If the session ends with an existing
-checkpoint, or if the variable is reset to another value, the checkpoint
-will get removed. This variable should be used by backup tools. Prolonged
-use or other misuse can have serious side effects to the server instance.</p>
+<p>When specified it will create a temporary RocksDB checkpoint in the data directory. The session tracks that checkpoint. <code>SET SESSION rocksdb_create_temporary_checkpoint = NULL</code> removes it, and disconnect removes it. <code>SET SESSION rocksdb_create_temporary_checkpoint = DEFAULT</code> only resets the variable and leaves the checkpoint on disk. This variable should be used by backup tools. Prolonged use or other misuse can have serious side effects to the server instance.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. <code>SET SESSION rocksdb_create_temporary_checkpoint = DEFAULT</code> left the checkpoint directory on disk and lost track of it. A following <code>SET ... = NULL</code> then did not remove it, and a following <code>SET ... = '&lt;dir&gt;'</code> created a second checkpoint.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_datadir"><code>rocksdb_datadir</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_datadir" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -54938,6 +55109,7 @@ by always overriding it with some value.</p>
 </tbody>
 </table>
 <p>Allows setting iterator bounds in RocksDB even when the query range conditions would normally enable Bloom filter usage.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the behavior of this variable has changed. The change is that the variable sets iterator bounds when a Bloom filter is in use. Before this version it did not.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_debug_ttl_ignore_pk"><code>rocksdb_debug_ttl_ignore_pk</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_debug_ttl_ignore_pk" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -55162,7 +55334,7 @@ MyRocks throughput.</p>
 <p>The default varies by MyRocks version. The default generally balances LZ4
 compression with moderate buffer sizes, such as 64 MB memtables. The default
 value is:</p>
-<div class="language-text highlight" id="myrocks-server-variables-__highlight_1"><pre><span></span><code>block_based_table_factory={cache_index_and_filter_blocks=1;filter_policy=bloomfilter:10:false;whole_key_filtering=1};level_compaction_dynamic_level_bytes=true;optimize_filters_for_hits=true;compaction_pri=kMinOverlappingRatio;compression=kLZ4Compression;bottommost_compression=kLZ4Compression;
+<div class="language-text highlight" id="myrocks-server-variables-__highlight_2"><pre><span></span><code>block_based_table_factory={cache_index_and_filter_blocks=1;filter_policy=bloomfilter:10:false;whole_key_filtering=1};level_compaction_dynamic_level_bytes=true;optimize_filters_for_hits=true;compaction_pri=kMinOverlappingRatio;compression=kLZ4Compression;bottommost_compression=kLZ4Compression;
 </code></pre></div>
 <h4 aria-level="6" id="myrocks-server-variables-breakdown-of-the-main-components">Breakdown of the main components<a class="headerlink" href="#myrocks-server-variables-breakdown-of-the-main-components" title="Permanent link">&para;</a></h4>
 <p>The default value has the following main components:</p>
@@ -55274,8 +55446,9 @@ Allowed range is from <code>0</code> to <code>18446744073709551615</code>.</p>
 </table>
 <p>Deletes the column family by name. The default value is “” , an empty string.</p>
 <p>For example:</p>
-<div class="language-text highlight" id="myrocks-server-variables-__highlight_2"><pre><span></span><code>SET @@global.ROCKSDB_DELETE_CF = 'cf_primary_key';
+<div class="language-text highlight" id="myrocks-server-variables-__highlight_3"><pre><span></span><code>SET @@global.ROCKSDB_DELETE_CF = 'cf_primary_key';
 </code></pre></div>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. <code>SET GLOBAL rocksdb_delete_cf</code> refuses the temporary-table column families <code>__tmp__</code> and <code>__tmp_system__</code>. Previously, dropping <code>__tmp_system__</code> made the next <code>CREATE TEMPORARY TABLE</code> crash the server.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_delete_obsolete_files_period_micros"><code>rocksdb_delete_obsolete_files_period_micros</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_delete_obsolete_files_period_micros" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -55381,7 +55554,92 @@ use or other misuse can have serious side effects to the server instance.</p>
 </tr>
 </tbody>
 </table>
-<p>The <code>rocksdb_disable_instant_ddl</code> variable is deprecated and will be removed in a future version. Disables Instant DDL during <code>ALTER TABLE</code> operations.</p>
+<p><strong>[Removed: 9.7.4-4]</strong> Removed in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_disable_instant_ddl</code> variable was removed. A configuration file that still sets this variable must remove it or use the <code>loose-</code> prefix, or the server fails to start.</p>
+<p>The variable had no effect and was deprecated in MyRocks 9.3.1-1. Use <a href="#myrocks-server-variables-rocksdb_enable_instant_ddl"><code>rocksdb_enable_instant_ddl</code></a> and the <code>rocksdb_enable_instant_ddl_for_*</code> variables:</p>
+<ul>
+<li>
+<p><a href="#myrocks-server-variables-rocksdb_enable_instant_ddl_for_append_column"><code>rocksdb_enable_instant_ddl_for_append_column</code></a></p>
+</li>
+<li>
+<p><a href="#myrocks-server-variables-rocksdb_enable_instant_ddl_for_column_default_changes"><code>rocksdb_enable_instant_ddl_for_column_default_changes</code></a></p>
+</li>
+<li>
+<p><a href="#myrocks-server-variables-rocksdb_enable_instant_ddl_for_drop_index_changes"><code>rocksdb_enable_instant_ddl_for_drop_index_changes</code></a></p>
+</li>
+<li>
+<p><a href="#myrocks-server-variables-rocksdb_enable_instant_ddl_for_table_comment_changes"><code>rocksdb_enable_instant_ddl_for_table_comment_changes</code></a></p>
+</li>
+</ul>
+<p>In MyRocks 9.3.1-1 the default changed from <code>ON</code> to <code>OFF</code>. Before that, the variable disabled Instant DDL during <code>ALTER TABLE</code>.</p>
+<h3 aria-level="5" id="myrocks-server-variables-rocksdb_enable_autoinc_compat_mode"><code>rocksdb_enable_autoinc_compat_mode</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_enable_autoinc_compat_mode" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command-line</td>
+<td>&ndash;rocksdb-enable-autoinc-compat-mode</td>
+</tr>
+<tr>
+<td>Dynamic</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Global, Session</td>
+</tr>
+<tr>
+<td>Data type</td>
+<td>Boolean</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>OFF</td>
+</tr>
+</tbody>
+</table>
+<p>Added in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_enable_autoinc_compat_mode</code> variable was added.</p>
+<p>By default MyRocks allocates one auto-increment value per row, so a simple multi-row insert produces interleaved values. When this variable is enabled, MyRocks allocates a batch of consecutive values per statement, the same way InnoDB does with <a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-parameters.html#sysvar_innodb_autoinc_lock_mode"><code>innodb_autoinc_lock_mode = 2</code> <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. <code>LAST_INSERT_ID()</code> can then be used to derive the ids of a simple multi-row insert. As with InnoDB, this may allocate more values than the statement uses.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>InnoDB (<code>innodb_autoinc_lock_mode = 2</code>)</th>
+<th>MyRocks default</th>
+<th>MyRocks with compat mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple inserts</td>
+<td>Consecutive ids</td>
+<td>1 id per row</td>
+<td>Consecutive ids</td>
+</tr>
+<tr>
+<td>Mixed-mode inserts</td>
+<td>One id for each row in the statement</td>
+<td>Ids only when needed</td>
+<td>One id for each row in the statement</td>
+</tr>
+<tr>
+<td><code>INSERT ... ON DUPLICATE KEY UPDATE</code></td>
+<td>One id for each row in the statement</td>
+<td>Ids only when needed</td>
+<td>One id for each row in the statement</td>
+</tr>
+<tr>
+<td>Bulk inserts</td>
+<td>1, 2, 4, 8, &hellip; ids per call</td>
+<td>1 id per row</td>
+<td>1, 2, 4, 8, &hellip; ids per call</td>
+</tr>
+</tbody>
+</table>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_enable_bulk_load_api"><code>rocksdb_enable_bulk_load_api</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_enable_bulk_load_api" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -55453,6 +55711,8 @@ and does not require keys to be inserted in any order.</p>
 </table>
 <p>Enables drop table / index by calling the DeleteRange.</p>
 <p>This option is disabled (OFF) by default.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the behavior of this variable has changed. The change is that, with this variable set to <code>ON</code>, the key ranges of dropped tables and indexes are deleted by the background drop-index thread after the DDL statement completes. Previously the deletion ran within the statement. <a href="#myrocks-server-variables-rocksdb_signal_drop_index_thread"><code>rocksdb_signal_drop_index_thread</code></a> wakes that thread.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. A failure to delete those key ranges, or to flush the WAL afterwards, was ignored. The background drop-index thread now applies <a href="#myrocks-server-variables-rocksdb_io_error_action"><code>rocksdb_io_error_action</code></a>: the server aborts, or the cleanup is retried later.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_enable_insert_with_update_caching"><code>rocksdb_enable_insert_with_update_caching</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_enable_insert_with_update_caching" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -55816,6 +56076,7 @@ If enabled, thread status will be available via <code>GetThreadList()</code>.</p
 <p>Specifies whether to keep expired TTL records during compaction.
 Enabled by default.
 If disabled, expired TTL records will be dropped during compaction.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, a TTL table can also have a partial index. Creating a partial index on a TTL table was rejected with <code>Partial index cannot have TTL</code>.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_enable_ttl_read_filtering"><code>rocksdb_enable_ttl_read_filtering</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_enable_ttl_read_filtering" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -55852,6 +56113,18 @@ out during processing and in query results. Disabling
 this will allow these records to be seen, but as a result
 rows may disappear in the middle of transactions as they
 are dropped during compaction. <strong>Use with caution.</strong></p>
+<p>As of Percona Server for MySQL 9.7.4-4, the behavior of this variable has changed. The change is that a running transaction no longer sees additional rows expire:</p>
+<ul>
+<li>
+<p>TTL filtering uses the timestamp of the first snapshot the transaction took.</p>
+</li>
+<li>
+<p>That timestamp stays in place on snapshot release and on statement rollback inside a multi-statement transaction.</p>
+</li>
+<li>
+<p>Compaction derives the oldest snapshot it uses from the same timestamp.</p>
+</li>
+</ul>
 <!-- Clarify whether this variable is valid for 9.7-->
 
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_enable_udt_in_mem"><code>rocksdb_enable_udt_in_mem</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_enable_udt_in_mem" title="Permanent link">&para;</a></h3>
@@ -55885,9 +56158,8 @@ are dropped during compaction. <strong>Use with caution.</strong></p>
 </tr>
 </tbody>
 </table>
-<p><strong>[Not yet implemented.]</strong></p>
-<p>Enables the user-defined timestamp in memtable feature to support Hybrid
-Logical Clock (HLC) snapshot reads in MyRocks.</p>
+<p><strong>[Removed: 9.7.4-4]</strong> Removed in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_enable_udt_in_mem</code> variable was removed. A configuration file that still sets this variable must remove it or use the <code>loose-</code> prefix, or the server fails to start.</p>
+<p>The variable had no effect. It was added in MyRocks 9.3.1-1 and was not implemented. It was intended to enable user-defined timestamps in the memtable for Hybrid Logical Clock (HLC) snapshot reads.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_enable_write_thread_adaptive_yield"><code>rocksdb_enable_write_thread_adaptive_yield</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_enable_write_thread_adaptive_yield" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -55988,9 +56260,12 @@ Disabled by default.</p>
 </tr>
 </tbody>
 </table>
-<p>Specifies whether to report an error instead of a warning if an index is
-created on a char field where the table has a sub-optimal collation (case
-insensitive). Enabled by default.</p>
+<p><strong>[Removed: 9.7.4-4]</strong> Removed in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_error_on_suboptimal_collation</code> variable was removed. A configuration file that still sets this variable must remove it or use the <code>loose-</code> prefix, or the server fails to start.</p>
+<p>The variable was a no-op since Percona Server for MySQL 8.0.23-14, and upstream removed it.</p>
+<p>It specified whether to report an error instead of a warning if an index was created on a char field where the table had a sub-optimal collation (case insensitive). It was enabled by default.</p>
+<h3 aria-level="5" id="myrocks-server-variables-rocksdb_fault_injection_options"><code>rocksdb_fault_injection_options</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_fault_injection_options" title="Permanent link">&para;</a></h3>
+<p><strong>[Removed: 9.7.4-4]</strong> Removed in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_fault_injection_options</code> variable was removed. A configuration file that still sets this variable must remove it or use the <code>loose-</code> prefix, or the server fails to start.</p>
+<p>The fault injection feature was removed. RocksDB does not support it as an external feature.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_file_checksums"><code>rocksdb_file_checksums</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_file_checksums" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -56096,6 +56371,7 @@ with <code>2</code>. The loss can extend far beyond what <code>1</code> allows.<
   beyond what stricter values allow.</p>
 </li>
 </ul>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. With <a href="#myrocks-server-variables-rocksdb_allow_mmap_writes"><code>rocksdb_allow_mmap_writes=ON</code></a> and <code>rocksdb_flush_log_at_trx_commit=0</code>, <code>FLUSH LOGS</code> no longer fails. It no longer requests a WAL sync. Memory-mapped WAL files do not support that sync, and the background WAL flush does not request one either.</p>
 <h5 aria-level="7" id="myrocks-server-variables-value-1-sync-on-every-commit-default">Value <code>1</code> (sync on every commit) [Default]<a class="headerlink" href="#myrocks-server-variables-value-1-sync-on-every-commit-default" title="Permanent link">&para;</a></h5>
 <p>Setting <code>1</code> makes every commit wait until the WAL is durably on disk before
 the commit returns. The durable write typically uses a full sync such as
@@ -56361,6 +56637,50 @@ returned to query optimizer when <code>FORCE INDEX</code> is used.
 Default value is <code>1</code>.
 Allowed range is from <code>0</code> to <code>2147483647</code>.
 Set to <code>0</code> if you do not want to override the returned value.</p>
+<h3 aria-level="5" id="myrocks-server-variables-rocksdb_gap_lock_raise_error"><code>rocksdb_gap_lock_raise_error</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_gap_lock_raise_error" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command-line</td>
+<td>&ndash;rocksdb-gap-lock-raise-error</td>
+</tr>
+<tr>
+<td>Dynamic</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Global, Session</td>
+</tr>
+<tr>
+<td>Data type</td>
+<td>Enum = OFF, WARNING, ERROR</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>ERROR</td>
+</tr>
+</tbody>
+</table>
+<p>Added in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_gap_lock_raise_error</code> variable was added.</p>
+<p>MyRocks does not support gap locks. This variable controls queries that would need one, for example a locking read with a range condition under <code>REPEATABLE READ</code>. The setting also applies to partitioned tables. InnoDB is not affected. See <a href="#myrocks-gap-locks-detection">Gap locks detection</a>.</p>
+<ul>
+<li>
+<p><code>OFF</code> runs the query without gap locks.</p>
+</li>
+<li>
+<p><code>WARNING</code> runs the query and returns one warning per statement.</p>
+</li>
+<li>
+<p><code>ERROR</code> (the default) rejects the query. This is the behavior from earlier versions.</p>
+</li>
+</ul>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_hash_index_allow_collision"><code>rocksdb_hash_index_allow_collision</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_hash_index_allow_collision" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -56427,6 +56747,8 @@ If disabled, full prefix is stored to prevent hash collisions.</p>
 </tbody>
 </table>
 <p>When enabled, it allows RocksDB to receive unknown options and not exit.</p>
+<p>An earlier MyRocks release loads an <code>OPTIONS</code> file from RocksDB 9.7.4 only when <code>rocksdb_ignore_unknown_options</code> is <code>ON</code>.</p>
+<p>See <a href="#myrocks-added-features-downgrade-to-myrocks-931">Downgrade to MyRocks 9.3.1</a>.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_index_type"><code>rocksdb_index_type</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_index_type" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -56586,6 +56908,14 @@ give users a warning, or fail the query.</p>
 <p>Controls the behavior when an I/O error occurs within RocksDB. By default,
 MyRocks aborts the server and refuses to start. Setting this option to
 <code>IGNORE_ERROR</code> suppresses the error instead.</p>
+<p>The background drop-index thread uses this variable when it cannot delete the key ranges of dropped tables and indexes, or cannot flush the WAL afterwards. See <a href="#myrocks-server-variables-rocksdb_enable_delete_range_for_drop_index"><code>rocksdb_enable_delete_range_for_drop_index</code></a>.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, a WAL write error is fatal when <code>rocksdb_io_error_action</code> is <code>IGNORE_ERROR</code>.</p>
+<p>MyRocks refuses writes until the server restarts.</p>
+<p>The refusal continues after the cause is corrected.</p>
+<p>A commit that fails on a WAL error stays invisible to other sessions.</p>
+<p>That commit stays invisible after a restart.</p>
+<p>The default <code>ABORT_SERVER</code> is unchanged.</p>
+<p>See <a href="#myrocks-added-features-rocksdb-940-to-974">RocksDB 9.4.0 to 9.7.4</a>.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_is_fd_close_on_exec"><code>rocksdb_is_fd_close_on_exec</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_is_fd_close_on_exec" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -56939,6 +57269,16 @@ rely on the application to do the flushing.</p>
 </tbody>
 </table>
 <p>When enabled, uses the WriteBatch API, which is faster. The session does not hold any lock on row access. This variable is not effective on replica.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the behavior of this variable has changed. The changes are:</p>
+<ul>
+<li>
+<p>An XA transaction uses the RocksDB transaction API with <code>rocksdb_master_skip_tx_api</code> or <a href="#myrocks-server-variables-rocksdb_rpl_skip_tx_api"><code>rocksdb_rpl_skip_tx_api</code></a>. A write batch cannot be prepared. MyRocks replaces a write batch the session already owns when the XA transaction first uses MyRocks. The session returns to a write batch after the XA transaction. Previously <code>XA PREPARE</code> discarded the MyRocks writes of that transaction.</p>
+</li>
+<li>
+<p>Changing <code>rocksdb_master_skip_tx_api</code> or <code>rocksdb_rpl_skip_tx_api</code> takes effect at the next transaction of a session that already used MyRocks. Previously the session kept using the kind of transaction it had first created.</p>
+</li>
+</ul>
+<p>Prepared XA transactions that modified MyRocks tables are kept across a clean restart and across a crash. See <a href="#myrocks-added-features-prepared-xa-transactions">Prepared XA transactions</a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Due to the disabled row locks, improper use of the variable can cause data corruption or inconsistency.</p>
@@ -57177,7 +57517,7 @@ responsibility down to RocksDB level.</p>
 </tr>
 </tbody>
 </table>
-<p>Specifies the maximum number of recent deadlocks to store.</p>
+<p>Specifies the maximum number of recent deadlocks to store. <a href="#myrocks-transaction-status"><code>SHOW ENGINE ROCKSDB TRANSACTION STATUS</code></a> prints these deadlocks in the <code>LATEST DETECTED DEADLOCKS</code> section.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_max_log_file_size"><code>rocksdb_max_log_file_size</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_max_log_file_size" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -57441,6 +57781,47 @@ flushes. Disk use increases and recovery time after an unexpected server exit
 lengthens because more log data needs replaying.</p>
 <p>A lower limit keeps the disk footprint small and recovery fast. The lower
 limit can cause frequent forced flushes, which can throttle write throughput.</p>
+<h3 aria-level="5" id="myrocks-server-variables-rocksdb_max_trash_db_ratio_pct"><code>rocksdb_max_trash_db_ratio_pct</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_max_trash_db_ratio_pct" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command-line</td>
+<td>&ndash;rocksdb-max-trash-db-ratio-pct</td>
+</tr>
+<tr>
+<td>Dynamic</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Global</td>
+</tr>
+<tr>
+<td>Data type</td>
+<td>Numeric</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>100000000000</td>
+</tr>
+<tr>
+<td>Minimum</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Maximum</td>
+<td>18446744073709551615</td>
+</tr>
+</tbody>
+</table>
+<p>Added in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_max_trash_db_ratio_pct</code> variable was added.</p>
+<p>Sets the <code>max_trash_db_ratio</code> option of the RocksDB <code>SstFileManager</code>, in percent. The option decides when trash (deleted SST) files are removed immediately instead of at the rate limited by <a href="#myrocks-server-variables-rocksdb_sst_mgr_rate_bytes_per_sec"><code>rocksdb_sst_mgr_rate_bytes_per_sec</code></a>. The RocksDB default of 25 percent is too low for most MyRocks workloads, so the default is deliberately huge (<code>100000000000</code>). With the default, deleted SST files are always removed at the rate of <a href="#myrocks-server-variables-rocksdb_sst_mgr_rate_bytes_per_sec"><code>rocksdb_sst_mgr_rate_bytes_per_sec</code></a>.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_merge_buf_size"><code>rocksdb_merge_buf_size</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_merge_buf_size" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -57759,6 +58140,7 @@ Enabled by default.</p>
 </tr>
 </tbody>
 </table>
+<p>As of Percona Server for MySQL 9.7.4-4, a partial index can be created on a TTL table. See <a href="#myrocks-server-variables-rocksdb_enable_ttl"><code>rocksdb_enable_ttl</code></a>.</p>
 <p>If enabled, the server does not read from the partial index to check if the key exists before 
 deleting the partial index and the delete marker is unconditionally written.</p>
 <p>If the variable is disabled (OFF), the server always reads from partial index to check if key exists before 
@@ -58089,6 +58471,7 @@ Enabled by default.</p>
 <p>Specifies whether queries that generate snapshot conflicts
 should be logged to the error log.
 Disabled by default.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. Lock and snapshot conflicts no longer write <code>Got error 522</code> entries to the error log. The client still receives <code>ER_LOCK_DEADLOCK</code>.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_protection_bytes_per_key"><code>rocksdb_protection_bytes_per_key</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_protection_bytes_per_key" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -58202,6 +58585,20 @@ Allowed range is up to <code>9223372036854775807</code>.</p>
 <p>PK_ONLY - Enables the variable on tables where the only key is the primary key</p>
 </li>
 </ul>
+<p>As of Percona Server for MySQL 9.7.4-4, the behavior of this variable has changed. The changes are:</p>
+<ul>
+<li>
+<p>Read-free replication is not used for row events applied with <a href="https://dev.mysql.com/doc/refman/9.7/en/replication-options-replica.html#sysvar_replica_exec_mode"><code>replica_exec_mode=IDEMPOTENT</code> <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. A diverged replica no longer keeps extra primary key rows and stale secondary index entries.</p>
+</li>
+<li>
+<p>Replicated <code>UPDATE</code> events for a table with an implicit TTL (<code>ttl_duration</code> without <code>ttl_col</code>) no longer use read-free replication (PS-11903). A replicated <code>UPDATE</code> applied with read-free replication wrote a wrong TTL timestamp. The timestamp was uninitialized, or it was the timestamp of the row the handler last read or inserted. Rows expired early or late on the replica, and its primary and secondary indexes became inconsistent. <code>DELETE</code> and <code>INSERT</code> events for such a table still use read-free replication.</p>
+</li>
+<li>
+<p>A replicated <code>UPDATE</code> uses read-free replication and changes the TTL column of a table with <code>ttl_col</code>. Secondary keys keep the TTL timestamp from that <code>UPDATE</code>. Previously those keys kept the previous TTL timestamp. The row expired early or late in the secondary indexes.</p>
+</li>
+</ul>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. Changing <code>rocksdb_read_free_rpl</code> or <a href="#myrocks-server-variables-rocksdb_read_free_rpl_tables"><code>rocksdb_read_free_rpl_tables</code></a> while a replica applies a multi-row <code>UPDATE</code> or <code>DELETE</code> event no longer makes the replica use the key of the previous row.</p>
+<p><a href="#myrocks-server-variables-rocksdb_read_free_rpl_tables"><code>rocksdb_read_free_rpl_tables</code></a> selects which table names use read-free replication.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_read_free_rpl_tables"><code>rocksdb_read_free_rpl_tables</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_read_free_rpl_tables" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -58229,15 +58626,31 @@ Allowed range is up to <code>9223372036854775807</code>.</p>
 </tr>
 <tr>
 <td>Default</td>
-<td></td>
+<td><code>.*</code></td>
 </tr>
 </tbody>
 </table>
-<p>We recommend that you use <code>rocksdb_read_free_rpl</code> instead of this variable.</p>
-<p>This variable lists tables (as a regular expression)
-that should use read-free replication on the replica
-(that is, replication without row lookups).
-Empty by default.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the behavior of this variable has changed. The changes are:</p>
+<ul>
+<li>
+<p>The variable is honored again. A table uses read-free replication only when its name matches this variable. Since PS-6869 the server accepted the variable and ignored it. The default <code>.*</code> matches every table name until the variable is set to another pattern. The pattern is matched against the table name as written in SQL, such as <code>t-1</code>, not its filename-encoded form (<code>t@002d1</code>). A value set at startup, for example in <code>my.cnf</code>, is honored. An invalid pattern at startup makes MyRocks fail to initialize: the server starts without the <code>ROCKSDB</code> engine, or, with <code>--rocksdb=FORCE</code>, does not start.</p>
+</li>
+<li>
+<p>Patterns are compiled and matched with ICU, as the <code>REGEXP</code> functions are, instead of as POSIX extended regular expressions (PS-11881). Patterns made of names, <code>.</code>, <code>*</code>, alternation, and character classes behave the same. Each match runs under <a href="https://dev.mysql.com/doc/refman/9.7/en/server-system-variables.html#sysvar_regexp_time_limit"><code>regexp_time_limit</code> <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> and <a href="https://dev.mysql.com/doc/refman/9.7/en/server-system-variables.html#sysvar_regexp_stack_limit"><code>regexp_stack_limit</code> <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. A match that fails, for example on the time limit, counts as no match: the table does not use read-free replication. The failure is logged once per pattern. <code>SET</code> rejects a pattern nested deeper than ICU&rsquo;s parser allows (about 98 groups). Matching stays case-insensitive when <a href="https://dev.mysql.com/doc/refman/9.7/en/server-system-variables.html#sysvar_lower_case_table_names"><code>lower_case_table_names</code> <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> is set.</p>
+</li>
+</ul>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issues were fixed by that ICU matching:</p>
+<ul>
+<li>
+<p><code>SET rocksdb_read_free_rpl_tables</code> with a pattern of a few thousand nested groups crashed the server.</p>
+</li>
+<li>
+<p>A pattern with catastrophic backtracking, such as <code>(a*)*b</code>, made <code>CREATE TABLE</code> hang while blocking all other MyRocks DDL.</p>
+</li>
+</ul>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. Changing <a href="#myrocks-server-variables-rocksdb_read_free_rpl"><code>rocksdb_read_free_rpl</code></a> or <code>rocksdb_read_free_rpl_tables</code> while a replica applies a multi-row <code>UPDATE</code> or <code>DELETE</code> event no longer makes the replica use the key of the previous row.</p>
+<p>We recommend that you use <a href="#myrocks-server-variables-rocksdb_read_free_rpl"><code>rocksdb_read_free_rpl</code></a> instead of this variable.</p>
+<p>This variable lists tables (as a regular expression) that should use read-free replication on the replica (that is, replication without row lookups). The default is <code>.*</code>.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_records_in_range"><code>rocksdb_records_in_range</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_records_in_range" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -58272,6 +58685,53 @@ Empty by default.</p>
 <p>Specifies the value to override the result of <code>records_in_range()</code>.
 Default value is <code>0</code>.
 Allowed range is up to <code>2147483647</code>.</p>
+<p><a href="#myrocks-server-variables-rocksdb_records_in_range_dive_threshold"><code>rocksdb_records_in_range_dive_threshold</code></a> refines a low <code>records_in_range()</code> estimate by scanning the index range.</p>
+<h3 aria-level="5" id="myrocks-server-variables-rocksdb_records_in_range_dive_threshold"><code>rocksdb_records_in_range_dive_threshold</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_records_in_range_dive_threshold" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command-line</td>
+<td>&ndash;rocksdb-records-in-range-dive-threshold</td>
+</tr>
+<tr>
+<td>Dynamic</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Global, Session</td>
+</tr>
+<tr>
+<td>Data type</td>
+<td>Numeric</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Minimum</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Maximum</td>
+<td>1000000</td>
+</tr>
+</tbody>
+</table>
+<p>Added in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_records_in_range_dive_threshold</code> variable was added.</p>
+<p>RocksDB size approximations work at data block granularity. They can return 0 or 1 rows for a narrow range that contains many rows, which leads to a poor query plan. When the estimate is below this value, MyRocks counts the keys in the range by scanning the index, reading at most this many keys. <code>0</code> disables the refinement.</p>
+<p>The variable can also be set for a single statement with the <a href="extended-set-var.html"><code>SET_VAR</code></a> hint:</p>
+<div class="language-sql highlight" id="myrocks-server-variables-__highlight_4"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="cm">/*+ SET_VAR(rocksdb_records_in_range_dive_threshold = 0) */</span><span class="w"> </span><span class="o">*</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">t1</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</code></pre></div>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. Poor query plans caused by 1-row range estimates are refined by this bounded index dive (PS-10110). The dive shares one skip budget across all keys, so a single key with many retained versions does not abort the dive early.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_reset_stats"><code>rocksdb_reset_stats</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_reset_stats" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -58374,6 +58834,16 @@ Disabled by default.</p>
 <p>There are two conditions which are necessary to
 use it: row replication format and replica
 operating in super read only mode.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the behavior of this variable has changed. The changes are:</p>
+<ul>
+<li>
+<p>An XA transaction uses the RocksDB transaction API with <a href="#myrocks-server-variables-rocksdb_master_skip_tx_api"><code>rocksdb_master_skip_tx_api</code></a> or <code>rocksdb_rpl_skip_tx_api</code>. A write batch cannot be prepared. MyRocks replaces a write batch the session already owns when the XA transaction first uses MyRocks. The session returns to a write batch after the XA transaction. Previously <code>XA PREPARE</code> discarded the MyRocks writes of that transaction.</p>
+</li>
+<li>
+<p>Changing <code>rocksdb_master_skip_tx_api</code> or <code>rocksdb_rpl_skip_tx_api</code> takes effect at the next transaction of a session that already used MyRocks. Previously the session kept using the kind of transaction it had first created.</p>
+</li>
+</ul>
+<p>Prepared XA transactions that modified MyRocks tables are kept across a clean restart and across a crash. See <a href="#myrocks-added-features-prepared-xa-transactions">Prepared XA transactions</a>.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_seconds_between_stat_computes"><code>rocksdb_seconds_between_stat_computes</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_seconds_between_stat_computes" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -58405,11 +58875,9 @@ operating in super read only mode.</p>
 </tr>
 </tbody>
 </table>
-<p>Specifies the number of seconds to wait
-between recomputation of table statistics for the optimizer.
-During that time, only changed indexes are updated.
-Default value is <code>3600</code>.
-Allowed is from <code>0</code> to <code>4294967295</code>.</p>
+<p><strong>[Removed: 9.7.4-4]</strong> Removed in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_seconds_between_stat_computes</code> variable was removed. A configuration file that still sets this variable must remove it or use the <code>loose-</code> prefix, or the server fails to start.</p>
+<p>The variable had no effect.</p>
+<p>It specified the number of seconds to wait between recomputation of table statistics for the optimizer. During that time, only changed indexes were updated. The default value was <code>3600</code>. The allowed range was from <code>0</code> to <code>4294967295</code>.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_signal_drop_index_thread"><code>rocksdb_signal_drop_index_thread</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_signal_drop_index_thread" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -58508,6 +58976,39 @@ with a specific cache size without changing the real block cache.</p>
 </table>
 <p>Specifies whether bloom filters should be skipped on reads.
 Disabled by default (bloom filters are not skipped).</p>
+<h3 aria-level="5" id="myrocks-server-variables-rocksdb_skip_bulk_load_notify_ddl"><code>rocksdb_skip_bulk_load_notify_ddl</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_skip_bulk_load_notify_ddl" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command-line</td>
+<td>&ndash;rocksdb-skip-bulk-load-notify-ddl</td>
+</tr>
+<tr>
+<td>Dynamic</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Global</td>
+</tr>
+<tr>
+<td>Data type</td>
+<td>Boolean</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>OFF</td>
+</tr>
+</tbody>
+</table>
+<p>Added in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_skip_bulk_load_notify_ddl</code> variable was added.</p>
+<p>When this variable is <code>OFF</code> (the default), MyRocks checks whether DDL conflicts with an active bulk load session. The check is described under <a href="#myrocks-server-variables-rocksdb_bulk_load"><code>rocksdb_bulk_load</code></a>. Set this variable to <code>ON</code> to skip it. The setting is intended for tests and emergencies.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_skip_fill_cache"><code>rocksdb_skip_fill_cache</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_skip_fill_cache" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -58607,6 +59108,7 @@ Disabled by default (caching is not skipped).</p>
 <p>Specifies the maximum rate for writing to data files.
 Default value is <code>0</code>. This option is not effective on HDD.
 Allowed range is from <code>0</code> to <code>18446744073709551615</code>.</p>
+<p><a href="#myrocks-server-variables-rocksdb_max_trash_db_ratio_pct"><code>rocksdb_max_trash_db_ratio_pct</code></a> decides when deleted SST files are removed immediately instead of at this rate.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_stats_dump_period_sec"><code>rocksdb_stats_dump_period_sec</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_stats_dump_period_sec" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -59276,6 +59778,10 @@ Disabled by default.</p>
 </table>
 <p>Specifies option updates for each column family.
 Empty by default.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. A <code>SET</code> statement with several <code>rocksdb_update_cf_options</code> assignments keeps every option update in the statement.</p>
+<p>After <code>rocksdb_update_cf_options</code> changes <code>prefix_extractor</code>, reads find rows that remain in the memtable.</p>
+<p>The column family has <code>memtable_prefix_bloom_size_ratio</code> above 0.</p>
+<p>See <a href="#myrocks-added-features-rocksdb-940-to-974">RocksDB 9.4.0 to 9.7.4</a>.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_use_adaptive_mutex"><code>rocksdb_use_adaptive_mutex</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_use_adaptive_mutex" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -59653,6 +60159,7 @@ counts.</p>
 </table>
 <p>Specifies whether to verify checksums when reading index or table records.
 Disabled by default.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, the following issue was fixed. With this variable <code>ON</code>, checksums are verified also for rows that have no columns outside the primary key.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_wal_bytes_per_sync"><code>rocksdb_wal_bytes_per_sync</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_wal_bytes_per_sync" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -59872,6 +60379,11 @@ Allowed range is up to <code>9223372036854775807</code>.</p>
 <p>The <code>rocksdb_whole_key_filtering</code> variable determines whether the Bloom filter
 stores a hash of the entire key or only the prefix. The option is part of
 RocksDB <code>BlockBasedTableOptions</code> and is enabled (<code>ON</code>) by default in MyRocks.</p>
+<p>As of Percona Server for MySQL 9.7.4-4, a descending scan returns every matching row.</p>
+<p>A reverse lookup returns every matching row.</p>
+<p>The column family in that case uses a prefix Bloom filter, <code>whole_key_filtering=false</code>, and partitioned filters.</p>
+<p>SST files written by an earlier RocksDB version keep a miss until compaction rewrites those files.</p>
+<p>See <a href="#myrocks-added-features-rocksdb-940-to-974">RocksDB 9.4.0 to 9.7.4</a> and <a href="#myrocks-server-variables-rocksdb_compact_cf"><code>rocksdb_compact_cf</code></a>.</p>
 <p>Lookups must use the whole key for matching when whole-key filtering is
 enabled.</p>
 <h4 aria-level="6" id="myrocks-server-variables-how-the-filter-behaves">How the filter behaves<a class="headerlink" href="#myrocks-server-variables-how-the-filter-behaves" title="Permanent link">&para;</a></h4>
@@ -59961,6 +60473,53 @@ even though the full key did not.</p>
 limit. In case user exceeds the limit following error will be shown:
 <code>ERROR HY000: Status error 10 received from RocksDB: Operation aborted: Memory
 limit reached</code>.</p>
+<h3 aria-level="5" id="myrocks-server-variables-rocksdb_write_batch_mem_free_threshold"><code>rocksdb_write_batch_mem_free_threshold</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_write_batch_mem_free_threshold" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command-line</td>
+<td>&ndash;rocksdb-write-batch-mem-free-threshold</td>
+</tr>
+<tr>
+<td>Dynamic</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Global</td>
+</tr>
+<tr>
+<td>Data type</td>
+<td>Numeric</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Minimum</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Maximum</td>
+<td>18446744073709551615</td>
+</tr>
+</tbody>
+</table>
+<p>Added in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_write_batch_mem_free_threshold</code> variable was added.</p>
+<p>Write batches are kept for reuse between transactions. A session that once ran a very large transaction, typically a replication applier, therefore holds that memory until it disconnects. <code>0</code> means no limit.</p>
+<p>The threshold is compared with the memory a write batch has allocated.</p>
+<p>The comparison does not use the size of the data the batch currently holds.</p>
+<p>When a statement fails inside a transaction, MyRocks rolls back the statement changes.</p>
+<p>The memory those changes used stays allocated.</p>
+<p>When the allocated memory of a finished transaction exceeds the threshold, MyRocks frees the write batch.</p>
+<p>MyRocks also frees write batches for <a href="#myrocks-server-variables-rocksdb_master_skip_tx_api"><code>rocksdb_master_skip_tx_api</code></a> and <a href="#myrocks-server-variables-rocksdb_rpl_skip_tx_api"><code>rocksdb_rpl_skip_tx_api</code></a> when those write batches exceed the threshold.</p>
 <h3 aria-level="5" id="myrocks-server-variables-rocksdb_write_disable_wal"><code>rocksdb_write_disable_wal</code><a class="headerlink" href="#myrocks-server-variables-rocksdb_write_disable_wal" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -60780,18 +61339,90 @@ by a requesting thread.</p>
 <h3 aria-level="5" id="myrocks-status-variables-rocksdb_write_timedout"><code>rocksdb_write_timedout</code><a class="headerlink" href="#myrocks-status-variables-rocksdb_write_timedout" title="Permanent link">&para;</a></h3>
 <p>This variable shows the number of writes ending up with timed-out.</p>
 <h3 aria-level="5" id="myrocks-status-variables-rocksdb_write_wal"><code>rocksdb_write_wal</code><a class="headerlink" href="#myrocks-status-variables-rocksdb_write_wal" title="Permanent link">&para;</a></h3>
-<p>This variable shows the number of Write calls that request WAL.</p></section><section class="print-page" id="myrocks-gap-locks-detection" heading-number="17.2.9"><h1 aria-level="3" id="myrocks-gap-locks-detection-gap-locks-detection">Gap locks detection<a class="headerlink" href="#myrocks-gap-locks-detection-gap-locks-detection" title="Permanent link">&para;</a></h1>
-<p>The <a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-locking.html#innodb-gap-locks">Gap locks <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> detection is based on a Facebook <em>MySQL</em> patch.</p>
-<p>If a transactional storage engine does not support gap locks (for example
-MyRocks) and a gap lock is being attempted while the transaction isolation
-level is either <code>REPEATABLE READ</code> or <code>SERIALIZABLE</code>, the following SQL
-error will be returned to the client and no actual gap lock will be taken
-on the effected rows.</p>
+<p>This variable shows the number of Write calls that request WAL.</p></section><section class="print-page" id="myrocks-transaction-status" heading-number="17.2.9"><h1 aria-level="3" id="myrocks-transaction-status-show-engine-rocksdb-transaction-status">SHOW ENGINE ROCKSDB TRANSACTION STATUS<a class="headerlink" href="#myrocks-transaction-status-show-engine-rocksdb-transaction-status" title="Permanent link">&para;</a></h1>
+<p>Added in Percona Server for MySQL 9.7.4-4, the <code>SHOW ENGINE ROCKSDB TRANSACTION STATUS</code> statement was added.</p>
+<p>The statement is ported from Facebook MySQL. Like the other <code>SHOW ENGINE</code> statements, it requires the <a href="https://dev.mysql.com/doc/refman/9.7/en/privileges-provided.html#priv_process"><code>PROCESS</code></a> privilege.</p>
+<p>It returns one row with the columns <code>Type</code>, <code>Name</code>, and <code>Status</code>. <code>Status</code> holds the <code>ROCKSDB TRANSACTION MONITOR OUTPUT</code> text.</p>
+<div class="language-bash highlight" data-prompt="mysql>"><pre><span></span><code>SHOW<span class="w"> </span>ENGINE<span class="w"> </span>ROCKSDB<span class="w"> </span>TRANSACTION<span class="w"> </span>STATUS<span class="p">;</span>
+</code></pre></div>
+<p>The output has two parts.</p>
+<p>One entry for each connection that has a MyRocks transaction object. Each entry shows:</p>
+<ul>
+<li>
+<p>whether the transaction has an active snapshot, and for how long</p>
+</li>
+<li>
+<p>the connection&rsquo;s security context: thread id, user, host, and current query</p>
+</li>
+<li>
+<p>when its earliest snapshot was created</p>
+</li>
+<li>
+<p>its lock count and write count</p>
+</li>
+</ul>
+<p>A <code>LATEST DETECTED DEADLOCKS</code> section that lists the most recent deadlock paths kept by RocksDB. The number of paths kept is <a href="#myrocks-server-variables-rocksdb_max_latest_deadlocks"><code>rocksdb_max_latest_deadlocks</code></a>. For each transaction the section shows the timestamp, transaction id, column family, waiting key, lock type, index and table name, and which transaction was chosen as the victim.</p>
+<details class="example">
+<summary>Per-session entry</summary>
+<div class="language-text no-copy highlight" id="myrocks-transaction-status-__highlight_1"><pre><span></span><code>---SNAPSHOT, ACTIVE 3 sec
+MySQL thread id 12, OS thread handle 140..., query id 71 localhost root
+earliest snapshot created 3 sec ago
+lock count 0, write count 0
+</code></pre></div>
+</details>
+<p><code>SHOW ENGINE INNODB TRANSACTION STATUS</code> returns an empty result.</p>
+<p><code>SHOW ENGINE ALL TRANSACTION STATUS</code> is also accepted.</p>
+<h2 aria-level="4" id="myrocks-transaction-status-com_show_engine_trans"><code>Com_show_engine_trans</code><a class="headerlink" href="#myrocks-transaction-status-com_show_engine_trans" title="Permanent link">&para;</a></h2>
+<p>Added in Percona Server for MySQL 9.7.4-4, the <code>Com_show_engine_trans</code> status counter was added.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scope</td>
+<td>Global, Session</td>
+</tr>
+<tr>
+<td>Data type</td>
+<td>Numeric</td>
+</tr>
+</tbody>
+</table>
+<p><code>Com_show_engine_trans</code> counts executions of <code>SHOW ENGINE ROCKSDB TRANSACTION STATUS</code>.</p></section><section class="print-page" id="myrocks-gap-locks-detection" heading-number="17.2.10"><h1 aria-level="3" id="myrocks-gap-locks-detection-gap-locks-detection">Gap locks detection<a class="headerlink" href="#myrocks-gap-locks-detection-gap-locks-detection" title="Permanent link">&para;</a></h1>
+<p>MyRocks does not support <a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-locking.html#innodb-gap-locks">gap locks <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. <a href="#myrocks-server-variables-rocksdb_gap_lock_raise_error"><code>rocksdb_gap_lock_raise_error</code></a> controls a query that would need one, for example a locking read with a range condition under <code>REPEATABLE READ</code> or <code>SERIALIZABLE</code>. The setting also applies to partitioned tables. InnoDB is not affected.</p>
+<p>Added in Percona Server for MySQL 9.7.4-4, the <code>rocksdb_gap_lock_raise_error</code> variable was added. The default is <code>ERROR</code>, which keeps the previous behavior: the query is rejected and no gap lock is taken.</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OFF</code></td>
+<td>The query runs without gap locks.</td>
+</tr>
+<tr>
+<td><code>WARNING</code></td>
+<td>The query runs, and the server returns one warning per statement.</td>
+</tr>
+<tr>
+<td><code>ERROR</code></td>
+<td>The query is rejected.</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>ERROR</code>, the client receives the following error. The detection is based on a Facebook MySQL patch.</p>
 <details class="example">
 <summary>Error message</summary>
 <div class="language-text no-copy highlight" id="myrocks-gap-locks-detection-__highlight_1"><pre><span></span><code>ERROR HY000: Using Gap Lock without full unique key in multi-table or multi-statement transactions is not allowed. You need to either rewrite queries to use all unique key columns in WHERE equal conditions, or rewrite to single-table, single-statement transaction.
 </code></pre></div>
-</details></section><section class="print-page" id="myrocks-data-loading" heading-number="17.2.10"><h1 aria-level="3" id="myrocks-data-loading-data-loading">Data loading<a class="headerlink" href="#myrocks-data-loading-data-loading" title="Permanent link">&para;</a></h1>
+</details></section><section class="print-page" id="myrocks-data-loading" heading-number="17.2.11"><h1 aria-level="3" id="myrocks-data-loading-data-loading">Data loading<a class="headerlink" href="#myrocks-data-loading-data-loading" title="Permanent link">&para;</a></h1>
 <p>By default, MyRocks configurations are optimized for short transactions,
 and not for data loading. MyRocks has a couple of special session variables
 to speed up data loading dramatically.</p>
@@ -60893,6 +61524,32 @@ need to truncate the table and loading data again.</p>
 <p class="admonition-title">Warning</p>
 <p>If you are loading large data without enabling <a href="#myrocks-server-variables-rocksdb_bulk_load">rocksdb_bulk_load</a> or <a href="#myrocks-server-variables-rocksdb_commit_in_the_middle">rocksdb_commit_in_the_middle</a>, please make sure transaction size is small enough. All modifications of the ongoing transactions are kept in memory.</p>
 </div>
+<h2 aria-level="4" id="myrocks-data-loading-bulk-load-history">Bulk load history<a class="headerlink" href="#myrocks-data-loading-bulk-load-history" title="Permanent link">&para;</a></h2>
+<p>Added in Percona Server for MySQL 9.7.4-4, <a href="#myrocks-information-schema-tables-rocksdb_bulk_load_history"><code>INFORMATION_SCHEMA.ROCKSDB_BULK_LOAD_HISTORY</code></a> lists active bulk load sessions and the last <a href="#myrocks-server-variables-rocksdb_bulk_load_history_size"><code>rocksdb_bulk_load_history_size</code></a> completed sessions, in the order the sessions started.</p>
+<h2 aria-level="4" id="myrocks-data-loading-ddl-during-an-active-bulk-load">DDL during an active bulk load<a class="headerlink" href="#myrocks-data-loading-ddl-during-an-active-bulk-load" title="Permanent link">&para;</a></h2>
+<p>As of Percona Server for MySQL 9.7.4-4, the behavior of <a href="#myrocks-server-variables-rocksdb_bulk_load"><code>rocksdb_bulk_load</code></a> has changed.</p>
+<p><code>ALTER TABLE</code>, <code>DROP TABLE</code>, <code>RENAME TABLE</code>, and <code>TRUNCATE TABLE</code> on a table with an unfinished bulk load fail with <code>ER_LOCK_REFUSED_BY_ENGINE</code> (<code>Lock acquisition refused by storage engine</code>).</p>
+<p>The failure also occurs in the session that loads the table.</p>
+<p>A warning names the table.</p>
+<p>The warning says to finish the load with <code>SET rocksdb_bulk_load=0</code> in the session that loads the table.</p>
+<p>A bulk load fails on a table with an active <code>ALTER TABLE</code> or <code>DROP TABLE</code>.</p>
+<p>DDL on other tables is unaffected.</p>
+<p>That DDL includes tables of other storage engines.</p>
+<p><code>ALTER TABLE ... ENABLE KEYS</code> and <code>ALTER TABLE ... DISABLE KEYS</code> are no-ops in MyRocks.</p>
+<p>A bulk load session ignores those statements.</p>
+<p><a href="#myrocks-server-variables-rocksdb_skip_bulk_load_notify_ddl"><code>rocksdb_skip_bulk_load_notify_ddl</code></a> disables this check.</p>
+<p>Use <code>rocksdb_skip_bulk_load_notify_ddl</code> for tests and emergencies.</p>
+<h2 aria-level="4" id="myrocks-data-loading-when-a-bulk-load-is-committed">When a bulk load is committed<a class="headerlink" href="#myrocks-data-loading-when-a-bulk-load-is-committed" title="Permanent link">&para;</a></h2>
+<p>An <code>ALTER TABLE</code> that uses the copy algorithm while <code>rocksdb_bulk_load</code> is enabled commits its SST files when the <code>ALTER</code> completes. Previously those files were committed when <code>rocksdb_bulk_load</code> was set back to <code>0</code>. A regular bulk load is still committed only by <code>SET rocksdb_bulk_load = 0</code>.</p>
+<p><code>ALTER TABLE ... ALGORITHM=COPY</code> also checks a unique key that the statement adds.</p>
+<p>The check runs with <a href="#myrocks-server-variables-rocksdb_bulk_load_enable_unique_key_check"><code>rocksdb_bulk_load_enable_unique_key_check=OFF</code></a>.</p>
+<p>The statement fails with <code>ER_DUP_ENTRY</code>.</p>
+<p>Previously the <code>ALTER TABLE</code> succeeded and left the unique index empty.</p>
+<h2 aria-level="4" id="myrocks-data-loading-disconnecting-during-a-bulk-load">Disconnecting during a bulk load<a class="headerlink" href="#myrocks-data-loading-disconnecting-during-a-bulk-load" title="Permanent link">&para;</a></h2>
+<p>A disconnect with <code>rocksdb_bulk_load=ON</code> finishes the pending bulk load.</p>
+<p>That action matches <code>SET SESSION rocksdb_bulk_load=OFF</code>.</p>
+<p>A dump restored by the <code>mysql</code> client keeps its last table.</p>
+<p>The behavior matches earlier releases.</p>
 <h2 aria-level="4" id="myrocks-data-loading-other-reading">Other reading<a class="headerlink" href="#myrocks-data-loading-other-reading" title="Permanent link">&para;</a></h2>
 <ul>
 <li>
@@ -61316,6 +61973,11 @@ this document has been used as a source for writing this documentation</p>
 </tr>
 <tr>
 <td>Com_show_client_statistics</td>
+<td>Numeric</td>
+<td>Both</td>
+</tr>
+<tr>
+<td>Com_show_engine_trans</td>
 <td>Numeric</td>
 <td>Both</td>
 </tr>
@@ -62605,6 +63267,7 @@ contributions and changes from MariaDB.</p>
 <p>The technical writer oversees the integration of AI-driven tools and platforms into the documentation workflow, ensuring that AI-generated text meets the standards for clarity, coherence, and accuracy. While AI assists in tasks such as content generation, language enhancement, and formatting optimization, the technical writer is responsible for validating and refining the output to ensure its suitability for the intended audience.</p>
 <p>Throughout the documentation process, the technical writer reviews the quality and relevance of AI-generated content in detail and with critical judgment. By leveraging their expertise in language, communication, and subject matter knowledge, the technical writer collaborates with AI systems to refine and tailor the documentation to meet the specific needs and preferences of the audience.</p>
 <p>While AI accelerates the documentation process and enhances productivity, the technical writer verifies the information&rsquo;s accuracy and maintains consistency in terminology, style, and tone. The technical writer ensures that the final document reflects the company&rsquo;s commitment to excellence.</p></section></section></div><style>
+
 
 
 
