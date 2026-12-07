@@ -378,3 +378,4 @@ DROP DATABASE IF EXISTS testdb;
 
 - [DISTANCE() Function](https://docs.percona.com/percona-server/9.7/distance-function.md)
 - [The VECTOR Type](https://docs.percona.com/percona-server/9.7/vector.md)
+- [Vector indexes](https://docs.percona.com/percona-server/9.7/vector-index.md)

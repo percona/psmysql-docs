@@ -177,3 +177,4 @@ FROM documents;
 
 - [Get started with DISTANCE()](https://docs.percona.com/percona-server/9.7/quickstart-distance.md)
 - [The VECTOR Type](https://docs.percona.com/percona-server/9.7/vector.md)
+- [Vector indexes](https://docs.percona.com/percona-server/9.7/vector-index.md)

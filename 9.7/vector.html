@@ -2368,6 +2368,8 @@
       
         
       
+        
+      
     
     
     
@@ -2521,6 +2523,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2583,6 +2596,34 @@
     
   
     Get started with DISTANCE()
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="vector-index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vector indexes
   
 
     
@@ -10665,6 +10706,17 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
       
         <li class="md-nav__item">
+  <a href="#limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#see-also" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10748,10 +10800,23 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <span class="k">FROM</span><span class="w"> </span><span class="n">documents</span><span class="p">;</span>
 </code></pre></div>
 <p>Different distance metrics compare vectors in different ways. The <a href="quickstart-distance.html">DISTANCE() quickstart</a> runs every supported metric against the same stored vector and the same query vector. For arguments, return values, and metric definitions, see <a href="distance-function.html">DISTANCE() Function</a>.</p>
+<h2 id="limitations">Limitations<a data-markdown-ignore class="headerlink" href="#limitations" title="Permanent link">&para;</a></h2>
+<ul>
+<li>
+<p><code>TO_VECTOR()</code> rejects very small values close to zero, such as <code>1e-40</code>, and returns the <code>ER_TO_VECTOR_CONVERSION</code> error. To store such a value, insert the vector as a binary string instead of a string representation.</p>
+</li>
+<li>
+<p>With <code>INSERT IGNORE</code> or a non-strict SQL mode, a vector with more elements than the column dimension does not cause an error. The server stores an empty value instead. Use strict SQL mode and plain <code>INSERT</code> statements for <code>VECTOR</code> columns.</p>
+</li>
+<li>
+<p>In a <code>MEMORY</code> table, place <code>VECTOR</code> columns after all columns that belong to a key. If a <code>VECTOR</code> column comes before the last key column, <code>CREATE TABLE</code> fails with the <code>ER_TABLE_CANT_HANDLE_BLOB</code> error.</p>
+</li>
+</ul>
 <h2 id="see-also">See also<a data-markdown-ignore class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="quickstart-distance.html">Get started with DISTANCE()</a></li>
 <li><a href="distance-function.html">DISTANCE() Function</a></li>
+<li><a href="vector-index.html">Vector indexes</a></li>
 </ul>
 
 
@@ -10775,7 +10840,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="September 29, 2026 12:33:14 UTC">September 29, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 15:53:14 UTC">December 7, 2026</span>
   </span>
 
     
