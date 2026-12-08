@@ -513,6 +513,28 @@ Suppose a token has the `groups` claim with the value `["acc", "hr"]`. The conne
 
 * `SET ROLE hr` fails: `hr` has no role mapping.
 
+Starting with Percona Server for MySQL 8.4.11-11, the role list holds at most 511 characters. When the list is longer, the plugin cuts the list after the last complete role. Before this version, the plugin dropped the whole list.
+
+Do not combine proxying with `group-role` mapping on the same account. This combination is a misconfiguration. Roles granted to a shared proxied account are available to every user of that account through `SET ROLE`.
+
+Starting with Percona Server for MySQL 8.4.11-11, the server handles this misconfiguration as follows:
+
+* Ignores the mapped roles
+
+* Removes the roles that the server granted to the account earlier
+
+* Writes a warning to the error log
+
+The login still succeeds. The warning applies to the following logins:
+
+| Login type | Error code |
+|---|---|
+| Proxied login | `MY-048301` |
+| Direct login as an account named in a `PROXY` grant | `MY-048302` |
+| Multi-factor login | `MY-048303` |
+
+The server writes the warning on every such login. To reduce log flooding, suppress the three error codes with [`log_error_suppression_list` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/server-system-variables.html#sysvar_log_error_suppression_list). Alternatively, rate-limit the warnings with the `log_filter_dragnet` component.
+
 <!-- External roles were not revoked is added based on a comment from [PS-11248](https://perconadev.atlassian.net/browse/PS-11248) -->
 
 ### Grant and revoke external roles at connection time
