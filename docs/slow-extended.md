@@ -338,23 +338,61 @@ Values and context:
 
 ### Memory footprint
 
-The feature provides information about the amount of bytes sent for the result of the query and the number of temporary tables created for its execution - differentiated by whether they were created on memory or on disk - with the total number of bytes used by them.
+The slow query log shows the number of bytes sent for the query result and the number of internal temporary tables the query created. The log also shows the storage the server allocated for these tables, in memory and on disk.
 
 ??? example "Expected output"
 
     ```{.text .no-copy}
-    # Bytes_sent: 8053  Tmp_tables: 1  Tmp_disk_tables: 0  Tmp_table_sizes: 950528
+    # Bytes_sent: 8053  Tmp_tables: 2  Tmp_disk_tables: 1  Tmp_table_sizes: 5259264  Tmp_disk_table_sizes: 4194304
     ```
+
+#### Version changes
+
+Percona Server for MySQL 9.7.5-6 adds the `Tmp_disk_table_sizes` field to the slow query log.
 
 Values and context:
 
-* `Bytes_sent`: The amount of bytes sent for the result of the query
+* `Bytes_sent`: The amount of bytes sent for the result of the query.
 
-* `Tmp_tables`: Number of temporary tables created on memory for the query
+* `Tmp_tables`: The number of internal temporary tables the query created, in memory and on disk.
 
-* `Tmp_disk_tables`: Number of temporary tables created on disk for the query
+* `Tmp_disk_tables`: The number of internal temporary tables on disk. `Tmp_tables` includes this number.
 
-* `Tmp_table_sizes`: Total Size in bytes for all temporary tables used in the query
+* `Tmp_table_sizes`: The storage in bytes the server allocated for all internal temporary tables of the query, in memory and on disk.
+
+* `Tmp_disk_table_sizes`: The storage in bytes the server allocated on disk for internal temporary tables of the query. `Tmp_table_sizes` includes this value. Added in Percona Server for MySQL 9.7.5-6.
+
+To get the memory part, subtract `Tmp_disk_table_sizes` from `Tmp_table_sizes`. Do not add the two values, because `Tmp_table_sizes` already includes the disk part.
+
+Use each part for a different purpose:
+
+* Disk part: shows disk work. A large value explains why a query is slow.
+
+* Memory part: shows how much memory the temporary tables needed. Memory allocation rarely slows a query. Many sessions that run the same query use a lot of memory together.
+
+Keep the following points in mind when you read the values:
+
+* Allocated storage, not row size: each storage engine allocates storage in fixed units. A table with one row reports a full unit, for example, 16 KiB for InnoDB and 64 KiB for TempTable. The MEMORY engine calculates the unit size from `read_buffer_size`, so a few hundred rows report several hundred kilobytes.
+
+* Largest size of each table: each table reports the largest size the table reached. The server adds the values of all tables. The total is often larger than the storage the query used at any single moment.
+
+* Per-table limit: `tmp_table_size` limits each table, while the size fields report the whole query. A `Tmp_table_sizes` value larger than `tmp_table_size` with `Tmp_disk_tables: 0` is normal for a query with several temporary tables.
+
+* Tables that move to disk: a table that starts in memory and moves to disk adds to both parts. The memory part shows the largest size before the move. The disk part shows the largest size after the move.
+
+* Excluded buffers: the values do not include sort buffers or join buffers. Do not use the values as the total memory of the query.
+
+* Triggers and stored functions: the calling statement reports the temporary tables that triggers and stored functions create.
+
+In the previous example, the query created two temporary tables, and one table moved to disk. The server allocated 4,194,304 bytes on disk and 1,064,960 bytes in memory. The memory part includes 1,048,576 bytes for the table that stayed in memory. The memory part also includes 16,384 bytes that the other table used before the move to disk. For this reason, do not divide the memory part by `Tmp_tables - Tmp_disk_tables` to get an average table size.
+
+!!! note "Limitations"
+
+    * Stored procedures: with [`log_slow_sp_statements`](#log_slow_sp_statements) set to `1` or `2`, each statement inside a stored procedure reports the running total since the `CALL` began. With `log_slow_sp_statements` set to `0`, the `CALL` statement reports the correct total for the whole procedure.
+
+    * Cursors: the statement that closes a cursor reports the size of the cursor temporary table. As a result, one statement shows `Tmp_tables: 0` with a non-zero `Tmp_table_sizes`. The statement that opens the cursor shows a non-zero `Tmp_tables` with no size.
+
+    * Tables with more than one reader: a temporary table can have more than one reader, for example, a CTE that the query references twice. The server measures the table through the reader that closes last. If that reader saw a smaller size, the slow query log reports a value lower than the largest size of the table.
 
 ### Query plan information
 
