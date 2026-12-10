@@ -91,6 +91,8 @@ transactions.
 
 ### Example
 
+Starting with Percona Server for MySQL 5.7.44-64, the `CREATE COMPRESSION_DICTIONARY` statement requires the global `CREATE` privilege. The `DROP COMPRESSION_DICTIONARY` statement requires the global `DROP` privilege.
+
 In order to use the compression dictionary you need to create it. This
 can be done by running:
 
