@@ -91,6 +91,8 @@ values >= `3`, they are forbidden.
 
 ### Example
 
+The `CREATE COMPRESSION_DICTIONARY` statement requires the global `CREATE` privilege. The `DROP COMPRESSION_DICTIONARY` statement requires the global `DROP` privilege.
+
 In order to use the compression dictionary, you need to create it. This
 can be done by running:
 
