@@ -517,7 +517,7 @@ Starting with Percona Server for MySQL 8.4.11-11, the role list holds at most 51
 
 Do not combine proxying with `group-role` mapping on the same account. This combination is a misconfiguration. Roles granted to a shared proxied account are available to every user of that account through `SET ROLE`.
 
-Starting with Percona Server for MySQL 8.4.11-11, the server handles this misconfiguration as follows:
+Starting with Percona Server for MySQL 8.4.11-11, the server handles this misconfiguration when a user connects:
 
 * Ignores the mapped roles
 
