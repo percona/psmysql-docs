@@ -11332,89 +11332,314 @@ The following MySQL documentation pages cover the upgrade process:
 
 For additional reading, review the [Percona blog](https://www.percona.com/blog/) for upgrade information.
 
-# Percona Toolkit updates for 9.7
+# Upgrade checklist for 9.7
 
-Percona Toolkit is updated to support MySQL 9.7. The updates address terminology, deprecations, and authentication improvements. If your automation or runbooks use these tools, plan toolkit updates with the database upgrade.
+**Topic type**: Task
 
-For underlying Percona Toolkit guidance, see [Percona Toolkit Documentation](https://docs.percona.com/percona-toolkit/index.html) .
+Thorough preparation reduces upgrade risk more than any cutover tactic. Use the following checklist to guide your upgrade from 8.4 Long-Term Support (LTS) to 9.7. Validate each item in staging before upgrading production.
 
-## Required Percona Toolkit version
+For underlying MySQL guidance, see [Upgrading MySQL](https://dev.mysql.com/doc/refman/9.7/en/upgrading.html) .
 
-Use Percona Toolkit 3.7.0 or later when working with 9.7. The 3.7.0 series added support for MySQL 8.4 client libraries. Later 3.7.x releases extend the data source name (DSN) Secure Sockets Layer (SSL) options and address security advisories.
+## Pre-upgrade checks
 
-Take the following actions.
+Complete the following checks before starting the upgrade.
 
-- Confirm that each deployed tool reports version 3.7.0 or higher when invoked with `--version`.
-- For first-time installations, install the most recent 3.7.x release available in the Percona repositories.
-- Track the [Percona Toolkit release notes](https://docs.percona.com/percona-toolkit/release_notes.html) for security and compatibility updates.
+### Review changes in 9.7
 
-## Tools relevant to a 9.7 upgrade
+Read the release notes and the canonical change lists before any other action. The lists identify deprecations and removals that may force application changes.
 
-The following table maps upgrade phases to Percona Toolkit tools that support each phase.
+Take the following actions:
 
-| Phase                      | Tool                      | Purpose                                                                                   |
-| -------------------------- | ------------------------- | ----------------------------------------------------------------------------------------- |
-| Pre-upgrade snapshot       | `pt-mysql-summary`        | Capture the source server state for baseline and triage                                   |
-| Pre-upgrade snapshot       | `pt-show-grants`          | Export user accounts and privileges as portable SQL                                       |
-| Configuration audit        | `pt-config-diff`          | Compare `my.cnf` settings across source, target, and replicas                             |
-| Query compatibility        | `pt-upgrade`              | Replay source logs against the 9.7 candidate. Report row, warning, and timing differences |
-| Schema preparation         | `pt-online-schema-change` | Apply column or index changes online before the upgrade window                            |
-| Replication consistency    | `pt-table-checksum`       | Compute consistency checksums on the source and replicas                                  |
-| Replication reconciliation | `pt-table-sync`           | Reconcile rows after `pt-table-checksum` reports drift                                    |
-| Replication topology       | `pt-replica-find`         | Discover the topology before each rolling-upgrade step                                    |
-| Replication recovery       | `pt-replica-restart`      | Restart replication after recoverable errors                                              |
-| Incident response          | `pt-stalk`                | Collect diagnostic data on upgrade-related issues                                         |
+- Read [What Is New in MySQL 9.7](https://dev.mysql.com/doc/refman/9.7/en/mysql-nutshell.html) . Identify deprecations and removals that affect your workload.
+- Read the [MySQL 9.7 Release Notes](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/) for fixes and behavior changes.
+- Read the [Percona Server for MySQL 9.7 Release notes](https://docs.percona.com/percona-server/9.7/release-notes/release-notes-index.md) .
+- Read [Server and Status Variables and Options Added, Deprecated, or Removed in MySQL 9.7](https://dev.mysql.com/doc/refman/9.7/en/added-deprecated-removed.html) .
 
-## Terminology alignment
+### Verify your backup
 
-Toolkit commands and output use SOURCE and REPLICA terminology, consistent with MySQL 9.7.
+A verified backup is the only supported fallback. 9.7 does not support downgrades between releases or below 8.4 LTS.
 
-## Renamed tools
+Take the following actions:
 
-The following tools are renamed.
+- Take a hot backup with Percona XtraBackup. Include the `mysql` system database, the data dictionary, and system tables.
+- Verify the backup by restoring into a clean test environment. Validate startup and table access.
+- Document restore steps and timings. Confirm the runbook with approvers.
+- See [Backup and restore overview](https://docs.percona.com/percona-server/9.7/backup-restore-overview.md).
 
-- `pt-slave-find` is renamed to `pt-replica-find`.
-- `pt-slave-restart` is renamed to `pt-replica-restart`.
+### Check upgrade compatibility
 
-The rename landed in Percona Toolkit 3.5.0. Aliases with the original names remain for a transition period. Update scripts and runbooks to the renamed tools.
+Run an automated incompatibility scan before any other action. Resolve every issue the scan reports.
 
-## Deprecated tool
+Take the following actions:
 
-`pt-slave-delay` is deprecated and does not support MySQL 9.7. Use built-in delayed replication instead.
+- Run the MySQL Shell upgrade checker utility (`util.checkForServerUpgrade()`) against the source server. Target 9.7 as the destination.
+- Resolve all reported issues. Re-run the utility until the report is clean.
+- Repeat the check after schema changes during preparation.
 
-To configure delayed replication, run the following statement against the replica.
+### Validate schema and data-dictionary readiness
 
-```sql
-CHANGE REPLICATION SOURCE TO SOURCE_DELAY = <SECONDS>;
-```
+The data-dictionary upgrade fails if specific schema problems exist. Validate the source server using the following commands and queries.
 
-Combine `SOURCE_DELAY` with `START REPLICA` to apply or resume the delay. The setting persists across replica restarts.
+Take the following actions:
 
-## Authentication and SSL
+- Run `mysqlcheck -u root -p --all-databases --check-upgrade`. Resolve every reported error.
 
-The following authentication and SSL updates apply to recent Percona Toolkit releases.
+- Confirm no tables use obsolete data types or functions.
 
-- SSL and Transport Layer Security (TLS) handling is improved. Tools accept SSL options through the DSN field.
-- Support for the `caching_sha2_password` and `sha256_password` authentication plugins is improved.
-- For 9.7, configure clients to use `caching_sha2_password` because the server-side `mysql_native_password` plugin is removed.
+- Confirm no orphan `.frm` files remain in the data directory.
 
-## What to change in your environment
+- Confirm every trigger has a valid definer and creation context. Inspect the trigger attributes through `SHOW TRIGGERS` or `INFORMATION_SCHEMA.TRIGGERS`. Verify `character_set_client`, `collation_connection`, and `Database Collation`. Dump and restore any trigger that fails the check.
 
-Apply the following changes when upgrading to 9.7.
+- Identify partitioned tables on engines without native partitioning. Convert each table to InnoDB, or remove partitioning, before upgrading.
 
-- Upgrade Percona Toolkit to 3.7.0 or higher before starting the database upgrade.
-- Remove dependencies on `pt-slave-delay`. Replace the dependency with built-in delayed replication.
-- Update automation and scripts. Replace `pt-slave-find` with `pt-replica-find`, and replace `pt-slave-restart` with `pt-replica-restart`.
-- Validate toolkit connectivity using your TLS settings and supported authentication plugins.
-- For each tool used in production, run `--version` and confirm the output matches the deployed release.
+  ```sql
+  SELECT TABLE_SCHEMA, TABLE_NAME
+    FROM INFORMATION_SCHEMA.TABLES
+    WHERE ENGINE NOT IN ('innodb', 'ndbcluster')
+      AND CREATE_OPTIONS LIKE '%partitioned%';
+  ```
+
+- Confirm no foreign key constraint name exceeds 64 characters. Drop and recreate any over-length constraint with a shorter name.
+
+- Confirm no view defines explicit column names longer than 64 characters.
+
+- Confirm no `ENUM` or `SET` column element exceeds 255 characters or 1020 bytes.
+
+- Confirm no table in the `mysql` system database collides with a 9.7 data dictionary table name.
+
+- Confirm `sql_mode` contains no obsolete Structured Query Language (SQL) modes. Obsolete modes block server start on 9.7.
+
+### Rebuild flagged tables
+
+Some upgrades require table rebuilds. Rebuilds correct collation issues, refresh character-set indexes, or repair corruption that `CHECK TABLE` reports.
+
+Take the following actions:
+
+- If `mysqlcheck` or `CHECK TABLE` reports that a table requires an upgrade, rebuild the table.
+- For InnoDB tables flagged for upgrade, use the dump and reload method. Dump with `mysqldump` on the source release. Reload with `mysql` after the upgrade.
+- For MyISAM, ARCHIVE, or CSV tables, run `REPAIR TABLE` or `mysqlcheck --repair` on the source release.
+- For collation or character-set changes that affect indexes, rebuild the table with `ALTER TABLE <TABLE_NAME> ENGINE = <STORAGE_ENGINE>`. Use the existing engine value.
+- See [Rebuilding or Repairing Tables or Indexes](https://dev.mysql.com/doc/refman/9.7/en/rebuilding-tables.html) for details.
+
+### Audit reserved keywords in identifiers
+
+Additional reserved words can break schemas and queries. Examples include `MANUAL`, `PARALLEL`, `QUALIFY`, and `TABLESAMPLE`.
+
+Take the following actions:
+
+- Scan object names and queries for unquoted usage. Quote or rename as needed.
+- See [Keywords and Reserved Words in MySQL 9.7](https://dev.mysql.com/doc/refman/9.7/en/keywords.html) for the complete list.
+
+### Migrate authentication and connectivity
+
+Impact: The server-side `mysql_native_password` authentication plugin is removed in 9.7. The `default_authentication_plugin` system variable, the `--mysql-native-password` server option, and the `--mysql-native-password-proxy-users` server option are also removed. Accounts created in 9.7 default to `caching_sha2_password`. The client-side `mysql_native_password` plugin remains for backward compatibility with older clients.
+
+Take the following actions:
+
+- Inventory accounts and applications that still use `mysql_native_password`.
+- Verify that drivers and clients support `caching_sha2_password` and Transport Layer Security (TLS) as configured.
+- Plan account migration to `caching_sha2_password`.
+- Migrate every `mysql_native_password` account before you upgrade. 9.7 provides no server-side option to re-enable the removed plugin.
+- See [Authentication methods](https://docs.percona.com/percona-server/9.7/authentication-methods.md).
+
+### Migrate from the `audit_log` plugin
+
+Impact: The `audit_log` plugin is removed in 9.7. The plugin library `audit_log.so` is not built or packaged. If `my.cnf` still loads the plugin or sets its `audit_log_*` options, the 9.7 server aborts at startup after the data dictionary upgrade has completed. If the plugin is registered with `INSTALL PLUGIN` but has no options, the 9.7 server starts without auditing. The upgrade checker does not report this problem.
+
+Take the following actions:
+
+- Check whether the plugin is active on the 8.4 server: `SELECT PLUGIN_NAME, PLUGIN_STATUS FROM INFORMATION_SCHEMA.PLUGINS WHERE PLUGIN_NAME = 'audit_log';`.
+- Migrate to `component_audit_log_filter` on 8.4 before upgrading. See [Migrate to the audit log filter component](https://docs.percona.com/percona-server/9.7/migrate-to-audit-log-filter-component.md).
+- Run `UNINSTALL PLUGIN audit_log;` on 8.4.
+- Remove `plugin-load-add=audit_log.so` and the plugin’s `audit_log_*` options, such as `audit_log_format` and `audit_log_policy`, from `my.cnf`. Keep the component’s `audit_log_filter.*` variables.
+
+### Update replication syntax and operational scripts
+
+Impact: `MASTER` and `SLAVE` syntax is removed and causes syntax errors. Use `SOURCE` and `REPLICA` commands.
+
+Take the following actions:
+
+- Search for and update scripts that use `START REPLICA`, `SHOW REPLICA STATUS`, and `CHANGE REPLICATION SOURCE TO`.
+- Validate Orchestrator and other high-availability (HA) tooling versions for 9.7 syntax.
+- Update Percona Toolkit calls. Replace `pt-slave-find` with `pt-replica-find`. Replace `pt-slave-restart` with `pt-replica-restart`. Remove `pt-slave-delay` usage.
+- For replication topologies, plan a rolling upgrade. Apply a single-server method to each server in turn.
+- See [Percona Toolkit updates for 9.7](https://docs.percona.com/percona-server/9.7/percona-toolkit-9.7-updates.md).
+
+### Replace removed features and variables
+
+Impact: Several legacy statements, status counters, variables, and functions are removed in 9.7.
+
+Take the following actions:
+
+- Migrate from `expire_logs_days` to `binlog_expire_logs_seconds`.
+- Remove dependencies on built-in memcached variables and APIs.
+- Replace `WAIT_UNTIL_SQL_THREAD_AFTER_GTIDS()` with `WAIT_FOR_EXECUTED_GTID_SET()`.
+- Replace `MASTER` and `SLAVE` statements and counters with `SOURCE` and `REPLICA` equivalents.
+- Audit `my.cnf` for removed startup options and system variables. Update or delete the entries.
+
+### Remove unsupported options from the configuration file
+
+Impact: The 9.7 server upgrades the data dictionary before it rejects unknown options. An option that 9.7 does not support aborts the first start with `[ERROR] [MY-000067] [Server] unknown variable '<option>'` after the data directory has already been upgraded. The 8.4 server can no longer start on that data directory. Only a restore from backup returns you to 8.4. The upgrade checker does not read `my.cnf` unless you pass the configuration file path.
+
+Take the following actions:
+
+- Remove options that 9.7 no longer supports from `my.cnf`. Examples include `mysql_native_password=ON` (or `--mysql-native-password`), `plugin-load-add=audit_log.so`, and the `audit_log_*` options of the removed `audit_log` plugin.
+
+- Before the first start of 9.7, validate the configuration with the 9.7 `mysqld` binary. The check reports unknown options and exits without starting the server or modifying the data directory. A valid configuration returns exit status `0`.
+
+  ```shell
+  sudo mysqld --validate-config --user=mysql
+  ```
+
+- On Debian and Ubuntu, installing the 9.7 packages starts the server immediately. Run the validation on a staging host that runs 9.7, with a copy of the production configuration file, before you upgrade production. To check a specific file, add `--defaults-file=<path>` as the first option.
+
+### Resolve schema constraint violations
+
+Impact: `AUTO_INCREMENT` is not allowed on `FLOAT` or `DOUBLE` columns.
+
+Take the following actions:
+
+- Identify any `FLOAT` or `DOUBLE` `AUTO_INCREMENT` columns. Convert the columns to integer types before the upgrade.
+
+### Shut down the source server cleanly
+
+Impact: An in-place upgrade requires a clean shutdown of the source server with redo logs flushed.
+
+Take the following actions:
+
+- Set `innodb_fast_shutdown=0` and stop the source server through your service manager.
+- If the source server crashed, restart on the source release. Perform a clean shutdown before retrying the upgrade.
+- Confirm no leftover redo log files block restart on the source release.
+
+### Confirm operating system support
+
+Impact: An in-place upgrade requires a 9.7-supported operating system. Mismatched platforms force a side-by-side migration.
+
+Take the following actions:
+
+- Confirm that the host distribution version is supported for 9.7.
+- If the host needs an operating system upgrade, plan a side-by-side migration with cutover. See [Upgrade strategies](https://docs.percona.com/percona-server/9.7/upgrade-strategies.md).
+
+### Compare behavior and run tests
+
+Behavioral parity between releases reduces post-upgrade incident risk. Compare query plans, smoke-test the application, and run the source and target in parallel.
+
+Take the following actions:
+
+- Restore production data into a 9.7 test server. Run application smoke tests against the server.
+- Use `pt-upgrade` to compare query plans and behavior between 8.4 and 9.7.
+- Run load tests at production scale. Capture latency, throughput, and resource use.
+- Run the source and target releases in parallel during the test phase.
+
+### Capture performance baselines
+
+Pre-upgrade baselines define the comparison set for post-upgrade validation. Record latency, throughput, processor, and input/output (IO) measurements before any binary change.
+
+Take the following actions:
+
+- Capture latency, throughput, and processor and IO baselines on the source release.
+- Document expected regression sources for follow-up investigation. Examples include optimizer changes, character-set changes, stronger encryption, stronger authentication, and additional memory.
+
+### Confirm rollback feasibility
+
+A documented rollback path is the supported fallback when an upgrade fails. Define the path and confirm the runbook before the maintenance window opens.
+
+Take the following actions:
+
+- Define a rollback path. For example, retain the source environment on standby. Validate point-in-time recovery into a source-compatible reader if applicable.
+- Confirm cutover and rollback runbooks with approvers.
+
+## Post-upgrade validation
+
+Run the following checks immediately after upgrading to 9.7 and before widening traffic.
+
+### Verify connectivity and authentication
+
+Authentication defaults change in 9.7. Confirm that service accounts and external clients connect with the 9.7 defaults before widening traffic.
+
+Take the following actions:
+
+- Confirm that accounts created after the upgrade default to `caching_sha2_password`.
+- Verify application logins for every service account.
+- Verify TLS handshakes for every external client.
+
+### Verify replication health (if applicable)
+
+Replication threads and topology coordination must restart cleanly after the upgrade. Validate thread state, failover, and Global Transaction Identifier (GTID) consistency across the topology.
+
+Take the following actions:
+
+- Confirm that `SHOW REPLICA STATUS` reports healthy IO and SQL threads.
+- Exercise planned failover and change-source procedures.
+- Validate GTID state across the topology.
+
+### Restore spatial indexes
+
+Re-create and verify any spatial indexes that you dropped during preparation.
+
+Take the following actions:
+
+- Re-create any spatial indexes that you dropped before the upgrade.
+- Run integrity checks. Use `CHECK TABLE ... EXTENDED` and representative spatial queries to verify index health.
+
+### Reload time zone data
+
+The upgrade does not refresh time zone tables. Reload the tables if your applications depend on time zone names.
+
+Take the following actions:
+
+- Reload time zone tables with `mysql_tzinfo_to_sql`.
+
+  ```shell
+  mysql_tzinfo_to_sql /usr/share/zoneinfo | mysql -u root -p mysql
+  ```
+
+- Verify that `SELECT @@time_zone;` and named time zone queries return expected values.
+
+### Validate language interfaces and connectors
+
+Client libraries and application drivers must match the 9.7 authentication and protocol defaults.
+
+Take the following actions:
+
+- Rebuild language bindings against 9.7 client libraries. Examples include the Perl `DBD::mysql` module and PHP MySQL extensions.
+- Update application drivers to releases that support `caching_sha2_password`.
+- Run application unit and integration tests against the upgraded server.
+
+### Compare workload and performance baselines
+
+Post-upgrade baseline comparison surfaces regressions caused by 9.7 default changes. Re-run the baseline workload and review the 9.7 defaults.
+
+Take the following actions:
+
+- Re-run baseline queries and workload tests. Compare latency and throughput against the pre-upgrade baseline.
+- Review changes in 9.7 defaults that can affect performance. Examples include optimizer and costing, redo and undo, and IO settings. Tune as needed.
+
+### Review logs and observability
+
+Server error logs and observability dashboards expose startup problems and post-upgrade regressions.
+
+Take the following actions:
+
+- Inspect Performance Schema metrics and Service-Level Objectives (SLO) dashboards for regressions.
+- Review error logs and warnings after startup and during smoke tests.
+
+### Validate backup and recovery
+
+A fresh backup on the upgraded release confirms recovery on 9.7. The fresh backup replaces the pre-upgrade backup as the operational baseline.
+
+Take the following actions:
+
+- Optionally, perform a spot restore test to validate recovery on 9.7.
+- Take a fresh full backup with Percona XtraBackup once the server is stable.
 
 ## Further reading
 
-The following Percona Server for MySQL pages cover upgrade-related topics.
+The following Percona Server for MySQL pages cover upgrade-related topics:
 
 - [Downgrade options](https://docs.percona.com/percona-server/9.7/downgrade.md)
 - [MySQL upgrade paths and supported methods](https://docs.percona.com/percona-server/9.7/mysql-upgrade-paths.md)
-- [Upgrade checklist for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-checklist-9.7.md)
+- [Percona Toolkit updates for 9.7](https://docs.percona.com/percona-server/9.7/percona-toolkit-9.7-updates.md)
 - [Upgrade from plugins to components](https://docs.percona.com/percona-server/9.7/upgrade-components.md)
 - [Upgrade overview](https://docs.percona.com/percona-server/9.7/upgrade.md)
 - [Upgrade procedures for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-procedures.md)
@@ -11936,314 +12161,164 @@ Run the following checks in a non-production environment first.
 
 For upgrade sequencing, return to the [upgrade overview](https://docs.percona.com/percona-server/9.7/upgrade.md) and [upgrade strategies](https://docs.percona.com/percona-server/9.7/upgrade-strategies.md).
 
-# Upgrade checklist for 9.7
+# Percona Toolkit updates for 9.7
 
-**Topic type**: Task
+Percona Toolkit is updated to support MySQL 9.7. The updates address terminology, deprecations, and authentication improvements. If your automation or runbooks use these tools, plan toolkit updates with the database upgrade.
 
-Thorough preparation reduces upgrade risk more than any cutover tactic. Use the following checklist to guide your upgrade from 8.4 Long-Term Support (LTS) to 9.7. Validate each item in staging before upgrading production.
+For underlying Percona Toolkit guidance, see [Percona Toolkit Documentation](https://docs.percona.com/percona-toolkit/index.html) .
 
-For underlying MySQL guidance, see [Upgrading MySQL](https://dev.mysql.com/doc/refman/9.7/en/upgrading.html) .
+## Required Percona Toolkit version
 
-## Pre-upgrade checks
+Use Percona Toolkit 3.7.0 or later when working with 9.7. The 3.7.0 series added support for MySQL 8.4 client libraries. Later 3.7.x releases extend the data source name (DSN) Secure Sockets Layer (SSL) options and address security advisories.
 
-Complete the following checks before starting the upgrade.
+Take the following actions.
 
-### Review changes in 9.7
+- Confirm that each deployed tool reports version 3.7.0 or higher when invoked with `--version`.
+- For first-time installations, install the most recent 3.7.x release available in the Percona repositories.
+- Track the [Percona Toolkit release notes](https://docs.percona.com/percona-toolkit/release_notes.html) for security and compatibility updates.
 
-Read the release notes and the canonical change lists before any other action. The lists identify deprecations and removals that may force application changes.
+## Tools relevant to a 9.7 upgrade
 
-Take the following actions:
+The following table maps upgrade phases to Percona Toolkit tools that support each phase.
 
-- Read [What Is New in MySQL 9.7](https://dev.mysql.com/doc/refman/9.7/en/mysql-nutshell.html) . Identify deprecations and removals that affect your workload.
-- Read the [MySQL 9.7 Release Notes](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/) for fixes and behavior changes.
-- Read the [Percona Server for MySQL 9.7 Release notes](https://docs.percona.com/percona-server/9.7/release-notes/release-notes-index.md) .
-- Read [Server and Status Variables and Options Added, Deprecated, or Removed in MySQL 9.7](https://dev.mysql.com/doc/refman/9.7/en/added-deprecated-removed.html) .
+| Phase                      | Tool                      | Purpose                                                                                   |
+| -------------------------- | ------------------------- | ----------------------------------------------------------------------------------------- |
+| Pre-upgrade snapshot       | `pt-mysql-summary`        | Capture the source server state for baseline and triage                                   |
+| Pre-upgrade snapshot       | `pt-show-grants`          | Export user accounts and privileges as portable SQL                                       |
+| Configuration audit        | `pt-config-diff`          | Compare `my.cnf` settings across source, target, and replicas                             |
+| Query compatibility        | `pt-upgrade`              | Replay source logs against the 9.7 candidate. Report row, warning, and timing differences |
+| Schema preparation         | `pt-online-schema-change` | Apply column or index changes online before the upgrade window                            |
+| Replication consistency    | `pt-table-checksum`       | Compute consistency checksums on the source and replicas                                  |
+| Replication reconciliation | `pt-table-sync`           | Reconcile rows after `pt-table-checksum` reports drift                                    |
+| Replication topology       | `pt-replica-find`         | Discover the topology before each rolling-upgrade step                                    |
+| Replication recovery       | `pt-replica-restart`      | Restart replication after recoverable errors                                              |
+| Incident response          | `pt-stalk`                | Collect diagnostic data on upgrade-related issues                                         |
 
-### Verify your backup
+## Terminology alignment
 
-A verified backup is the only supported fallback. 9.7 does not support downgrades between releases or below 8.4 LTS.
+Toolkit commands and output use SOURCE and REPLICA terminology, consistent with MySQL 9.7.
 
-Take the following actions:
+## Renamed tools
 
-- Take a hot backup with Percona XtraBackup. Include the `mysql` system database, the data dictionary, and system tables.
-- Verify the backup by restoring into a clean test environment. Validate startup and table access.
-- Document restore steps and timings. Confirm the runbook with approvers.
-- See [Backup and restore overview](https://docs.percona.com/percona-server/9.7/backup-restore-overview.md).
+The following tools are renamed.
 
-### Check upgrade compatibility
+- `pt-slave-find` is renamed to `pt-replica-find`.
+- `pt-slave-restart` is renamed to `pt-replica-restart`.
 
-Run an automated incompatibility scan before any other action. Resolve every issue the scan reports.
+The rename landed in Percona Toolkit 3.5.0. Aliases with the original names remain for a transition period. Update scripts and runbooks to the renamed tools.
 
-Take the following actions:
+## Deprecated tool
 
-- Run the MySQL Shell upgrade checker utility (`util.checkForServerUpgrade()`) against the source server. Target 9.7 as the destination.
-- Resolve all reported issues. Re-run the utility until the report is clean.
-- Repeat the check after schema changes during preparation.
+`pt-slave-delay` is deprecated and does not support MySQL 9.7. Use built-in delayed replication instead.
 
-### Validate schema and data-dictionary readiness
+To configure delayed replication, run the following statement against the replica.
 
-The data-dictionary upgrade fails if specific schema problems exist. Validate the source server using the following commands and queries.
+```sql
+CHANGE REPLICATION SOURCE TO SOURCE_DELAY = <SECONDS>;
+```
 
-Take the following actions:
+Combine `SOURCE_DELAY` with `START REPLICA` to apply or resume the delay. The setting persists across replica restarts.
 
-- Run `mysqlcheck -u root -p --all-databases --check-upgrade`. Resolve every reported error.
+## Authentication and SSL
 
-- Confirm no tables use obsolete data types or functions.
+The following authentication and SSL updates apply to recent Percona Toolkit releases.
 
-- Confirm no orphan `.frm` files remain in the data directory.
+- SSL and Transport Layer Security (TLS) handling is improved. Tools accept SSL options through the DSN field.
+- Support for the `caching_sha2_password` and `sha256_password` authentication plugins is improved.
+- For 9.7, configure clients to use `caching_sha2_password` because the server-side `mysql_native_password` plugin is removed.
 
-- Confirm every trigger has a valid definer and creation context. Inspect the trigger attributes through `SHOW TRIGGERS` or `INFORMATION_SCHEMA.TRIGGERS`. Verify `character_set_client`, `collation_connection`, and `Database Collation`. Dump and restore any trigger that fails the check.
+## What to change in your environment
 
-- Identify partitioned tables on engines without native partitioning. Convert each table to InnoDB, or remove partitioning, before upgrading.
+Apply the following changes when upgrading to 9.7.
 
-  ```sql
-  SELECT TABLE_SCHEMA, TABLE_NAME
-    FROM INFORMATION_SCHEMA.TABLES
-    WHERE ENGINE NOT IN ('innodb', 'ndbcluster')
-      AND CREATE_OPTIONS LIKE '%partitioned%';
-  ```
-
-- Confirm no foreign key constraint name exceeds 64 characters. Drop and recreate any over-length constraint with a shorter name.
-
-- Confirm no view defines explicit column names longer than 64 characters.
-
-- Confirm no `ENUM` or `SET` column element exceeds 255 characters or 1020 bytes.
-
-- Confirm no table in the `mysql` system database collides with a 9.7 data dictionary table name.
-
-- Confirm `sql_mode` contains no obsolete Structured Query Language (SQL) modes. Obsolete modes block server start on 9.7.
-
-### Rebuild flagged tables
-
-Some upgrades require table rebuilds. Rebuilds correct collation issues, refresh character-set indexes, or repair corruption that `CHECK TABLE` reports.
-
-Take the following actions:
-
-- If `mysqlcheck` or `CHECK TABLE` reports that a table requires an upgrade, rebuild the table.
-- For InnoDB tables flagged for upgrade, use the dump and reload method. Dump with `mysqldump` on the source release. Reload with `mysql` after the upgrade.
-- For MyISAM, ARCHIVE, or CSV tables, run `REPAIR TABLE` or `mysqlcheck --repair` on the source release.
-- For collation or character-set changes that affect indexes, rebuild the table with `ALTER TABLE <TABLE_NAME> ENGINE = <STORAGE_ENGINE>`. Use the existing engine value.
-- See [Rebuilding or Repairing Tables or Indexes](https://dev.mysql.com/doc/refman/9.7/en/rebuilding-tables.html) for details.
-
-### Audit reserved keywords in identifiers
-
-Additional reserved words can break schemas and queries. Examples include `MANUAL`, `PARALLEL`, `QUALIFY`, and `TABLESAMPLE`.
-
-Take the following actions:
-
-- Scan object names and queries for unquoted usage. Quote or rename as needed.
-- See [Keywords and Reserved Words in MySQL 9.7](https://dev.mysql.com/doc/refman/9.7/en/keywords.html) for the complete list.
-
-### Migrate authentication and connectivity
-
-Impact: The server-side `mysql_native_password` authentication plugin is removed in 9.7. The `default_authentication_plugin` system variable, the `--mysql-native-password` server option, and the `--mysql-native-password-proxy-users` server option are also removed. Accounts created in 9.7 default to `caching_sha2_password`. The client-side `mysql_native_password` plugin remains for backward compatibility with older clients.
-
-Take the following actions:
-
-- Inventory accounts and applications that still use `mysql_native_password`.
-- Verify that drivers and clients support `caching_sha2_password` and Transport Layer Security (TLS) as configured.
-- Plan account migration to `caching_sha2_password`.
-- Migrate every `mysql_native_password` account before you upgrade. 9.7 provides no server-side option to re-enable the removed plugin.
-- See [Authentication methods](https://docs.percona.com/percona-server/9.7/authentication-methods.md).
-
-### Migrate from the `audit_log` plugin
-
-Impact: The `audit_log` plugin is removed in 9.7. The plugin library `audit_log.so` is not built or packaged. If `my.cnf` still loads the plugin or sets its `audit_log_*` options, the 9.7 server aborts at startup after the data dictionary upgrade has completed. If the plugin is registered with `INSTALL PLUGIN` but has no options, the 9.7 server starts without auditing. The upgrade checker does not report this problem.
-
-Take the following actions:
-
-- Check whether the plugin is active on the 8.4 server: `SELECT PLUGIN_NAME, PLUGIN_STATUS FROM INFORMATION_SCHEMA.PLUGINS WHERE PLUGIN_NAME = 'audit_log';`.
-- Migrate to `component_audit_log_filter` on 8.4 before upgrading. See [Migrate to the audit log filter component](https://docs.percona.com/percona-server/9.7/migrate-to-audit-log-filter-component.md).
-- Run `UNINSTALL PLUGIN audit_log;` on 8.4.
-- Remove `plugin-load-add=audit_log.so` and the plugin’s `audit_log_*` options, such as `audit_log_format` and `audit_log_policy`, from `my.cnf`. Keep the component’s `audit_log_filter.*` variables.
-
-### Update replication syntax and operational scripts
-
-Impact: `MASTER` and `SLAVE` syntax is removed and causes syntax errors. Use `SOURCE` and `REPLICA` commands.
-
-Take the following actions:
-
-- Search for and update scripts that use `START REPLICA`, `SHOW REPLICA STATUS`, and `CHANGE REPLICATION SOURCE TO`.
-- Validate Orchestrator and other high-availability (HA) tooling versions for 9.7 syntax.
-- Update Percona Toolkit calls. Replace `pt-slave-find` with `pt-replica-find`. Replace `pt-slave-restart` with `pt-replica-restart`. Remove `pt-slave-delay` usage.
-- For replication topologies, plan a rolling upgrade. Apply a single-server method to each server in turn.
-- See [Percona Toolkit updates for 9.7](https://docs.percona.com/percona-server/9.7/percona-toolkit-9.7-updates.md).
-
-### Replace removed features and variables
-
-Impact: Several legacy statements, status counters, variables, and functions are removed in 9.7.
-
-Take the following actions:
-
-- Migrate from `expire_logs_days` to `binlog_expire_logs_seconds`.
-- Remove dependencies on built-in memcached variables and APIs.
-- Replace `WAIT_UNTIL_SQL_THREAD_AFTER_GTIDS()` with `WAIT_FOR_EXECUTED_GTID_SET()`.
-- Replace `MASTER` and `SLAVE` statements and counters with `SOURCE` and `REPLICA` equivalents.
-- Audit `my.cnf` for removed startup options and system variables. Update or delete the entries.
-
-### Remove unsupported options from the configuration file
-
-Impact: The 9.7 server upgrades the data dictionary before it rejects unknown options. An option that 9.7 does not support aborts the first start with `[ERROR] [MY-000067] [Server] unknown variable '<option>'` after the data directory has already been upgraded. The 8.4 server can no longer start on that data directory. Only a restore from backup returns you to 8.4. The upgrade checker does not read `my.cnf` unless you pass the configuration file path.
-
-Take the following actions:
-
-- Remove options that 9.7 no longer supports from `my.cnf`. Examples include `mysql_native_password=ON` (or `--mysql-native-password`), `plugin-load-add=audit_log.so`, and the `audit_log_*` options of the removed `audit_log` plugin.
-
-- Before the first start of 9.7, validate the configuration with the 9.7 `mysqld` binary. The check reports unknown options and exits without starting the server or modifying the data directory. A valid configuration returns exit status `0`.
-
-  ```shell
-  sudo mysqld --validate-config --user=mysql
-  ```
-
-- On Debian and Ubuntu, installing the 9.7 packages starts the server immediately. Run the validation on a staging host that runs 9.7, with a copy of the production configuration file, before you upgrade production. To check a specific file, add `--defaults-file=<path>` as the first option.
-
-### Resolve schema constraint violations
-
-Impact: `AUTO_INCREMENT` is not allowed on `FLOAT` or `DOUBLE` columns.
-
-Take the following actions:
-
-- Identify any `FLOAT` or `DOUBLE` `AUTO_INCREMENT` columns. Convert the columns to integer types before the upgrade.
-
-### Shut down the source server cleanly
-
-Impact: An in-place upgrade requires a clean shutdown of the source server with redo logs flushed.
-
-Take the following actions:
-
-- Set `innodb_fast_shutdown=0` and stop the source server through your service manager.
-- If the source server crashed, restart on the source release. Perform a clean shutdown before retrying the upgrade.
-- Confirm no leftover redo log files block restart on the source release.
-
-### Confirm operating system support
-
-Impact: An in-place upgrade requires a 9.7-supported operating system. Mismatched platforms force a side-by-side migration.
-
-Take the following actions:
-
-- Confirm that the host distribution version is supported for 9.7.
-- If the host needs an operating system upgrade, plan a side-by-side migration with cutover. See [Upgrade strategies](https://docs.percona.com/percona-server/9.7/upgrade-strategies.md).
-
-### Compare behavior and run tests
-
-Behavioral parity between releases reduces post-upgrade incident risk. Compare query plans, smoke-test the application, and run the source and target in parallel.
-
-Take the following actions:
-
-- Restore production data into a 9.7 test server. Run application smoke tests against the server.
-- Use `pt-upgrade` to compare query plans and behavior between 8.4 and 9.7.
-- Run load tests at production scale. Capture latency, throughput, and resource use.
-- Run the source and target releases in parallel during the test phase.
-
-### Capture performance baselines
-
-Pre-upgrade baselines define the comparison set for post-upgrade validation. Record latency, throughput, processor, and input/output (IO) measurements before any binary change.
-
-Take the following actions:
-
-- Capture latency, throughput, and processor and IO baselines on the source release.
-- Document expected regression sources for follow-up investigation. Examples include optimizer changes, character-set changes, stronger encryption, stronger authentication, and additional memory.
-
-### Confirm rollback feasibility
-
-A documented rollback path is the supported fallback when an upgrade fails. Define the path and confirm the runbook before the maintenance window opens.
-
-Take the following actions:
-
-- Define a rollback path. For example, retain the source environment on standby. Validate point-in-time recovery into a source-compatible reader if applicable.
-- Confirm cutover and rollback runbooks with approvers.
-
-## Post-upgrade validation
-
-Run the following checks immediately after upgrading to 9.7 and before widening traffic.
-
-### Verify connectivity and authentication
-
-Authentication defaults change in 9.7. Confirm that service accounts and external clients connect with the 9.7 defaults before widening traffic.
-
-Take the following actions:
-
-- Confirm that accounts created after the upgrade default to `caching_sha2_password`.
-- Verify application logins for every service account.
-- Verify TLS handshakes for every external client.
-
-### Verify replication health (if applicable)
-
-Replication threads and topology coordination must restart cleanly after the upgrade. Validate thread state, failover, and Global Transaction Identifier (GTID) consistency across the topology.
-
-Take the following actions:
-
-- Confirm that `SHOW REPLICA STATUS` reports healthy IO and SQL threads.
-- Exercise planned failover and change-source procedures.
-- Validate GTID state across the topology.
-
-### Restore spatial indexes
-
-Re-create and verify any spatial indexes that you dropped during preparation.
-
-Take the following actions:
-
-- Re-create any spatial indexes that you dropped before the upgrade.
-- Run integrity checks. Use `CHECK TABLE ... EXTENDED` and representative spatial queries to verify index health.
-
-### Reload time zone data
-
-The upgrade does not refresh time zone tables. Reload the tables if your applications depend on time zone names.
-
-Take the following actions:
-
-- Reload time zone tables with `mysql_tzinfo_to_sql`.
-
-  ```shell
-  mysql_tzinfo_to_sql /usr/share/zoneinfo | mysql -u root -p mysql
-  ```
-
-- Verify that `SELECT @@time_zone;` and named time zone queries return expected values.
-
-### Validate language interfaces and connectors
-
-Client libraries and application drivers must match the 9.7 authentication and protocol defaults.
-
-Take the following actions:
-
-- Rebuild language bindings against 9.7 client libraries. Examples include the Perl `DBD::mysql` module and PHP MySQL extensions.
-- Update application drivers to releases that support `caching_sha2_password`.
-- Run application unit and integration tests against the upgraded server.
-
-### Compare workload and performance baselines
-
-Post-upgrade baseline comparison surfaces regressions caused by 9.7 default changes. Re-run the baseline workload and review the 9.7 defaults.
-
-Take the following actions:
-
-- Re-run baseline queries and workload tests. Compare latency and throughput against the pre-upgrade baseline.
-- Review changes in 9.7 defaults that can affect performance. Examples include optimizer and costing, redo and undo, and IO settings. Tune as needed.
-
-### Review logs and observability
-
-Server error logs and observability dashboards expose startup problems and post-upgrade regressions.
-
-Take the following actions:
-
-- Inspect Performance Schema metrics and Service-Level Objectives (SLO) dashboards for regressions.
-- Review error logs and warnings after startup and during smoke tests.
-
-### Validate backup and recovery
-
-A fresh backup on the upgraded release confirms recovery on 9.7. The fresh backup replaces the pre-upgrade backup as the operational baseline.
-
-Take the following actions:
-
-- Optionally, perform a spot restore test to validate recovery on 9.7.
-- Take a fresh full backup with Percona XtraBackup once the server is stable.
+- Upgrade Percona Toolkit to 3.7.0 or higher before starting the database upgrade.
+- Remove dependencies on `pt-slave-delay`. Replace the dependency with built-in delayed replication.
+- Update automation and scripts. Replace `pt-slave-find` with `pt-replica-find`, and replace `pt-slave-restart` with `pt-replica-restart`.
+- Validate toolkit connectivity using your TLS settings and supported authentication plugins.
+- For each tool used in production, run `--version` and confirm the output matches the deployed release.
 
 ## Further reading
 
-The following Percona Server for MySQL pages cover upgrade-related topics:
+The following Percona Server for MySQL pages cover upgrade-related topics.
 
 - [Downgrade options](https://docs.percona.com/percona-server/9.7/downgrade.md)
 - [MySQL upgrade paths and supported methods](https://docs.percona.com/percona-server/9.7/mysql-upgrade-paths.md)
+- [Upgrade checklist for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-checklist-9.7.md)
+- [Upgrade from plugins to components](https://docs.percona.com/percona-server/9.7/upgrade-components.md)
+- [Upgrade overview](https://docs.percona.com/percona-server/9.7/upgrade.md)
+- [Upgrade procedures for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-procedures.md)
+- [Upgrade strategies](https://docs.percona.com/percona-server/9.7/upgrade-strategies.md)
+
+# MySQL upgrade paths and supported methods
+
+Percona Server for MySQL follows the upstream MySQL Long-Term Support (LTS) release cadence. Choose a supported upgrade path based on the source version, the target version, and the release model in use.
+
+## Before you choose a path
+
+Confirm the following before you select a path or method:
+
+- Review the upstream [MySQL release model](https://dev.mysql.com/doc/refman/9.7/en/mysql-releases.html). LTS versions receive eight or more years of support and target production use. Percona Server for MySQL ships LTS releases only.
+- Take a verified physical backup with `xtrabackup` from Percona XtraBackup or a logical backup with `mysqldump`. Capture the `mysql` system database, the data directory, and the server configuration. The backup is the supported rollback path across an LTS boundary.
+- Run the [Upgrade Checker Utility](https://dev.mysql.com/doc/mysql-shell/9.7/en/mysql-shell-utilities-upgrade.html) in MySQL Shell. The `util.checkForServerUpgrade()` function reports incompatibilities you must fix before you upgrade.
+- Test query compatibility with `pt-upgrade` from Percona Toolkit. The tool replays a query workload against the source and the target server and reports behavioral differences.
+- Audit Percona-specific components before the upgrade. Verify a 9.7-compatible build exists for the audit log, data masking, keyring, and custom Structured Query Language (SQL) plugins.
+- Plan a maintenance window or a rolling upgrade that matches the method you select.
+
+Plan for rollback
+
+A downgrade across an LTS boundary is not supported. Restore the pre-upgrade backup if you must roll back. Verify the backup is restorable before you start. For supported in-series downgrades, refer to [Downgrade options](https://docs.percona.com/percona-server/9.7/downgrade.md).
+
+## Identify a supported upgrade path
+
+The following table lists the supported paths from common source versions to 9.7. Bug-fix releases and hot fixes within an LTS series count as individual releases.
+
+| Upgrade path                                                          | Path examples                  | Supported methods                                         |
+| --------------------------------------------------------------------- | ------------------------------ | --------------------------------------------------------- |
+| Upgrade within an LTS series                                          | 9.7.0 to 9.7.x                 | In-place, logical dump and load, replication, MySQL Clone |
+| Upgrade from one LTS series to the next LTS series                    | 8.4.x LTS to 9.7 LTS           | In-place, logical dump and load, replication              |
+| Migrate from upstream MySQL Innovation to a Percona Server LTS series | 9.x Innovation to 9.7 LTS      | In-place, logical dump and load, replication              |
+| Upgrade from MySQL 5.7 to a later LTS release                         | 5.7.x to 8.0.x to 8.4.x to 9.7 | In-place, logical dump and load, replication              |
+
+## Confirm path-specific constraints
+
+The following constraints affect path selection:
+
+- LTS series cannot be skipped. To upgrade from MySQL 5.7 to 9.7, upgrade to 8.0, then 8.4, then 9.7.
+- Land on the latest release in each LTS series before crossing to the next series. The trailing patches in each series carry the upgrade-readiness fixes the next series expects.
+- MySQL Clone applies only within the same release series. Use MySQL Clone for same-series provisioning, not as a cross-series upgrade method.
+- Replication is supported across most paths but enforces a strict source-version constraint. Refer to [Upgrade strategies](https://docs.percona.com/percona-server/9.7/upgrade-strategies.md) for the replicas-first rule.
+- An in-place upgrade requires a supported operating system on the source and target releases. Upgrade the operating system first if the current platform is not supported by 9.7.
+
+## Choose an upgrade method
+
+The following list compares the supported single-server methods:
+
+- An in-place upgrade replaces the server binaries against the existing data directory. The method delivers the shortest downtime for same-host upgrades and offers no fast rollback.
+- A logical dump and load exports SQL from the source server and reloads the data into a fresh 9.7 server. The method handles the broadest version skew and takes longer for large datasets.
+- MySQL Clone copies a consistent physical snapshot from a donor to a recipient. The method requires the same major series and provisions replicas quickly.
+- A replication-based upgrade rolls each server in a topology through the rolling upgrade scheme. The method delivers the lowest downtime for high-availability (HA) deployments at the cost of additional infrastructure.
+
+For procedural detail, refer to [Upgrade procedures for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-procedures.md) and [Upgrade strategies](https://docs.percona.com/percona-server/9.7/upgrade-strategies.md).
+
+## Upgrade replication topologies
+
+Upgrade a replication topology one server at a time under the rolling upgrade scheme. The scheme applies one of the supported single-server methods per server.
+
+Apply the following rules during a topology upgrade:
+
+- Upgrade replicas before the source. An older source can replicate to a later replica. A later source cannot replicate to an older replica.
+- Promote a fully upgraded replica to source after you upgrade every replica. The original source then becomes a replica. Upgrade the original source last.
+- Limit cross-source skew to one major version when a replica connects to multiple upstream sources.
+
+For complete guidance, refer to [Upgrade strategies](https://docs.percona.com/percona-server/9.7/upgrade-strategies.md) and the upstream [Upgrading or Downgrading a Replication Topology](https://dev.mysql.com/doc/refman/9.7/en/replication-upgrade.html) documentation.
+
+## Further reading
+
+The following Percona Server for MySQL pages cover related topics:
+
+- [Downgrade options](https://docs.percona.com/percona-server/9.7/downgrade.md)
 - [Percona Toolkit updates for 9.7](https://docs.percona.com/percona-server/9.7/percona-toolkit-9.7-updates.md)
+- [Upgrade checklist for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-checklist-9.7.md)
 - [Upgrade from plugins to components](https://docs.percona.com/percona-server/9.7/upgrade-components.md)
 - [Upgrade overview](https://docs.percona.com/percona-server/9.7/upgrade.md)
 - [Upgrade procedures for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-procedures.md)
@@ -12395,81 +12470,6 @@ The following Percona Server for MySQL pages cover upgrade-related topics:
 - [Upgrade from plugins to components](https://docs.percona.com/percona-server/9.7/upgrade-components.md)
 - [Upgrade overview](https://docs.percona.com/percona-server/9.7/upgrade.md)
 - [Upgrade procedures for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-procedures.md)
-
-# MySQL upgrade paths and supported methods
-
-Percona Server for MySQL follows the upstream MySQL Long-Term Support (LTS) release cadence. Choose a supported upgrade path based on the source version, the target version, and the release model in use.
-
-## Before you choose a path
-
-Confirm the following before you select a path or method:
-
-- Review the upstream [MySQL release model](https://dev.mysql.com/doc/refman/9.7/en/mysql-releases.html). LTS versions receive eight or more years of support and target production use. Percona Server for MySQL ships LTS releases only.
-- Take a verified physical backup with `xtrabackup` from Percona XtraBackup or a logical backup with `mysqldump`. Capture the `mysql` system database, the data directory, and the server configuration. The backup is the supported rollback path across an LTS boundary.
-- Run the [Upgrade Checker Utility](https://dev.mysql.com/doc/mysql-shell/9.7/en/mysql-shell-utilities-upgrade.html) in MySQL Shell. The `util.checkForServerUpgrade()` function reports incompatibilities you must fix before you upgrade.
-- Test query compatibility with `pt-upgrade` from Percona Toolkit. The tool replays a query workload against the source and the target server and reports behavioral differences.
-- Audit Percona-specific components before the upgrade. Verify a 9.7-compatible build exists for the audit log, data masking, keyring, and custom Structured Query Language (SQL) plugins.
-- Plan a maintenance window or a rolling upgrade that matches the method you select.
-
-Plan for rollback
-
-A downgrade across an LTS boundary is not supported. Restore the pre-upgrade backup if you must roll back. Verify the backup is restorable before you start. For supported in-series downgrades, refer to [Downgrade options](https://docs.percona.com/percona-server/9.7/downgrade.md).
-
-## Identify a supported upgrade path
-
-The following table lists the supported paths from common source versions to 9.7. Bug-fix releases and hot fixes within an LTS series count as individual releases.
-
-| Upgrade path                                                          | Path examples                  | Supported methods                                         |
-| --------------------------------------------------------------------- | ------------------------------ | --------------------------------------------------------- |
-| Upgrade within an LTS series                                          | 9.7.0 to 9.7.x                 | In-place, logical dump and load, replication, MySQL Clone |
-| Upgrade from one LTS series to the next LTS series                    | 8.4.x LTS to 9.7 LTS           | In-place, logical dump and load, replication              |
-| Migrate from upstream MySQL Innovation to a Percona Server LTS series | 9.x Innovation to 9.7 LTS      | In-place, logical dump and load, replication              |
-| Upgrade from MySQL 5.7 to a later LTS release                         | 5.7.x to 8.0.x to 8.4.x to 9.7 | In-place, logical dump and load, replication              |
-
-## Confirm path-specific constraints
-
-The following constraints affect path selection:
-
-- LTS series cannot be skipped. To upgrade from MySQL 5.7 to 9.7, upgrade to 8.0, then 8.4, then 9.7.
-- Land on the latest release in each LTS series before crossing to the next series. The trailing patches in each series carry the upgrade-readiness fixes the next series expects.
-- MySQL Clone applies only within the same release series. Use MySQL Clone for same-series provisioning, not as a cross-series upgrade method.
-- Replication is supported across most paths but enforces a strict source-version constraint. Refer to [Upgrade strategies](https://docs.percona.com/percona-server/9.7/upgrade-strategies.md) for the replicas-first rule.
-- An in-place upgrade requires a supported operating system on the source and target releases. Upgrade the operating system first if the current platform is not supported by 9.7.
-
-## Choose an upgrade method
-
-The following list compares the supported single-server methods:
-
-- An in-place upgrade replaces the server binaries against the existing data directory. The method delivers the shortest downtime for same-host upgrades and offers no fast rollback.
-- A logical dump and load exports SQL from the source server and reloads the data into a fresh 9.7 server. The method handles the broadest version skew and takes longer for large datasets.
-- MySQL Clone copies a consistent physical snapshot from a donor to a recipient. The method requires the same major series and provisions replicas quickly.
-- A replication-based upgrade rolls each server in a topology through the rolling upgrade scheme. The method delivers the lowest downtime for high-availability (HA) deployments at the cost of additional infrastructure.
-
-For procedural detail, refer to [Upgrade procedures for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-procedures.md) and [Upgrade strategies](https://docs.percona.com/percona-server/9.7/upgrade-strategies.md).
-
-## Upgrade replication topologies
-
-Upgrade a replication topology one server at a time under the rolling upgrade scheme. The scheme applies one of the supported single-server methods per server.
-
-Apply the following rules during a topology upgrade:
-
-- Upgrade replicas before the source. An older source can replicate to a later replica. A later source cannot replicate to an older replica.
-- Promote a fully upgraded replica to source after you upgrade every replica. The original source then becomes a replica. Upgrade the original source last.
-- Limit cross-source skew to one major version when a replica connects to multiple upstream sources.
-
-For complete guidance, refer to [Upgrade strategies](https://docs.percona.com/percona-server/9.7/upgrade-strategies.md) and the upstream [Upgrading or Downgrading a Replication Topology](https://dev.mysql.com/doc/refman/9.7/en/replication-upgrade.html) documentation.
-
-## Further reading
-
-The following Percona Server for MySQL pages cover related topics:
-
-- [Downgrade options](https://docs.percona.com/percona-server/9.7/downgrade.md)
-- [Percona Toolkit updates for 9.7](https://docs.percona.com/percona-server/9.7/percona-toolkit-9.7-updates.md)
-- [Upgrade checklist for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-checklist-9.7.md)
-- [Upgrade from plugins to components](https://docs.percona.com/percona-server/9.7/upgrade-components.md)
-- [Upgrade overview](https://docs.percona.com/percona-server/9.7/upgrade.md)
-- [Upgrade procedures for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-procedures.md)
-- [Upgrade strategies](https://docs.percona.com/percona-server/9.7/upgrade-strategies.md)
 
 # Upgrade procedures for 9.7
 
@@ -14537,6 +14537,151 @@ Fundamental SQL links:
 - [INSERT](https://docs.percona.com/percona-server/9.7/insert.md)
 - [DELETE](https://docs.percona.com/percona-server/9.7/delete.md)
 - [UPDATE](https://docs.percona.com/percona-server/9.7/update.md)
+
+# Isolation levels
+
+In databases, isolation levels define how transactions interact with each other and the data they access. They determine the level of concurrency and consistency in a multi-user database environment.
+
+In MySQL, there are four isolation levels available, each offering different trade-offs between concurrency and consistency:
+
+Each isolation level offers a different balance between concurrency and consistency, and the choice depends on the application’s specific requirements. By selecting the appropriate isolation level, developers can ensure their MySQL database applications’ desired data integrity and performance level.
+
+## Read Uncommitted
+
+In the Read Uncommitted isolation level, transactions can read data that has been modified by other transactions but not yet committed. This level allows for the highest concurrency but can lead to dirty reads.
+
+```sql
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+-- Perform a SELECT query to read uncommitted data
+SELECT * FROM table_name;
+```
+
+## Read Committed
+
+In Read Committed isolation level, transactions can only read data that has been committed by other transactions. This level prevents dirty reads but allows for non-repeatable reads and phantom reads.
+
+```sql
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+
+-- Perform a SELECT query to read committed data
+SELECT * FROM table_name;
+```
+
+## Repeatable Read
+
+In Repeatable Read isolation level, transactions can only read data that has been committed by other transactions at the start of the transaction. This level prevents dirty reads and non-repeatable reads but allows for phantom reads.
+
+```sql
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+
+-- Perform a SELECT query to read data consistently within the transaction
+SELECT * FROM table_name;
+```
+
+## Serializable
+
+In Serializable isolation level, transactions are executed serially, preventing any concurrent access to the data. This level provides the highest level of isolation but can lead to reduced concurrency and potential deadlock situations.
+
+```sql
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+-- Perform a SELECT query within a serializable transaction
+SELECT * FROM table_name;
+```
+
+These examples demonstrate how to set and use different isolation levels in SQL transactions, each providing consistency and concurrency control.
+
+## Database management
+
+- [Database](https://docs.percona.com/percona-server/9.7/database.md)
+- [Modify Tables](https://docs.percona.com/percona-server/9.7/modify-tables.md)
+- [Transaction Management](https://docs.percona.com/percona-server/9.7/transaction-mgmt.md)
+- [Views](https://docs.percona.com/percona-server/9.7/views.md)
+
+# Transaction management
+
+A database transaction is a unit of work performed within a database management system (DBMS) that must be executed atomically and consistently. A transaction represents a series of operations (such as queries, inserts, updates, or deletes) that are treated as a single, indivisible unit. Transactions ensure data integrity by guaranteeing that all of the transaction’s operations are completed successfully and permanently saved to the database (committed) or none of them are applied (rolled back).
+
+Percona Server for MySQL provides features for managing transactions to ensure the consistency and reliability of data.Transactions in Percona Server for MySQL are typically managed using the following commands and techniques:
+
+- START TRANSACTION: This command begins a new transaction. Once started, all subsequent SQL statements will be part of the transaction until it is either committed or rolled back.
+- COMMIT: The COMMIT command is used to save the changes made during the transaction to the database permanently. Once committed, the changes become visible to other transactions.
+- ROLLBACK: The ROLLBACK command is used to undo the changes made during the transaction and restore the database to its state before the transaction begins. It cancels any modifications made within the transaction.
+- SAVEPOINT: SAVEPOINTs are markers within a transaction that allow you to set points to which you can later roll back. They provide a way to partially undo changes within a transaction without rolling back the entire transaction.
+
+Transactions in Percona Server for MySQL are ACID-compliant, meaning they adhere to the principles of Atomicity, Consistency, Isolation, and Durability:
+
+| Type        | Description                                                                                                                                                                                        |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Atomicity   | Transactions are atomic, meaning that all the operations within a transaction are treated as a single unit of work. Either all operations are completed successfully, or none of them are applied. |
+| Consistency | Transactions ensure that the database remains in a consistent state before and after the transaction. Constraints, triggers, and other rules are enforced to maintain data integrity.              |
+| Isolation   | Transactions are isolated from each other, meaning that the changes made within one transaction are not visible to other transactions until the transaction is committed.                          |
+| Durability  | Once a transaction is committed, the changes made to the database are permanent and cannot be lost, even in the event of system failure.                                                           |
+
+Percona Server for MySQL supports different transaction isolation levels, such as READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, and SERIALIZABLE, which control how transactions interact with each other and with the data in the database.
+
+## Database management
+
+- [Database](https://docs.percona.com/percona-server/9.7/database.md)
+- [Modify Tables](https://docs.percona.com/percona-server/9.7/modify-tables.md)
+- [Isolation Levels](https://docs.percona.com/percona-server/9.7/isolation-levels.md)
+- [Views](https://docs.percona.com/percona-server/9.7/views.md)
+
+# Views
+
+A view is a virtual table generated from a SQL query. It allows users to simplify complex queries, hide sensitive data, and provide a customized view of the database without altering the underlying schema.
+
+## Advantages of Using Views
+
+| Benefits       | Description                                                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Simplification | Views simplify complex queries by encapsulating them into a single, reusable object. They provide a convenient way to abstract and hide the complexity of underlying tables.         |
+| Security       | Views can enhance security by restricting access to sensitive data. Users can be granted access to views containing only the necessary columns, without direct access to the tables. |
+| Customization  | Views enable users to create customized perspectives of the data, presenting only the relevant information needed for specific tasks or reports.                                     |
+| Performance    | Views can improve query performance by pre-computing and caching results, reducing the need to repeatedly execute complex queries.                                                   |
+
+## Disadvantages of Using Views
+
+| Disadvantages | Description                                                                                                                                                            |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Complexity    | Views can introduce complexity to the database schema and query execution plan, making it harder to optimize and troubleshoot performance issues.                      |
+| Overhead      | Views may incur overhead in terms of storage and processing resources, particularly for materialized views or views involving joins and aggregation functions.         |
+| Maintenance   | Views require maintenance to keep them synchronized with the underlying tables. Changes to the base tables may impact the results returned by the view.                |
+| Limited Use   | Views have limitations in terms of updateability and support for certain SQL operations, such as ordering or grouping by columns not present in the underlying tables. |
+
+## Create view
+
+```sql
+CREATE VIEW customer_orders AS
+    SELECT customers.name, orders.order_id, orders.total_amount
+    FROM customers
+    JOIN orders ON customers.customer_id = orders.customer_id;
+```
+
+```sql
+CREATE VIEW recent_orders AS
+   SELECT *
+    FROM orders
+    WHERE order_date >= CURDATE() - INTERVAL 30 DAY;
+```
+
+## Drop view
+
+```sql
+DROP VIEW IF EXISTS customer_orders;
+```
+
+```sql
+DROP VIEW IF EXISTS recent_orders;
+```
+
+## Database management
+
+- [Database](https://docs.percona.com/percona-server/9.7/database.md)
+- [Modify Tables](https://docs.percona.com/percona-server/9.7/modify-tables.md)
+- [Isolation Levels](https://docs.percona.com/percona-server/9.7/isolation-levels.md)
+- [Transaction Management](https://docs.percona.com/percona-server/9.7/transaction-mgmt.md)
 
 # Common data types
 
@@ -37060,6 +37205,81 @@ For help with using Percona Server for MySQL, visit the [Percona Community Forum
 - [Percona Server for MySQL 9.7.2-2 (2026-09-28)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.2-2.md)
 - [Percona Server for MySQL 9.7.1-1 (2026-08-05)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.1-1.md)
 
+# Percona Server for MySQL 9.7.4-4 (2026-12-07)
+
+Get started with [Quickstart Guide for Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/quickstart-overview.md).
+
+[Percona Server for MySQL 9.7.4-4](https://www.percona.com/mysql/software) includes all the features and bug fixes available in the MySQL 9.7.4 Community edition and applicable security fixes from MySQL 9.7.4.1 Critical Security Patch Update (CSPU) notice in addition to enterprise-grade features developed by Percona.
+
+## Release highlights
+
+### MySQL 9.7.4
+
+Improvements and bug fixes introduced by Oracle for MySQL 9.7.4 and included in Percona Server for MySQL are the following:
+
+- **Stale Adaptive Hash Index (AHI) Data Fix:** Resolved an issue where point lookups returned outdated data after a modified table’s tablespace was discarded and replaced with an older imported image. Outdated AHI entries are now safely bypassed as cache misses, forcing the system to perform a standard B-tree traversal.
+- **Failed Tablespace Import Cleanup:** Prevented an assertion error that could occur during page eviction if an `ALTER TABLE ... IMPORT TABLESPACE` command failed. The cleanup process now correctly preserves the index space identifier so that leftover AHI entries can be properly purged.
+- **Fatal Page Reorganization Mismatches:** Addressed a severe vulnerability where InnoDB would ignore size discrepancies during page reorganization without logging the necessary redo data, risking database corruption or recovery failures after a crash. These mismatches are now appropriately classified as fatal errors to prevent inconsistent states from persisting.
+- **Self-Referencing Foreign Keys:** Patched a bug that previously caused problems when attempting to rename columns bound by self-referencing foreign key constraints.
+
+Find the complete list of changes in the MySQL release notes:
+
+- [MySQL 9.7.4 release notes](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/news-9-7-4.html) .
+- [MySQL 9.7.4.1 release notes](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/news-9-7-4-1.html) : Critical Security Patch Update (CSPU)
+
+## New features
+
+- [PS-10110](https://perconadev.atlassian.net/browse/PS-10110): Adds improved MyRocks statistics that the query optimizer can use to choose better query plans. Before, MyRocks could underestimate the number of matching rows, and the optimizer could choose a slow join order.
+- [PS-10256](https://perconadev.atlassian.net/browse/PS-10256): Adds vector indexes as a [tech preview](https://docs.percona.com/percona-server/9.7/glossary.md#tech-preview) feature. A vector index speeds up similarity search on a `VECTOR` column. Without an index, a query such as `ORDER BY DISTANCE(...) LIMIT 10` computes the distance to every row in the table. With a vector index, the server compares the query vector with only a small part of the table, so the query stays fast on large tables. Percona Server for MySQL implements vector indexes in InnoDB with the Hierarchical Navigable Small World (HNSW) algorithm, so you can store embeddings next to your business data and query both with standard SQL. The new [`Innodb_hnsw_memory_used`](https://docs.percona.com/percona-server/9.7/vector-index.md#innodb_hnsw_memory_used) status variable shows the memory that all vector index graphs use. See [Vector indexes](https://docs.percona.com/percona-server/9.7/vector-index.md).
+- [PS-11106](https://perconadev.atlassian.net/browse/PS-11106): Adds the [Keyring Encrypted File component](https://docs.percona.com/percona-server/9.7/use-percona-keyring-encrypted-file.md) (`component_percona_keyring_encrypted_file`).
+- [PS-11419](https://perconadev.atlassian.net/browse/PS-11419): Adds support for proxied users with long group names or IDs in the OpenID Connect (OIDC) plugin. See [OpenID Connect authentication](https://docs.percona.com/percona-server/9.7/openid-connect-authentication.md).
+
+## Improvements
+
+- [PS-10355](https://perconadev.atlassian.net/browse/PS-10355): Converts query text to UTF-8 (`utf8mb4`) in the Audit Log Filter component before writing the text to the audit log. Before, the component wrote the query text in the client character set, so JSON audit logs and `audit_log_read()` results could contain invalid UTF-8.
+- [PS-10452](https://perconadev.atlassian.net/browse/PS-10452): Adds the `dropping table` and `after drop` thread states. Before, `DROP TABLE` operations appeared as `checking permissions`. See [Thread states](https://docs.percona.com/percona-server/9.7/thread-states.md).
+- [PS-11118](https://perconadev.atlassian.net/browse/PS-11118): Supports regular expressions in field conditions of Audit Log Filter component filters. You can match many tables or users with one pattern instead of listing every name in the filter.
+- [PS-11495](https://perconadev.atlassian.net/browse/PS-11495): Reduces contention on internal block mutexes, which improves performance under heavy concurrent workloads.
+- [PS-11568](https://perconadev.atlassian.net/browse/PS-11568): Adds an installation script to the OpenID Connect (OIDC) authentication plugin, so you do not need to install and configure the plugin manually.
+- [PS-11929](https://perconadev.atlassian.net/browse/PS-11929): Improves how InnoDB tracks read-write lock holders, which reduces overhead and improves performance under heavy workloads.
+- [PS-11936](https://perconadev.atlassian.net/browse/PS-11936): Returns the snapshot GTID set in the OK packet of `START TRANSACTION WITH CONSISTENT SNAPSHOT` when you set `session_track_gtids` to `ALL_GTIDS`. Clients, such as change data capture (CDC) tools, get the `Binlog_snapshot_gtid_executed` value without an extra query. (Thank you to Marcelo Altmann for your contribution)
+
+## Bug Fixes
+
+- [PS-8313](https://perconadev.atlassian.net/browse/PS-8313): Fixed an issue where stopping replication on a semi-synchronous replica caused the source to log a spurious `[MY-013129]` error (“Got an error reading communication packets”, MY-001158) in the error log.
+- [PS-9704](https://perconadev.atlassian.net/browse/PS-9704): Fixed an issue where the LDAP authentication plugin could not handle usernames that contain double quotes.
+- [PS-11273](https://perconadev.atlassian.net/browse/PS-11273): Fixed an issue where the server could exit unexpectedly when a startup with the `audit_log_filter` component enabled failed or stopped.
+- [PS-11291](https://perconadev.atlassian.net/browse/PS-11291): Fixed telemetry tests that failed on macOS.
+- [PS-11498](https://perconadev.atlassian.net/browse/PS-11498): Fixed an issue where the audit log filter recorded each disconnect event twice when you enabled the thread pool. PS-11576
+- [PS-11538](https://perconadev.atlassian.net/browse/PS-11538): Fixed an issue where OpenTelemetry metrics, such as `created.tmp_tables`, `select_range`, `sort_rows`, and the `read_*` handler metrics, stayed at `0` while the matching global status variables increased.
+- [PS-11547](https://perconadev.atlassian.net/browse/PS-11547): Fixed an issue where ARM packages included the `libcoredumper` library.
+- [PS-11562](https://perconadev.atlassian.net/browse/PS-11562): Fixed an issue where `audit_log_read()` did not work when you stored audit logs outside the data directory.
+- [PS-11576](https://perconadev.atlassian.net/browse/PS-11576): Fixed inaccuracies in the Software Bill of Materials (SBOM) for Percona Server for MySQL.
+- [PS-11593](https://perconadev.atlassian.net/browse/PS-11593): Fixed an issue where the server locked the access control (ACL) cache in write mode even when external roles did not change, which reduced performance. The server now takes the write lock only when external roles change.
+- [PS-11850](https://perconadev.atlassian.net/browse/PS-11850): Fixed an issue in InnoDB that could occur when you resized the buffer pool while InnoDB was reading pages.
+- [PS-11938](https://perconadev.atlassian.net/browse/PS-11938): Fixed an issue where the `asynchronous_connection_failover_add_managed()` function accepted non-constant values for the managed type and managed name arguments. The function now returns an error.
+- [PS-11985](https://perconadev.atlassian.net/browse/PS-11985): Fixed incorrect access to Group Replication flow control status variables.
+- [PS-11991](https://perconadev.atlassian.net/browse/PS-11991): Fixed an issue where the `version_suffix` value did not appear in `VERSION()`, `VERSION_WITH_UPDATE()`, and `@@version_with_update`.
+
+## Builds and packaging
+
+- Percona Server for MySQL releases include a mixture of Profile-Guided Optimization (PGO) and non-PGO builds. Where PGO is enabled, the compiler uses runtime profiling data from representative workloads to guide optimization, which can improve throughput and reduce latency compared with non-PGO builds.
+- See [Profile-Guided Optimization (PGO) and non-PGO builds](https://docs.percona.com/percona-server/9.7/pgo.md) for benefits, considerations, and which build is published for each platform.
+
+## Useful links
+
+Install [Percona Server for MySQL 9.7](https://docs.percona.com/percona-server/9.7/installation.html)
+
+Upgrade [Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/upgrade.md)
+
+The [Percona Server for MySQL GitHub repository](https://github.com/percona/percona-server)
+
+Download product binaries, packages, and tarballs at [Percona Software Downloads](https://www.percona.com/downloads)
+
+[Contribute to the documentation](https://github.com/percona/psmysql-docs/blob/9.7/contributing.md)
+
+For [training](https://www.percona.com/training), contact [Percona Training - Start learning now](https://learn.percona.com/contact-me)
+
 # Percona Server for MySQL 9.7.2-3 (2026-11-12)
 
 Get started with [Quickstart Guide for Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/quickstart-overview.md).
@@ -37303,67 +37523,6 @@ Percona Server for MySQL 9.7 extends the `SET_VAR` hint to support the following
 
 Percona Server for MySQL also supports setting the following variables by using `SET_VAR`:
 
-# Isolation levels
-
-In databases, isolation levels define how transactions interact with each other and the data they access. They determine the level of concurrency and consistency in a multi-user database environment.
-
-In MySQL, there are four isolation levels available, each offering different trade-offs between concurrency and consistency:
-
-Each isolation level offers a different balance between concurrency and consistency, and the choice depends on the application’s specific requirements. By selecting the appropriate isolation level, developers can ensure their MySQL database applications’ desired data integrity and performance level.
-
-## Read Uncommitted
-
-In the Read Uncommitted isolation level, transactions can read data that has been modified by other transactions but not yet committed. This level allows for the highest concurrency but can lead to dirty reads.
-
-```sql
-SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
--- Perform a SELECT query to read uncommitted data
-SELECT * FROM table_name;
-```
-
-## Read Committed
-
-In Read Committed isolation level, transactions can only read data that has been committed by other transactions. This level prevents dirty reads but allows for non-repeatable reads and phantom reads.
-
-```sql
-SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
-
--- Perform a SELECT query to read committed data
-SELECT * FROM table_name;
-```
-
-## Repeatable Read
-
-In Repeatable Read isolation level, transactions can only read data that has been committed by other transactions at the start of the transaction. This level prevents dirty reads and non-repeatable reads but allows for phantom reads.
-
-```sql
-SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
-
--- Perform a SELECT query to read data consistently within the transaction
-SELECT * FROM table_name;
-```
-
-## Serializable
-
-In Serializable isolation level, transactions are executed serially, preventing any concurrent access to the data. This level provides the highest level of isolation but can lead to reduced concurrency and potential deadlock situations.
-
-```sql
-SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
-
--- Perform a SELECT query within a serializable transaction
-SELECT * FROM table_name;
-```
-
-These examples demonstrate how to set and use different isolation levels in SQL transactions, each providing consistency and concurrency control.
-
-## Database management
-
-- [Database](https://docs.percona.com/percona-server/9.7/database.md)
-- [Modify Tables](https://docs.percona.com/percona-server/9.7/modify-tables.md)
-- [Transaction Management](https://docs.percona.com/percona-server/9.7/transaction-mgmt.md)
-- [Views](https://docs.percona.com/percona-server/9.7/views.md)
-
 # Legal Notice
 
 You are interacting with an AI-powered chatbot that provides automated responses for general information about our IT services and software. Responses may be inaccurate or incomplete and do not constitute professional or contractual advice. Do not submit personal data, confidential information, credentials, or other sensitive information through this chat. Conversations may be logged and processed to improve our services in accordance with our [Privacy Policy](https://www.percona.com/privacy-policy#h.c033wws8ytgb) and applicable laws, including the GDPR. If you require assistance, please contact a [human representative](https://www.percona.com/about/contact).
@@ -37545,162 +37704,3 @@ The following notes apply to the two stages:
 - The stages apply to base tables and temporary tables
 - The stage names use lowercase, plain English text, consistent with existing stage names such as `creating table` and `After create`
 - If `performance_schema.threads` or `SHOW PROCESSLIST` does not show the stages, the drop operation likely completed before the sample. Query `events_stages_history_long` for a reliable trace
-
-# Transaction management
-
-A database transaction is a unit of work performed within a database management system (DBMS) that must be executed atomically and consistently. A transaction represents a series of operations (such as queries, inserts, updates, or deletes) that are treated as a single, indivisible unit. Transactions ensure data integrity by guaranteeing that all of the transaction’s operations are completed successfully and permanently saved to the database (committed) or none of them are applied (rolled back).
-
-Percona Server for MySQL provides features for managing transactions to ensure the consistency and reliability of data.Transactions in Percona Server for MySQL are typically managed using the following commands and techniques:
-
-- START TRANSACTION: This command begins a new transaction. Once started, all subsequent SQL statements will be part of the transaction until it is either committed or rolled back.
-- COMMIT: The COMMIT command is used to save the changes made during the transaction to the database permanently. Once committed, the changes become visible to other transactions.
-- ROLLBACK: The ROLLBACK command is used to undo the changes made during the transaction and restore the database to its state before the transaction begins. It cancels any modifications made within the transaction.
-- SAVEPOINT: SAVEPOINTs are markers within a transaction that allow you to set points to which you can later roll back. They provide a way to partially undo changes within a transaction without rolling back the entire transaction.
-
-Transactions in Percona Server for MySQL are ACID-compliant, meaning they adhere to the principles of Atomicity, Consistency, Isolation, and Durability:
-
-| Type        | Description                                                                                                                                                                                        |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Atomicity   | Transactions are atomic, meaning that all the operations within a transaction are treated as a single unit of work. Either all operations are completed successfully, or none of them are applied. |
-| Consistency | Transactions ensure that the database remains in a consistent state before and after the transaction. Constraints, triggers, and other rules are enforced to maintain data integrity.              |
-| Isolation   | Transactions are isolated from each other, meaning that the changes made within one transaction are not visible to other transactions until the transaction is committed.                          |
-| Durability  | Once a transaction is committed, the changes made to the database are permanent and cannot be lost, even in the event of system failure.                                                           |
-
-Percona Server for MySQL supports different transaction isolation levels, such as READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, and SERIALIZABLE, which control how transactions interact with each other and with the data in the database.
-
-## Database management
-
-- [Database](https://docs.percona.com/percona-server/9.7/database.md)
-- [Modify Tables](https://docs.percona.com/percona-server/9.7/modify-tables.md)
-- [Isolation Levels](https://docs.percona.com/percona-server/9.7/isolation-levels.md)
-- [Views](https://docs.percona.com/percona-server/9.7/views.md)
-
-# Views
-
-A view is a virtual table generated from a SQL query. It allows users to simplify complex queries, hide sensitive data, and provide a customized view of the database without altering the underlying schema.
-
-## Advantages of Using Views
-
-| Benefits       | Description                                                                                                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Simplification | Views simplify complex queries by encapsulating them into a single, reusable object. They provide a convenient way to abstract and hide the complexity of underlying tables.         |
-| Security       | Views can enhance security by restricting access to sensitive data. Users can be granted access to views containing only the necessary columns, without direct access to the tables. |
-| Customization  | Views enable users to create customized perspectives of the data, presenting only the relevant information needed for specific tasks or reports.                                     |
-| Performance    | Views can improve query performance by pre-computing and caching results, reducing the need to repeatedly execute complex queries.                                                   |
-
-## Disadvantages of Using Views
-
-| Disadvantages | Description                                                                                                                                                            |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Complexity    | Views can introduce complexity to the database schema and query execution plan, making it harder to optimize and troubleshoot performance issues.                      |
-| Overhead      | Views may incur overhead in terms of storage and processing resources, particularly for materialized views or views involving joins and aggregation functions.         |
-| Maintenance   | Views require maintenance to keep them synchronized with the underlying tables. Changes to the base tables may impact the results returned by the view.                |
-| Limited Use   | Views have limitations in terms of updateability and support for certain SQL operations, such as ordering or grouping by columns not present in the underlying tables. |
-
-## Create view
-
-```sql
-CREATE VIEW customer_orders AS
-    SELECT customers.name, orders.order_id, orders.total_amount
-    FROM customers
-    JOIN orders ON customers.customer_id = orders.customer_id;
-```
-
-```sql
-CREATE VIEW recent_orders AS
-   SELECT *
-    FROM orders
-    WHERE order_date >= CURDATE() - INTERVAL 30 DAY;
-```
-
-## Drop view
-
-```sql
-DROP VIEW IF EXISTS customer_orders;
-```
-
-```sql
-DROP VIEW IF EXISTS recent_orders;
-```
-
-## Database management
-
-- [Database](https://docs.percona.com/percona-server/9.7/database.md)
-- [Modify Tables](https://docs.percona.com/percona-server/9.7/modify-tables.md)
-- [Isolation Levels](https://docs.percona.com/percona-server/9.7/isolation-levels.md)
-- [Transaction Management](https://docs.percona.com/percona-server/9.7/transaction-mgmt.md)
-
-# Percona Server for MySQL 9.7.4-4 (2026-12-07)
-
-Get started with [Quickstart Guide for Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/quickstart-overview.md).
-
-[Percona Server for MySQL 9.7.4-4](https://www.percona.com/mysql/software) includes all the features and bug fixes available in the MySQL 9.7.4 Community edition and applicable security fixes from MySQL 9.7.4.1 Critical Security Patch Update (CSPU) notice in addition to enterprise-grade features developed by Percona.
-
-## Release highlights
-
-### MySQL 9.7.4
-
-Improvements and bug fixes introduced by Oracle for MySQL 9.7.4 and included in Percona Server for MySQL are the following:
-
-- **Stale Adaptive Hash Index (AHI) Data Fix:** Resolved an issue where point lookups returned outdated data after a modified table’s tablespace was discarded and replaced with an older imported image. Outdated AHI entries are now safely bypassed as cache misses, forcing the system to perform a standard B-tree traversal.
-- **Failed Tablespace Import Cleanup:** Prevented an assertion error that could occur during page eviction if an `ALTER TABLE ... IMPORT TABLESPACE` command failed. The cleanup process now correctly preserves the index space identifier so that leftover AHI entries can be properly purged.
-- **Fatal Page Reorganization Mismatches:** Addressed a severe vulnerability where InnoDB would ignore size discrepancies during page reorganization without logging the necessary redo data, risking database corruption or recovery failures after a crash. These mismatches are now appropriately classified as fatal errors to prevent inconsistent states from persisting.
-- **Self-Referencing Foreign Keys:** Patched a bug that previously caused problems when attempting to rename columns bound by self-referencing foreign key constraints.
-
-Find the complete list of changes in the MySQL release notes:
-
-- [MySQL 9.7.4 release notes](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/news-9-7-4.html) .
-- [MySQL 9.7.4.1 release notes](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/news-9-7-4-1.html) : Critical Security Patch Update (CSPU)
-
-## New features
-
-- [PS-10110](https://perconadev.atlassian.net/browse/PS-10110): Adds improved MyRocks statistics that the query optimizer can use to choose better query plans. Before, MyRocks could underestimate the number of matching rows, and the optimizer could choose a slow join order.
-- [PS-10256](https://perconadev.atlassian.net/browse/PS-10256): Adds vector indexes as a [tech preview](https://docs.percona.com/percona-server/9.7/glossary.md#tech-preview) feature. A vector index speeds up similarity search on a `VECTOR` column. Without an index, a query such as `ORDER BY DISTANCE(...) LIMIT 10` computes the distance to every row in the table. With a vector index, the server compares the query vector with only a small part of the table, so the query stays fast on large tables. Percona Server for MySQL implements vector indexes in InnoDB with the Hierarchical Navigable Small World (HNSW) algorithm, so you can store embeddings next to your business data and query both with standard SQL. The new [`Innodb_hnsw_memory_used`](https://docs.percona.com/percona-server/9.7/vector-index.md#innodb_hnsw_memory_used) status variable shows the memory that all vector index graphs use. See [Vector indexes](https://docs.percona.com/percona-server/9.7/vector-index.md).
-- [PS-11106](https://perconadev.atlassian.net/browse/PS-11106): Adds the [Keyring Encrypted File component](https://docs.percona.com/percona-server/9.7/use-percona-keyring-encrypted-file.md) (`component_percona_keyring_encrypted_file`).
-- [PS-11419](https://perconadev.atlassian.net/browse/PS-11419): Adds support for proxied users with long group names or IDs in the OpenID Connect (OIDC) plugin. See [OpenID Connect authentication](https://docs.percona.com/percona-server/9.7/openid-connect-authentication.md).
-
-## Improvements
-
-- [PS-10355](https://perconadev.atlassian.net/browse/PS-10355): Converts query text to UTF-8 (`utf8mb4`) in the Audit Log Filter component before writing the text to the audit log. Before, the component wrote the query text in the client character set, so JSON audit logs and `audit_log_read()` results could contain invalid UTF-8.
-- [PS-10452](https://perconadev.atlassian.net/browse/PS-10452): Adds the `dropping table` and `after drop` thread states. Before, `DROP TABLE` operations appeared as `checking permissions`. See [Thread states](https://docs.percona.com/percona-server/9.7/thread-states.md).
-- [PS-11118](https://perconadev.atlassian.net/browse/PS-11118): Supports regular expressions in field conditions of Audit Log Filter component filters. You can match many tables or users with one pattern instead of listing every name in the filter.
-- [PS-11495](https://perconadev.atlassian.net/browse/PS-11495): Reduces contention on internal block mutexes, which improves performance under heavy concurrent workloads.
-- [PS-11568](https://perconadev.atlassian.net/browse/PS-11568): Adds an installation script to the OpenID Connect (OIDC) authentication plugin, so you do not need to install and configure the plugin manually.
-- [PS-11929](https://perconadev.atlassian.net/browse/PS-11929): Improves how InnoDB tracks read-write lock holders, which reduces overhead and improves performance under heavy workloads.
-- [PS-11936](https://perconadev.atlassian.net/browse/PS-11936): Returns the snapshot GTID set in the OK packet of `START TRANSACTION WITH CONSISTENT SNAPSHOT` when you set `session_track_gtids` to `ALL_GTIDS`. Clients, such as change data capture (CDC) tools, get the `Binlog_snapshot_gtid_executed` value without an extra query. (Thank you to Marcelo Altmann for your contribution)
-
-## Bug Fixes
-
-- [PS-8313](https://perconadev.atlassian.net/browse/PS-8313): Fixed an issue where stopping replication on a semi-synchronous replica caused the source to log a spurious `[MY-013129]` error (“Got an error reading communication packets”, MY-001158) in the error log.
-- [PS-9704](https://perconadev.atlassian.net/browse/PS-9704): Fixed an issue where the LDAP authentication plugin could not handle usernames that contain double quotes.
-- [PS-11273](https://perconadev.atlassian.net/browse/PS-11273): Fixed an issue where the server could exit unexpectedly when a startup with the `audit_log_filter` component enabled failed or stopped.
-- [PS-11291](https://perconadev.atlassian.net/browse/PS-11291): Fixed telemetry tests that failed on macOS.
-- [PS-11498](https://perconadev.atlassian.net/browse/PS-11498): Fixed an issue where the audit log filter recorded each disconnect event twice when you enabled the thread pool. PS-11576
-- [PS-11538](https://perconadev.atlassian.net/browse/PS-11538): Fixed an issue where OpenTelemetry metrics, such as `created.tmp_tables`, `select_range`, `sort_rows`, and the `read_*` handler metrics, stayed at `0` while the matching global status variables increased.
-- [PS-11547](https://perconadev.atlassian.net/browse/PS-11547): Fixed an issue where ARM packages included the `libcoredumper` library.
-- [PS-11562](https://perconadev.atlassian.net/browse/PS-11562): Fixed an issue where `audit_log_read()` did not work when you stored audit logs outside the data directory.
-- [PS-11576](https://perconadev.atlassian.net/browse/PS-11576): Fixed inaccuracies in the Software Bill of Materials (SBOM) for Percona Server for MySQL.
-- [PS-11593](https://perconadev.atlassian.net/browse/PS-11593): Fixed an issue where the server locked the access control (ACL) cache in write mode even when external roles did not change, which reduced performance. The server now takes the write lock only when external roles change.
-- [PS-11850](https://perconadev.atlassian.net/browse/PS-11850): Fixed an issue in InnoDB that could occur when you resized the buffer pool while InnoDB was reading pages.
-- [PS-11938](https://perconadev.atlassian.net/browse/PS-11938): Fixed an issue where the `asynchronous_connection_failover_add_managed()` function accepted non-constant values for the managed type and managed name arguments. The function now returns an error.
-- [PS-11985](https://perconadev.atlassian.net/browse/PS-11985): Fixed incorrect access to Group Replication flow control status variables.
-- [PS-11991](https://perconadev.atlassian.net/browse/PS-11991): Fixed an issue where the `version_suffix` value did not appear in `VERSION()`, `VERSION_WITH_UPDATE()`, and `@@version_with_update`.
-
-## Builds and packaging
-
-- Percona Server for MySQL releases include a mixture of Profile-Guided Optimization (PGO) and non-PGO builds. Where PGO is enabled, the compiler uses runtime profiling data from representative workloads to guide optimization, which can improve throughput and reduce latency compared with non-PGO builds.
-- See [Profile-Guided Optimization (PGO) and non-PGO builds](https://docs.percona.com/percona-server/9.7/pgo.md) for benefits, considerations, and which build is published for each platform.
-
-## Useful links
-
-Install [Percona Server for MySQL 9.7](https://docs.percona.com/percona-server/9.7/installation.html)
-
-Upgrade [Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/upgrade.md)
-
-The [Percona Server for MySQL GitHub repository](https://github.com/percona/percona-server)
-
-Download product binaries, packages, and tarballs at [Percona Software Downloads](https://www.percona.com/downloads)
-
-[Contribute to the documentation](https://github.com/percona/psmysql-docs/blob/9.7/contributing.md)
-
-For [training](https://www.percona.com/training), contact [Percona Training - Start learning now](https://learn.percona.com/contact-me)
