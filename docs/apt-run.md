@@ -30,7 +30,7 @@ Run the following commands as root or by using the sudo command
 
 !!! note
 
-    Debian 9.0 (stretch) and Ubuntu 18.04 LTS (bionic) come with [systemd](http://freedesktop.org/wiki/Software/systemd/) as the default system and service manager. You can invoke all the above commands with `systemctl` instead of `service`. Currently, both are supported.
+    Supported Debian and Ubuntu releases use [systemd :octicons-link-external-16:](https://systemd.io/) as the default system and service manager. Use `systemctl` instead of `service` for all of these commands. For example, run `systemctl status mysql`.
 
 ## Working with AppArmor
 

@@ -1,69 +1,44 @@
 # Development of Percona Server for MySQL
 
-Percona Server for MySQL is an open source project to produce a distribution
-of the *MySQL* Server with improved performance, scalability and
-diagnostics.
+Percona Server for MySQL is an open source project. It provides a distribution of the MySQL server with improved performance, scalability, and diagnostics.
 
 ## Submit changes
 
-We keep the trunk in a constant state of stability to allow for a release at
-any time and to minimize wasted time by developers due to broken code.
-
 ### Overview
 
-At Percona we use [Git :octicons-link-external-16:](https://git-scm.com) for source control, [GitHub :octicons-link-external-16:](https://github.com/percona) for code hosting, and [Jira :octicons-link-external-16:](https://perconadev.atlassian.net/) for release management.
+Percona uses the following tools:
 
-We change our software to implement new features and/or to fix bugs. Refactoring
-could be classed either as a new feature or a bug depending on the scope of
-work.
+* [Git :octicons-link-external-16:](https://git-scm.com) for source control
 
-<!--- Do we need the following info? --->
+* [GitHub :octicons-link-external-16:](https://github.com/percona) for code hosting
 
-New features and bugs are targeted to specific releases. A
-release is part of a series. For example, 2.4 is a series in Percona
-XtraBackup and 2.4.15, 2.4.16, and 2.4.17 are releases in this series.
+* [Jira :octicons-link-external-16:](https://perconadev.atlassian.net/) for release management
 
-Code is proposed for merging in the form of pull requests on GitHub.
+Percona changes the software to implement features and to fix bugs. Developers propose code as pull requests on GitHub.
 
-For *Percona Server for MySQL*, we have several Git branches on which development occurs:
-5.5, 5.6, 5.7, and 8.0. As *Percona Server for MySQL* is not a traditional project, instead
-of being a set of patches against an existing product, these branches are not
-related. In other words, we do not merge from one release branch to another. To
-have your changes in several branches, you must propose branches to each release
-branch.
+Percona Server for MySQL has one release series for each supported MySQL version: `8.0`, `8.4`, and `9.7`. Propose your change for the series that you use. Percona developers port or backport the change to other series when it applies.
 
-### Making a change to a project
+### Make a change
 
-In this case, we are going to use `percona-xtrabackup` as an example. The
-workflow is similar for *Percona Server for MySQL*, but the patch will need to be modified
-in all release branches of *Percona Server for MySQL*.
+The following steps describe the workflow for the `percona/percona-server` repository:
+{.power-number}
 
+1. Create a Jira issue that describes the bug or feature.
 
-* `git branch https://github.com/percona/percona-xtrabackup/featureX` (where ‘featureX’ is a
-sensible name for the task at hand)
+2. Fork the [`percona/percona-server` :octicons-link-external-16:](https://github.com/percona/percona-server) repository on GitHub and clone the fork.
 
+3. Check out the branch of your release series.
 
-* (developer makes changes in featureX, testing locally)
+4. Create a branch for your change. Name the branch `PS-<issue-number>-<base-version>-<short-description>`, for example, `PS-9876-8.4-bug_in_some_module`.
 
+5. Make and test your changes locally.
 
-* The Developer pushes to `https://github.com/percona/username/percona-xtrabackup/featureX`
+6. Push the branch to your fork.
 
+7. Open a pull request against the `percona/percona-server` repository.
 
-* The developer can submit a pull request to [https://github.com/percona/percona-xtrabackup](https://github.com/percona/percona-xtrabackup),
+8. Respond to the code review.
 
+9. Percona merges the pull request after the review is accepted.
 
-* Code undergoes a review
-
-
-* Once code is accepted, it can be merged
-
-If the change also applies to a stable release (e.g. 2.4) then changes should be
-made on a branch of 2.4 and merged to a branch of the trunk. In this case, there
-should be two branches run through the param build and two merge proposals (one
-for the stable release and one with the changes merged to the trunk). This prevents
-somebody else from having to guess how to merge your changes.
-
-### Percona Server for MySQL
-
-The same process for *Percona Server for MySQL*, but we have several different branches
-(and merge requests).
+For build instructions, testing, and pull request requirements, see the [Contributing Guide :octicons-link-external-16:](https://github.com/percona/percona-server/blob/{{vers}}/CONTRIBUTING.md).

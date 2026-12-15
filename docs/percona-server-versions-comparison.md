@@ -1,63 +1,75 @@
-<!--  do we need this doc? -->
+# Compare Percona Server for MySQL 8.0 and {{vers}} features
 
-# List of features available in Percona Server for MySQL releases
+The following tables show the status of Percona features in Percona Server for MySQL 8.0 and {{vers}}.
 
-| Percona Server for MySQL 5.7                                              | Percona Server for MySQL 8.0                                              |
-|---------------------------------------------------------------------------|---------------------------------------------------------------------------|
-| Improved Buffer Pool Scalability                                          | Improved Buffer Pool Scalability                                          |
-| Improved InnoDB I/O Scalability                                           | Improved InnoDB I/O Scalability                                           |
-| Multiple Adaptive Hash Search Partitions                                  | Multiple Adaptive Hash Search Partitions                                  |
-| Atomic write support for Fusion-io devices                                | Atomic write support for Fusion-io devices                                |
-| Query Cache Enhancements                                                  | Feature not implemented                                                   |
-| Improved NUMA support                                                     | Improved NUMA support                                                   |
-| Thread Pool                                                               | Thread Pool                                                               |
-| Suppress Warning Messages                                                 | Suppress Warning Messages                                                 |
-| Ability to change the database for mysqlbinlog                                | Ability to change the database for mysqlbinlog                                |
-| Fixed Size for the Read Ahead Area                                        | Fixed Size for the Read Ahead Area                                        |
-| Improved MEMORY Storage Engine                                            | Improved MEMORY Storage Engine                                            |
-| Restricting the number of binlog files                                    | Restricting the number of binlog files                                    |
-| Ignoring missing tables in mysqldump                                      | Ignoring missing tables in mysqldump                                      |
-| Too Many Connections Warning                                              | Too Many Connections Warning                                              |
-| Handle Corrupted Tables                                                   | Handle Corrupted Tables                                                   |
-| Lock-Free SHOW SLAVE STATUS                                               | Lock-Free SHOW REPLICA STATUS                                             |
-| Expanded Fast Index Creation                                              | Expanded Fast Index Creation                                              |
-| Percona Toolkit UDFs                                                      | Percona Toolkit UDFs                                                      |
-| Support for Fake Changes                                                  | Support for Fake Changes                                                  |
-| Kill Idle Transactions                                                    | Kill Idle Transactions                                                    |
-| XtraDB changed page tracking                                              | XtraDB changed page tracking                                              |
-| Enforcing Storage Engine                                                  | Replaced with upstream implementation                                     |
-| Utility user                                                              | Utility user                                                              |
-| Extending the secure-file-priv server option                              | Extending the secure-file-priv server option                              |
-| Expanded Program Option Modifiers                                         | Feature not implemented                                                   |
-| PAM Authentication Plugin                                                 | PAM Authentication Plugin                                                 |
-| Log Archiving for XtraDB                                                  | Log Archiving for XtraDB                                                  |
-| User Statistics                                                           | User Statistics                                                           |
-| Slow Query Log                                                            | Slow Query Log                                                            |
-| Count InnoDB Deadlocks                                                    | Count InnoDB Deadlocks                                                    |
-| Log All Client Commands (syslog)                                          | Log All Client Commands (syslog)                                          |
-| Response Time Distribution                                                | Feature not implemented                                                   |
-| Show Storage Engines                                                      | Show Storage Engines                                                      |
-| Show Lock Names                                                           | Show Lock Names                                                           |
-| Process List                                                              | Process List                                                              |
-| Misc. INFORMATION_SCHEMA Tables                                           | Misc. INFORMATION_SCHEMA Tables                                           |
-| Extended Show Engine InnoDB Status                                        | Extended Show Engine InnoDB Status                                        |
-| Thread Based Profiling                                                    | Thread Based Profiling                                                    |
-| XtraDB Performance Improvements for I/O-Bound Highly-Concurrent Workloads | XtraDB Performance Improvements for I/O-Bound Highly-Concurrent Workloads |
-| Page cleaner thread tuning                                                | Page cleaner thread tuning                                                |
-| Statement Timeout                                                         | Statement Timeout                                                         |
-| Extended SELECT INTO OUTFILE/DUMPFILE                                     | Extended SELECT INTO OUTFILE/DUMPFILE                                     |
-| Per-query variable statement                                              | Per-query variable statement                                              |
-| Extended mysqlbinlog                                                      | Extended mysqlbinlog                                                      |
-| Slow Query Log Rotation and Expiration                                    | Slow Query Log Rotation and Expiration                                    |
-| Metrics for scalability measurement                                       | Feature not implemented                                                   |
-| Audit Log                                                                 | Audit Log                                                                 |
-| Backup Locks                                                              | Backup Locks                                                              |
-| CSV engine mode for a standard-compliant quote and comma parsing            | CSV engine mode for a standard-compliant quote and comma parsing            |
-| Super read-only                                                           | Super read-only                                                           |
+## Status values
 
+| Status | Meaning |
+|---|---|
+| Available | The feature exists in the server |
+| Plugin | The server provides the feature as a plugin |
+| Component | The server provides the feature as a component |
+| Deprecated | The feature works and is planned for removal |
+| Not available | The server does not provide the feature |
+
+## Features that exist in both versions
+
+| Feature | 8.0 | {{vers}} |
+|---|---|---|
+| [Thread pool](threadpool.md) | Available | Available |
+| [Utility user](utility-user.md) | Available | Available |
+| [Kill idle transactions](kill-idle-trx.md) | Available | Available |
+| [Expanded fast index creation](innodb-expanded-fast-index-creation.md) | Available | Available |
+| [Enforced storage engine](enforce-engine.md) | Available | Available |
+| [Handle corrupted tables](innodb-corrupt-table-action.md) | Available | Available |
+| [User statistics](user-stats.md) | Available | Available |
+| [Extended slow query log](slow-extended.md) | Available | Available |
+| [Slow query log rotation and expiration](slowlog-rotation.md) | Available | Available |
+| [Backup locks](backup-locks.md) | Available | Available |
+| [Page cleaner and free list tuning](xtradb-performance-improvements.md) | Available | Available |
+| [Process list](process-list.md) | Available | Available |
+| [Procfs plugin](procfs-plugin.md) | Available | Available |
+| [PAM authentication plugin](pam-plugin.md) | Plugin | Plugin |
+
+## Features that changed form
+
+| Feature | 8.0 | {{vers}} |
+|---|---|---|
+| [Percona Toolkit UDFs](udf-percona-toolkit.md) | Plugin | Component |
+| [Audit log](audit-log-plugin.md) | Plugin | Deprecated plugin |
+| [Audit log filter](audit-log-filter-overview.md) | Plugin | Component |
+| [Data masking](data-masking-overview.md) | Plugin | Component |
+| [Keyring vault](use-keyring-vault-component.md) | Plugin | Component |
+
+## Features that are new in {{vers}}
+
+| Feature | 8.0 | {{vers}} |
+|---|---|---|
+| [JS language support](js-lang-overview.md) | Not available | Component |
+| [OpenID Connect authentication](openid-connect-authentication.md) | Not available | Plugin |
+
+## Features that are not available
+
+The following features appear in earlier Percona Server for MySQL releases. Neither 8.0 nor {{vers}} provides them.
+
+| Feature | 8.0 | {{vers}} |
+|---|---|---|
+| XtraDB changed page tracking | Not available | Not available |
+| Fake changes | Not available | Not available |
+| Atomic write support for Fusion-io devices | Not available | Not available |
+| Log archiving for XtraDB | Not available | Not available |
+| Suppress warning messages | Not available | Not available |
+| Restrict the number of binlog files | Not available | Not available |
+| CSV engine mode for standard-compliant parsing | Not available | Not available |
+
+Percona Server for MySQL 8.0.30 removed XtraDB changed page tracking. Use [Percona XtraBackup page tracking :octicons-link-external-16:](https://docs.percona.com/percona-xtrabackup/{{vers}}/page-tracking.html) for incremental backups.
 
 ## Other reading
 
-* [What Is New in MySQL 5.7 :octicons-link-external-16:](https://dev.mysql.com/doc/refman/5.7/en/mysql-nutshell.html)
-
 * [What Is New in MySQL 8.0 :octicons-link-external-16:](https://dev.mysql.com/doc/refman/8.0/en/mysql-nutshell.html)
+
+* [What Is New in MySQL {{vers}} :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/mysql-nutshell.html)
+
+* [Breaking and incompatible changes in {{vers}}](8.4-breaking-changes.md)
+
+* [Compatibility and removed items in {{vers}}](8.4-compatibility-and-removed-items.md)
