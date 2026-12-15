@@ -58,7 +58,6 @@
 - [Extended SELECT INTO OUTFILE/DUMPFILE](https://docs.percona.com/percona-server/8.4/extended-select-into-outfile.md)
 - [Extended SET VAR optimizer hint](https://docs.percona.com/percona-server/8.4/extended-set-var.md)
 - [Extended show engine InnoDB status](https://docs.percona.com/percona-server/8.4/innodb-show-status.md)
-- [FIDO authentication plugin](https://docs.percona.com/percona-server/8.4/fido-authentication-plugin.md)
 - [Files in the DEB package built for Percona Server for MySQL 8.4](https://docs.percona.com/percona-server/8.4/apt-files.md)
 - [Files in the RPM package built for Percona Server for MySQL 8.4](https://docs.percona.com/percona-server/8.4/yum-files.md)
 - [Filter the Audit Log Filter logs](https://docs.percona.com/percona-server/8.4/filter-audit-log-filter-files.md)
