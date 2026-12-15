@@ -63,6 +63,8 @@
 - [Expanded fast index creation](innodb-expanded-fast-index-creation.md)
 - [Extended mysqldump](extended-mysqldump.md)
 - [Extended SELECT INTO OUTFILE/DUMPFILE](extended-select-into-outfile.md)
+- [Extended SET VAR optimizer hint](extended-set-var.md)
+
 - [Extended show engine InnoDB status](innodb-show-status.md)
 - [Filter the Audit Log Filter logs](filter-audit-log-filter-files.md)
 - [FIPS compliance](fips.md)
