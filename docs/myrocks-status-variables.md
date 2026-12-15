@@ -100,7 +100,6 @@ The following global status variables are available:
 | [`rocksdb_number_superversion_acquires`](#rocksdb_number_superversion_acquires)                             | Numeric  |
 | [`rocksdb_number_superversion_cleanups`](#rocksdb_number_superversion_cleanups)                             | Numeric  |
 | [`rocksdb_number_superversion_releases`](#rocksdb_number_superversion_releases)                             | Numeric  |
-| [`rocksdb_rate_limit_delay_millis`](#rocksdb_rate_limit_delay_millis)                                       | Numeric  |
 | [`rocksdb_row_lock_deadlocks`](#rocksdb_row_lock_deadlocks)                                                 | Numeric  |
 | [`rocksdb_row_lock_wait_timeouts`](#rocksdb_row_lock_wait_timeouts)                                         | Numeric  |
 | [`rocksdb_snapshot_conflict_errors`](#rocksdb_snapshot_conflict_errors)                                     | Numeric  |
@@ -486,10 +485,6 @@ database.
 ### `rocksdb_number_superversion_cleanups`
 
 ### `rocksdb_number_superversion_releases`
-
-### `rocksdb_rate_limit_delay_millis`
-
-This variable was removed in *Percona Server for MySQL* [Percona Server 5.7.23-23 :octicons-link-external-16:](https://docs.percona.com/percona-server/5.7/release-notes/Percona-Server-5.7.23-23.html).
 
 ### `rocksdb_row_lock_deadlocks`
 

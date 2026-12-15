@@ -3274,7 +3274,7 @@ Added in Percona Server for MySQL 9.7.4-4, the `rocksdb_records_in_range_dive_th
 
 RocksDB size approximations work at data block granularity. They can return 0 or 1 rows for a narrow range that contains many rows, which leads to a poor query plan. When the estimate is below this value, MyRocks counts the keys in the range by scanning the index, reading at most this many keys. `0` disables the refinement.
 
-The variable can also be set for a single statement with the [`SET_VAR`](extended-set-var.md) hint:
+The variable can also be set for a single statement with the [`SET_VAR` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/optimizer-hints.html#optimizer-hints-set-var) hint:
 
 ```sql
 SELECT /*+ SET_VAR(rocksdb_records_in_range_dive_threshold = 0) */ *

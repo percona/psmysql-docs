@@ -209,7 +209,7 @@ Use standalone packages when repositories are unavailable, or when you must inst
 
     3. Download the following packages for your architecture.
 
-        * `libperconaserverclient21`
+        * `libperconaserverclient24`
 
         * `percona-server-client`
 
@@ -217,16 +217,16 @@ Use standalone packages when repositories are unavailable, or when you must inst
 
         * `percona-server-server`
 
-        The following example downloads Percona Server for MySQL {{release}} packages for Debian 11.0.
+        The following example downloads Percona Server for MySQL {{release}} packages for Debian 13.
 
         ```shell
-        wget https://downloads.percona.com/downloads/Percona-Server-innovative-release/Percona-Server-{{release}}/binary/debian/bullseye/x86_64/Percona-Server-{{release}}-r582ebeef-bullseye-x86_64-bundle.tar
+        wget https://downloads.percona.com/downloads/Percona-Server-{{vers}}/Percona-Server-{{release}}/binary/debian/trixie/x86_64/Percona-Server-{{release}}-<revision-identifier>-trixie-x86_64-bundle.tar
         ```
 
     4. Unpack the bundle to get the packages.
 
         ```shell
-        tar xvf Percona-Server-{{release}}-r582ebeef-bullseye-x86_64-bundle.tar
+        tar xvf Percona-Server-{{release}}-<revision-identifier>-trixie-x86_64-bundle.tar
         ```
 
         After unpacking, you should see the following packages.
@@ -238,45 +238,53 @@ Use standalone packages when repositories are unavailable, or when you must inst
         ??? example "Expected output"
 
             ```{.text .no-copy}
-            libperconaserverclient21-dev_{{release}}.bullseye_amd64.deb
-            percona-server-dbg_{{release}}.bullseye_amd64.deb
-            libperconaserverclient21_{{release}}.bullseye_amd64.deb
-            percona-server-rocksdb_{{release}}.bullseye_amd64.deb
-            percona-mysql-router_{{release}}.bullseye_amd64.deb
-            percona-server-server_{{release}}.bullseye_amd64.deb
-            percona-server-client_{{release}}.bullseye_amd64.deb
-            percona-server-source_{{release}}.bullseye_amd64.deb
-            percona-server-common_{{release}}.bullseye_amd64.deb
-            percona-server-test_{{release}}.bullseye_amd64.deb
+            libperconaserverclient24_{{release}}-1.trixie_amd64.deb
+            libperconaserverclient24-dbgsym_{{release}}-1.trixie_amd64.deb
+            libperconaserverclient24-dev_{{release}}-1.trixie_amd64.deb
+            libperconaserverclient24-dev-dbgsym_{{release}}-1.trixie_amd64.deb
+            percona-client_{{release}}-1.trixie_amd64.deb
+            percona-mysql-router_{{release}}-1.trixie_amd64.deb
+            percona-mysql-router-dbgsym_{{release}}-1.trixie_amd64.deb
+            percona-server_{{release}}-1.trixie_amd64.deb
+            percona-server-client_{{release}}-1.trixie_amd64.deb
+            percona-server-client-core_{{release}}-1.trixie_amd64.deb
+            percona-server-client-core-dbgsym_{{release}}-1.trixie_amd64.deb
+            percona-server-client-dbgsym_{{release}}-1.trixie_amd64.deb
+            percona-server-client-plugins_{{release}}-1.trixie_amd64.deb
+            percona-server-client-plugins-dbgsym_{{release}}-1.trixie_amd64.deb
+            percona-server-common_{{release}}-1.trixie_amd64.deb
+            percona-server-js_{{release}}-1.trixie_amd64.deb
+            percona-server-js-dbgsym_{{release}}-1.trixie_amd64.deb
+            percona-server-rocksdb_{{release}}-1.trixie_amd64.deb
+            percona-server-rocksdb-dbgsym_{{release}}-1.trixie_amd64.deb
+            percona-server-server_{{release}}-1.trixie_amd64.deb
+            percona-server-server-core_{{release}}-1.trixie_amd64.deb
+            percona-server-server-core-dbgsym_{{release}}-1.trixie_amd64.deb
+            percona-server-source_{{release}}-1.trixie_amd64.deb
+            percona-server-test_{{release}}-1.trixie_amd64.deb
+            percona-server-test-dbgsym_{{release}}-1.trixie_amd64.deb
+            percona-testsuite_{{release}}-1.trixie_amd64.deb
             ```
 
     5. Install Percona Server for MySQL.
 
         ```shell
-        sudo dpkg -i *.deb
+        sudo apt install ./*.deb
         ```
 
         The command installs all packages from the bundle. You can also install only the packages required to run Percona Server for MySQL.
 
-        * `libperconaserverclient21_{{release}}.bullseye_amd64.deb`
+        * `libperconaserverclient24_{{release}}-1.trixie_amd64.deb`
 
-        * `percona-server-client_{{release}}.bullseye_amd64.deb`
+        * `percona-server-client_{{release}}-1.trixie_amd64.deb`
 
-        * `percona-server-common_{{release}}.bullseye_amd64.deb`
+        * `percona-server-common_{{release}}-1.trixie_amd64.deb`
 
-        * `percona-server-server_{{release}}.bullseye_amd64.deb`
+        * `percona-server-server_{{release}}-1.trixie_amd64.deb`
 
-        !!! warning
+        The `percona-server-server` package depends on `percona-telemetry-agent`. The bundle does not include this package. Download it first, as described in [Install Percona Server for MySQL {{vers}} using downloaded DEB packages](apt-download-deb.md).
 
-            When you install packages manually, you must resolve all dependencies and install missing packages yourself. Install the following packages before installing Percona Server for MySQL {{release}}.
-
-            * `libaio1`
-
-            * `libjemalloc1`
-
-            * `libmecab2`
-
-            * `zlib1g-dev`
+        Do not use `dpkg -i`. The `dpkg` tool does not resolve dependencies. The `apt` command installs the required packages from the distribution repositories.
 
     6. The `mysqld` binary runs the upgrade process automatically on first start. For more information, see [MySQL Upgrade Process :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/upgrading-what-is-upgraded.html).
 
