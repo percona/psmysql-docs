@@ -56,7 +56,6 @@
 - [Extended SELECT INTO OUTFILE/DUMPFILE](extended-select-into-outfile.md)
 - [Extended SET VAR optimizer hint](extended-set-var.md)
 - [Extended show engine InnoDB status](innodb-show-status.md)
-- [FIDO authentication plugin](fido-authentication-plugin.md)
 - [Files in the DEB package built for Percona Server for MySQL {{vers}}](apt-files.md)
 - [Files in the RPM package built for Percona Server for MySQL {{vers}}](yum-files.md)
 - [Filter the Audit Log Filter logs](filter-audit-log-filter-files.md)
