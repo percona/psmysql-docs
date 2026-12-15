@@ -66,7 +66,6 @@
 - [Extended SELECT INTO OUTFILE/DUMPFILE](https://docs.percona.com/percona-server/9.7/extended-select-into-outfile.md)
 - [Extended SET VAR optimizer hint](https://docs.percona.com/percona-server/9.7/extended-set-var.md)
 - [Extended show engine InnoDB status](https://docs.percona.com/percona-server/9.7/innodb-show-status.md)
-- [FIDO authentication plugin](https://docs.percona.com/percona-server/9.7/fido-authentication-plugin.md)
 - [Filter the Audit Log Filter logs](https://docs.percona.com/percona-server/9.7/filter-audit-log-filter-files.md)
 - [FIPS compliance](https://docs.percona.com/percona-server/9.7/fips.md)
 - [First five minutes after installation](https://docs.percona.com/percona-server/9.7/first-five-minutes.md)
