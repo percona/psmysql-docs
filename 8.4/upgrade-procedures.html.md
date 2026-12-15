@@ -171,18 +171,18 @@ Use this method when you cannot use repositories or need to install from manuall
    - `percona-server-server`
    - `percona-server-client`
    - `percona-server-common`
-   - `libperconaserverclient21`
+   - `libperconaserverclient24`
 
-   The following example downloads Percona Server for MySQL 8.4.13-13 packages for Debian 12.0:
+   The following example downloads Percona Server for MySQL 8.4.13-13 packages for Debian 12:
 
    ```shell
-   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.13-13/binary/debian/bookworm/x86_64/Percona-Server-8.4.13-13-r57878ff8-bookworm-x86_64-bundle.tar
+   wget https://downloads.percona.com/downloads/Percona-Server-8.4/Percona-Server-8.4.13-13/binary/debian/bookworm/x86_64/Percona-Server-8.4.13-13-<revision-identifier>-bookworm-x86_64-bundle.tar
    ```
 
 1. Unpack the bundle to get the packages:
 
    ```shell
-   tar xvf Percona-Server-8.4.13-13-r57878ff8-bookworm-x86_64-bundle.tar
+   tar xvf Percona-Server-8.4.13-13-<revision-identifier>-bookworm-x86_64-bundle.tar
    ```
 
    After you unpack the bundle, you should see the following packages:
@@ -194,29 +194,30 @@ Use this method when you cannot use repositories or need to install from manuall
    Expected output
 
    ```text
-   libperconaserverclient21-dev_8.4.13-13.bookworm_amd64.deb
-   percona-server-dbg_8.4.13-13.bookworm_amd64.deb
-   libperconaserverclient21_8.4.13-13.bookworm_amd64.deb      
-   percona-server-rocksdb_8.4.13-13.bookworm_amd64.deb
-   percona-mysql-router_8.4.13-13.bookworm_amd64.deb
-   percona-server-server_8.4.13-13.bookworm_amd64.deb
-   percona-server-client_8.4.13-13.bookworm_amd64.deb
-   percona-server-source_8.4.13-13.bookworm_amd64.deb
-   percona-server-common_8.4.13-13.bookworm_amd64.deb
-   percona-server-test_8.4.13-13.bookworm_amd64.deb
+   libperconaserverclient24_8.4.13-13-1.bookworm_amd64.deb
+   libperconaserverclient24-dev_8.4.13-13-1.bookworm_amd64.deb
+   percona-mysql-router_8.4.13-13-1.bookworm_amd64.deb
+   percona-server-client_8.4.13-13-1.bookworm_amd64.deb
+   percona-server-common_8.4.13-13-1.bookworm_amd64.deb
+   percona-server-dbg_8.4.13-13-1.bookworm_amd64.deb
+   percona-server-js_8.4.13-13-1.bookworm_amd64.deb
+   percona-server-rocksdb_8.4.13-13-1.bookworm_amd64.deb
+   percona-server-server_8.4.13-13-1.bookworm_amd64.deb
+   percona-server-source_8.4.13-13-1.bookworm_amd64.deb
+   percona-server-test_8.4.13-13-1.bookworm_amd64.deb
    ```
 
 1. Install Percona Server for MySQL:
 
    ```shell
-   sudo dpkg -i *.deb
+   sudo apt install ./*.deb
    ```
 
-   This command installs the packages from the bundle. Another option is to download or specify only the packages you need for running Percona Server for MySQL installation (`libperconaserverclient21_8.4.13-13.bookworm_amd64.deb`, `percona-server-client_8.4.13-13.bookworm_amd64.deb`, `percona-server-common_8.4.13-13.bookworm_amd64.deb`, and `percona-server-server_8.4.13-13.bookworm_amd64.deb`).
+   This command installs the packages from the bundle. Another option is to download or specify only the packages you need for running Percona Server for MySQL installation (`libperconaserverclient24_8.4.13-13-1.bookworm_amd64.deb`, `percona-server-client_8.4.13-13-1.bookworm_amd64.deb`, `percona-server-common_8.4.13-13-1.bookworm_amd64.deb`, and `percona-server-server_8.4.13-13-1.bookworm_amd64.deb`).
 
-   Warning
+   The `percona-server-server` package depends on `percona-telemetry-agent`. The bundle does not include this package. Download it first, as described in [Install Percona Server for MySQL 8.4 using downloaded DEB packages](https://docs.percona.com/percona-server/8.4/apt-download-deb.md).
 
-   When installing packages manually, you must resolve all the dependencies and install missing packages yourself. At least the following packages should be installed before installing Percona Server for MySQL 8.4.13-13: * `libmecab2` * `libjemalloc1` * `zlib1g-dev` * `libaio1`
+   Do not use `dpkg -i`. The `dpkg` tool does not resolve dependencies. The `apt` command installs the required packages from the distribution repositories.
 
 1. The mysqld binary automatically runs the upgrade process if needed. To find more information, see [MySQL Upgrade Process](https://dev.mysql.com/doc/refman/8.4/en/upgrading-what-is-upgraded.html) .
 

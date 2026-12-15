@@ -2,52 +2,58 @@
 
 # Improved InnoDB I/O scalability
 
-Because *InnoDB* is a complex storage engine it must be configured properly in order to perform at its best. Some points are not configurable in standard *InnoDB*. The goal of this feature is to provide a more exhaustive set of options for *XtraDB*.
+Percona Server for MySQL supports the MySQL `innodb_flush_method` variable. Percona Server for MySQL also adds status variables that report the checkpoint age. Use these settings to tune InnoDB I/O.
 
 ## System variables
 
 ### `innodb_flush_method`
 
-| Option         | Description                                                     |
-| -------------- | --------------------------------------------------------------- |
-| Command-line   | Yes                                                             |
-| Config file    | Yes                                                             |
-| Scope          | Global                                                          |
-| Dynamic        | No                                                              |
-| Data type      | Enumeration                                                     |
-| Default        | NULL                                                            |
-| Allowed values | fsync, O_DSYNC, O_DIRECT, O_DIRECT_NO_FSYNC, littlesync, nosync |
+| Option         | Description                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| Command-line   | Yes                                                                                          |
+| Config file    | Yes                                                                                          |
+| Scope          | Global                                                                                       |
+| Dynamic        | No                                                                                           |
+| Data type      | Enumeration                                                                                  |
+| Default        | `O_DIRECT` if the platform supports `O_DIRECT`. Otherwise, `fsync`. On Windows, `unbuffered` |
+| Allowed values | Linux and Unix: `fsync`, `O_DSYNC`, `littlesync`, `nosync`, `O_DIRECT`, `O_DIRECT_NO_FSYNC`  |
+|                | Windows: `unbuffered`, `normal`                                                              |
 
-The following values are allowed:
+The variable controls how InnoDB opens and flushes data files and redo log files. If you do not set the variable, the server writes the selected method to the error log at startup.
 
-- `fdatasync`: use `fsync()` to flush data, log, and parallel doublewrite files.
-- `O_SYNC`: use `O_SYNC` to open and flush the log and parallel doublewrite files; use `fsync()` to flush the data files. Do not use `fsync()` to flush the parallel doublewrite file.
-- `O_DIRECT`: use O_DIRECT to open the data files and `fsync()` system call to flush data, log, and parallel doublewrite files.
-- `O_DIRECT_NO_FSYNC`: use O_DIRECT to open the data files and parallel doublewrite files, but does not use the `fsync()` system call to flush the data files, log files, and parallel doublewrite files. Do not use this option for the *XFS* file system.
+The following values are available on Linux and Unix:
+
+- `fsync`: Use the `fsync()` system call to flush data files and log files. The server selects this value when the platform does not support `O_DIRECT`.
+- `O_DSYNC`: Open the log files with `O_SYNC`. Use the `fsync()` system call to flush the data files. InnoDB maps `O_DSYNC` to `O_SYNC`.
+- `littlesync`: Do not flush data files after a write. Flush log files after a write.
+- `nosync`: Do not flush data files or log files after a write.
+- `O_DIRECT`: Open the data files with `O_DIRECT` to bypass the operating system cache. Use the `fsync()` system call to flush data files and log files. The server does not use `fsync()` for the doublewrite files.
+- `O_DIRECT_NO_FSYNC`: Open the data files with `O_DIRECT`. Do not call `fsync()` after a write to the data files. The server still flushes the log files. Use this value only when you are sure that the file system keeps metadata consistent without `fsync()`. Some file systems do not flush metadata for unbuffered I/O.
+
+The following values are available on Windows:
+
+- `unbuffered`: Use unbuffered I/O. This value is the default.
+- `normal`: Use buffered I/O.
 
 Note
 
-On an ext4 filesystem, set `innodb_log_write_ahead_size` to match the filesystem’s write-ahead block size. This variable avoids `unaligned AIO/DIO` warnings.
+On an ext4 file system, set `innodb_log_write_ahead_size` to match the write-ahead block size of the file system. This setting avoids `unaligned AIO/DIO` warnings.
+
+For more information, see [`innodb_flush_method`](https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html#sysvar_innodb_flush_method) in the MySQL Reference Manual.
 
 ## Status variables
 
-The following information has been added to `SHOW ENGINE INNODB STATUS` to confirm the checkpointing activity:
+The checkpoint age is the difference between the current log sequence number (LSN) and the LSN of the last checkpoint.
 
-```text
-The current checkpoint age target
-The current age of the oldest page modification which has not been flushed to disk yet.
-The current age of the last checkpoint
-...
----
-LOG
----
-Log sequence number 0 1059494372
-Log flushed up to   0 1059494372
-Last checkpoint at  0 1055251010
-Max checkpoint age  162361775
-Checkpoint age target 104630090
-Modified age        4092465
-Checkpoint age      4243362
-0 pending log writes, 0 pending chkp writes
-...
-```
+The `Innodb_checkpoint_age` and `Innodb_checkpoint_max_age` status variables show the current and the maximum checkpoint age. For details, see [Extended show engine InnoDB status](https://docs.percona.com/percona-server/8.4/innodb-show-status.md#innodb_checkpoint_age).
+
+### Checkpoint lines in `SHOW ENGINE INNODB STATUS`
+
+The `LOG` section of the `SHOW ENGINE INNODB STATUS` output includes the following lines:
+
+| Line                        | Description                                                          |
+| --------------------------- | -------------------------------------------------------------------- |
+| `Last checkpoint at`        | The LSN of the last checkpoint                                       |
+| `Modified age no less than` | The current LSN minus the oldest modification LSN in the buffer pool |
+| `Checkpoint age`            | The current LSN minus the LSN of the last checkpoint                 |
+| `Max checkpoint age`        | The maximum checkpoint age that the server allows                    |

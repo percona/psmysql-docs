@@ -61,13 +61,13 @@ sudo dnf install <package>
 
 ### Tarballs built against OpenSSL 1.1
 
-The glibc 2.28 and glibc 2.31 tarballs link OpenSSL 1.1 and OpenLDAP 2.4. On Ubuntu 22.04, `ldd` reports these files as not found:
+The glibc 2.28 tarball links OpenSSL 1.1 and OpenLDAP 2.4. Use this tarball on RHEL 8. On Ubuntu 22.04, `ldd` reports these files as not found:
 
-| Library                                | Needed by                                                                                            | Package that provides the file                                                                       |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `libssl.so.1.1` and `libcrypto.so.1.1` | `bin/mysqld`                                                                                         | `libssl1.1` on Ubuntu 20.04. `openssl-libs` on RHEL 8. Ubuntu 22.04 and later do not ship this file. |
-| `libasn1.so.8`                         | LDAP authentication plugins, through the bundled `libgssapi.so.3` and `libldap_r-2.4.so.2` libraries | `libasn1-8-heimdal` on Ubuntu                                                                        |
-| `libatomic.so.1`                       | UUID_VX component                                                                                    | `libatomic1` on Ubuntu. `libatomic` on RHEL.                                                         |
+| Library                                | Needed by                                                                                            | Package that provides the file                                          |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `libssl.so.1.1` and `libcrypto.so.1.1` | `bin/mysqld`                                                                                         | `openssl-libs` on RHEL 8. Ubuntu 22.04 and later do not ship this file. |
+| `libasn1.so.8`                         | LDAP authentication plugins, through the bundled `libgssapi.so.3` and `libldap_r-2.4.so.2` libraries | `libasn1-8-heimdal` on Ubuntu                                           |
+| `libatomic.so.1`                       | UUID_VX component                                                                                    | `libatomic1` on Ubuntu. `libatomic` on RHEL.                            |
 
 Use the glibc 2.35 tarball on Ubuntu 22.04 and later so the server loads `libssl.so.3`.
 

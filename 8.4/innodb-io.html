@@ -10,10 +10,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Because InnoDB is a complex storage engine it must be configured properly in
-order to perform at its best. Some points are not configurable in standard
-InnoDB. The goal of this feature is to provide a more exhaustive set of
-options for XtraDB.">
+        <meta name="description" content="Percona Server for MySQL supports the MySQL innodb_flush_method variable. Percona Server for MySQL also adds status variables that report the checkpoint age. Use these settings to tune InnoDB I/O.">
       
       
         <meta name="author" content="Percona LLC">
@@ -935,6 +932,8 @@ options for XtraDB.">
   
     
     
+      
+        
       
         
       
@@ -2054,6 +2053,34 @@ options for XtraDB.">
   
   
     <li class="md-nav__item">
+      <a href="extended-set-var.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extended SET VAR optimizer hint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="innodb-expanded-fast-index-creation.html" class="md-nav__link">
         
   
@@ -2138,10 +2165,10 @@ options for XtraDB.">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_8" >
         
           
-          <label class="md-nav__link" for="__nav_5_7" id="__nav_5_7_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_8" id="__nav_5_8_label" tabindex="0">
             
   
   
@@ -2159,8 +2186,8 @@ options for XtraDB.">
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_7">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9498,6 +9525,10 @@ options for XtraDB.">
       
         
       
+        
+      
+        
+      
     
     
     
@@ -9685,6 +9716,34 @@ options for XtraDB.">
   
   
     <li class="md-nav__item">
+      <a href="myrocks-column-families.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MyRocks column families
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="myrocks-information-schema-tables.html" class="md-nav__link">
         
   
@@ -9693,6 +9752,34 @@ options for XtraDB.">
     
   
     MyRocks Information Schema tables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="performance-schema-myrocks-changes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance Schema MyRocks changes
   
 
     
@@ -10006,7 +10093,7 @@ options for XtraDB.">
   <span class="md-ellipsis">
     
   
-    Percona server versions comparison
+    Compare Percona Server for MySQL 8.0 and 8.4 features
   
 
     
@@ -10673,10 +10760,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 
 
 <h1 id="improved-innodb-io-scalability">Improved InnoDB I/O scalability<a data-markdown-ignore class="headerlink" href="#improved-innodb-io-scalability" title="Permanent link">&para;</a></h1>
-<p>Because <em>InnoDB</em> is a complex storage engine it must be configured properly in
-order to perform at its best. Some points are not configurable in standard
-<em>InnoDB</em>. The goal of this feature is to provide a more exhaustive set of
-options for <em>XtraDB</em>.</p>
+<p>Percona Server for MySQL supports the MySQL <code>innodb_flush_method</code> variable. Percona Server for MySQL also adds status variables that report the checkpoint age. Use these settings to tune InnoDB I/O.</p>
 <h2 id="system-variables">System variables<a data-markdown-ignore class="headerlink" href="#system-variables" title="Permanent link">&para;</a></h2>
 <h3 id="innodb_flush_method"><code>innodb_flush_method</code><a data-markdown-ignore class="headerlink" href="#innodb_flush_method" title="Permanent link">&para;</a></h3>
 <table>
@@ -10709,52 +10793,85 @@ options for <em>XtraDB</em>.</p>
 </tr>
 <tr>
 <td>Default</td>
-<td>NULL</td>
+<td><code>O_DIRECT</code> if the platform supports <code>O_DIRECT</code>. Otherwise, <code>fsync</code>. On Windows, <code>unbuffered</code></td>
 </tr>
 <tr>
 <td>Allowed values</td>
-<td>fsync, O_DSYNC, O_DIRECT, O_DIRECT_NO_FSYNC, littlesync, nosync</td>
+<td>Linux and Unix: <code>fsync</code>, <code>O_DSYNC</code>, <code>littlesync</code>, <code>nosync</code>, <code>O_DIRECT</code>, <code>O_DIRECT_NO_FSYNC</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Windows: <code>unbuffered</code>, <code>normal</code></td>
 </tr>
 </tbody>
 </table>
-<p>The following values are allowed:</p>
+<p>The variable controls how InnoDB opens and flushes data files and redo log files. If you do not set the variable, the server writes the selected method to the error log at startup.</p>
+<p>The following values are available on Linux and Unix:</p>
 <ul>
 <li>
-<p><code>fdatasync</code>: use <code>fsync()</code> to flush data, log, and parallel doublewrite files.</p>
+<p><code>fsync</code>: Use the <code>fsync()</code> system call to flush data files and log files. The server selects this value when the platform does not support <code>O_DIRECT</code>.</p>
 </li>
 <li>
-<p><code>O_SYNC</code>: use <code>O_SYNC</code> to open and flush the log and parallel doublewrite files; use <code>fsync()</code> to flush the data files. Do not use <code>fsync()</code> to flush the parallel doublewrite file.</p>
+<p><code>O_DSYNC</code>: Open the log files with <code>O_SYNC</code>. Use the <code>fsync()</code> system call to flush the data files. InnoDB maps <code>O_DSYNC</code> to <code>O_SYNC</code>.</p>
 </li>
 <li>
-<p><code>O_DIRECT</code>: use O_DIRECT to open the data files and <code>fsync()</code> system call to flush data, log, and parallel doublewrite files.</p>
+<p><code>littlesync</code>: Do not flush data files after a write. Flush log files after a write.</p>
 </li>
 <li>
-<p><code>O_DIRECT_NO_FSYNC</code>: use O_DIRECT to open the data files and parallel doublewrite files, but does not use the <code>fsync()</code> system call to flush the data files, log files, and parallel doublewrite files. Do not use this option for the <em>XFS</em> file system.</p>
+<p><code>nosync</code>: Do not flush data files or log files after a write.</p>
+</li>
+<li>
+<p><code>O_DIRECT</code>: Open the data files with <code>O_DIRECT</code> to bypass the operating system cache. Use the <code>fsync()</code> system call to flush data files and log files. The server does not use <code>fsync()</code> for the doublewrite files.</p>
+</li>
+<li>
+<p><code>O_DIRECT_NO_FSYNC</code>: Open the data files with <code>O_DIRECT</code>. Do not call <code>fsync()</code> after a write to the data files. The server still flushes the log files. Use this value only when you are sure that the file system keeps metadata consistent without <code>fsync()</code>. Some file systems do not flush metadata for unbuffered I/O.</p>
+</li>
+</ul>
+<p>The following values are available on Windows:</p>
+<ul>
+<li>
+<p><code>unbuffered</code>: Use unbuffered I/O. This value is the default.</p>
+</li>
+<li>
+<p><code>normal</code>: Use buffered I/O.</p>
 </li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>On an ext4 filesystem, set <code>innodb_log_write_ahead_size</code> to match the filesystem&rsquo;s write-ahead block size. This variable avoids <code>unaligned AIO/DIO</code> warnings.</p>
+<p>On an ext4 file system, set <code>innodb_log_write_ahead_size</code> to match the write-ahead block size of the file system. This setting avoids <code>unaligned AIO/DIO</code> warnings.</p>
 </div>
+<p>For more information, see <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html#sysvar_innodb_flush_method"><code>innodb_flush_method</code> <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> in the MySQL Reference Manual.</p>
 <h2 id="status-variables">Status variables<a data-markdown-ignore class="headerlink" href="#status-variables" title="Permanent link">&para;</a></h2>
-<p>The following information has been added to <code>SHOW ENGINE INNODB STATUS</code> to confirm the checkpointing activity:</p>
-<div class="language-text no-copy highlight"><pre><span></span><code>The current checkpoint age target
-The current age of the oldest page modification which has not been flushed to disk yet.
-The current age of the last checkpoint
-...
----
-LOG
----
-Log sequence number 0 1059494372
-Log flushed up to   0 1059494372
-Last checkpoint at  0 1055251010
-Max checkpoint age  162361775
-Checkpoint age target 104630090
-Modified age        4092465
-Checkpoint age      4243362
-0 pending log writes, 0 pending chkp writes
-...
-</code></pre></div>
+<p>The checkpoint age is the difference between the current log sequence number (LSN) and the LSN of the last checkpoint.</p>
+<p>The <code>Innodb_checkpoint_age</code> and <code>Innodb_checkpoint_max_age</code> status variables show the current and the maximum checkpoint age. For details, see <a href="innodb-show-status.html#innodb_checkpoint_age">Extended show engine InnoDB status</a>.</p>
+<h3 id="checkpoint-lines-in-show-engine-innodb-status">Checkpoint lines in <code>SHOW ENGINE INNODB STATUS</code><a data-markdown-ignore class="headerlink" href="#checkpoint-lines-in-show-engine-innodb-status" title="Permanent link">&para;</a></h3>
+<p>The <code>LOG</code> section of the <code>SHOW ENGINE INNODB STATUS</code> output includes the following lines:</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Last checkpoint at</code></td>
+<td>The LSN of the last checkpoint</td>
+</tr>
+<tr>
+<td><code>Modified age no less than</code></td>
+<td>The current LSN minus the oldest modification LSN in the buffer pool</td>
+</tr>
+<tr>
+<td><code>Checkpoint age</code></td>
+<td>The current LSN minus the LSN of the last checkpoint</td>
+</tr>
+<tr>
+<td><code>Max checkpoint age</code></td>
+<td>The maximum checkpoint age that the server allows</td>
+</tr>
+</tbody>
+</table>
 
 
 
@@ -10777,7 +10894,7 @@ Checkpoint age      4243362
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="February 16, 2026 12:43:28 UTC">February 16, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 15, 2026 19:35:03 UTC">December 15, 2026</span>
   </span>
 
     
@@ -10792,39 +10909,6 @@ Checkpoint age      4243362
 
     
     
-    
-      
-  <span class="md-source-file__fact">
-    
-      
-  <span class="md-icon" title="Contributors">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>
-  </span>
-  <span>GitHub</span>
-
-    
-    <nav>
-      
-        <a href="https://github.com/alina-derkach-oaza" class="md-author" title="@alina-derkach-oaza">
-          
-          <img src="https://avatars.githubusercontent.com/u/81975178?v=4&size=72" alt="alina-derkach-oaza">
-        </a>
-      
-        <a href="https://github.com/web-flow" class="md-author" title="@web-flow">
-          
-          <img src="https://avatars.githubusercontent.com/u/19864447?v=4&size=72" alt="web-flow">
-        </a>
-      
-        <a href="https://github.com/patrickbirch" class="md-author" title="@patrickbirch">
-          
-          <img src="https://avatars.githubusercontent.com/u/48594400?v=4&size=72" alt="patrickbirch">
-        </a>
-      
-      
-      
-    </nav>
-  </span>
-
     
   </aside>
 

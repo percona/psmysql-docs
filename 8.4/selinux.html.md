@@ -4,7 +4,7 @@
 
 Understanding SELinux labels and their components (user, role, type, sensitivity level) Importance of SELinux context for administrators and users
 
-MySQL SELinux Policy Explanation of SELinux policy for MySQL Compatibility of Percona Server for MySQL with CentOS 7 and CentOS 8 SELinux policies
+MySQL SELinux Policy Explanation of SELinux policy for MySQL Compatibility of Percona Server for MySQL with the SELinux policies of RHEL 8, RHEL 9, and RHEL 10
 
 SELinux is a mandatory access control system implemented in the Linux kernel. It’s designed to enhance system security by enforcing strict rules on how processes interact with files, directories, and other system resources. Unlike discretionary access control (DAC), where users have some control over permissions, SELinux imposes policies that must be followed regardless of user settings.
 

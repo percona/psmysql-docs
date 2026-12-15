@@ -2,12 +2,9 @@
 
 # Extended show engine InnoDB status
 
-This feature reorganizes the output of `SHOW ENGINE INNODB STATUS` to improve readability and to provide additional information. The variable innodb_show_locks_held controls the umber of locks held to print for each *InnoDB* transaction.
+Percona Server for MySQL adds status variables that report values from the output of `SHOW ENGINE INNODB STATUS`. Percona Server for MySQL also adds two system variables for this output.
 
-This feature modified the `SHOW ENGINE INNODB STATUS` command as follows:
-
-- Added extended information about *InnoDB* internal hash table sizes (in bytes) in the `BUFFER POOL AND MEMORY` section; also added buffer pool size in bytes.
-- Added additional LOG section information.
+The `innodb_show_locks_held` variable sets the number of locks that the output shows for each *InnoDB* transaction.
 
 ## Other information
 
@@ -40,11 +37,11 @@ Specifies the number of locks held to print for each *InnoDB* transaction in `SH
 | Data type    | Boolean     |
 | Default      | OFF         |
 
-Makes *InnoDB* to write information about all lock wait timeout errors into the log file.
+Makes *InnoDB* write information about all lock wait timeout errors to the error log.
 
-This allows to find out details about the failed transaction, and, most importantly, the blocking transaction. Query string can be obtained from EVENTS_STATEMENTS_CURRENT table, based on the `PROCESSLIST_ID` field, which corresponds to `thread_id` from the log output.
+This information shows details about the failed transaction and, most importantly, the blocking transaction. Get the query string from the `EVENTS_STATEMENTS_CURRENT` table. Use the `PROCESSLIST_ID` field, which corresponds to `thread_id` in the log output.
 
-Taking into account that blocking transaction is often a multiple statement one, following query can be used to obtain blocking thread statements history:
+A blocking transaction often has multiple statements. Use the following query to get the statement history of the blocking thread:
 
 ```sql
 SELECT s.SQL_TEXT FROM performance_schema.events_statements_history s
@@ -56,7 +53,7 @@ INNER JOIN performance_schema.threads t ON t.THREAD_ID = s.THREAD_ID
 WHERE t.PROCESSLIST_ID = %d;
 ```
 
-The `PROCESSLIST_ID` in this example is exactly the thread id from error log output.
+The `PROCESSLIST_ID` in this example is the thread id from the error log output.
 
 ## Status variables
 
@@ -64,7 +61,7 @@ The status variables here contain information available in the output of `SHOW E
 
 ### BACKGROUND THREAD
 
-The following variables contain information in the `BACKGROUND THREAD` section of the output from `SHOW ENGINE INNODB STATUS`.
+The following variables contain information in the `BACKGROUND THREAD` section of the output from `SHOW ENGINE INNODB STATUS`. An example of that output is:
 
 Expected output
 
@@ -72,8 +69,8 @@ Expected output
 -----------------
 BACKGROUND THREAD
 -----------------
-srv_master_thread loops: 1 srv_active, 0 srv_shutdown, 11844 srv_idle
-srv_master_thread log flush and writes: 11844
+srv_master_thread loops: 2 srv_active, 0 srv_shutdown, 24 srv_idle
+srv_master_thread log flush and writes: 0
 ```
 
 *InnoDB* has a source thread which performs background tasks depending on the server state, once per second. If the server is under workload, the source thread runs the following: performs background table drops; performs change buffer merge, adaptively; flushes the redo log to disk; evicts tables from the dictionary cache if needed to satisfy its size limit; makes a checkpoint. If the server is idle: performs background table drops, flushes and/or checkpoints the redo log if needed due to the checkpoint age; performs change buffer merge at full I/O capacity; evicts tables from the dictionary cache if needed; and makes a checkpoint.
@@ -97,10 +94,12 @@ Expected output
 ----------
 SEMAPHORES
 ----------
-OS WAIT ARRAY INFO: reservation count 9664, signal count 11182
-Mutex spin waits 20599, rounds 223821, OS waits 4479
-RW-shared spins 5155, OS waits 1678; RW-excl spins 5632, OS waits 2592
-Spin rounds per wait: 10.87 mutex, 15.01 RW-shared, 27.19 RW-excl
+OS WAIT ARRAY INFO: reservation count 15
+OS WAIT ARRAY INFO: signal count 15
+RW-shared spins 0, rounds 0, OS waits 0
+RW-excl spins 0, rounds 0, OS waits 0
+RW-sx spins 0, rounds 0, OS waits 0
+Spin rounds per wait: 0.00 RW-shared, 0.00 RW-excl, 0.00 RW-sx
 ```
 
 ### INSERT BUFFER AND ADAPTIVE HASH INDEX
@@ -113,9 +112,15 @@ Expected output
 -------------------------------------
 INSERT BUFFER AND ADAPTIVE HASH INDEX
 -------------------------------------
-Ibuf: size 1, free list len 6089, seg size 6091,
-44497 inserts, 44497 merged recs, 8734 merges
-0.00 hash searches/s, 0.00 non-hash searches/s
+Ibuf: size 1, free list len 0, seg size 2, 0 merges
+merged operations:
+ insert 0, delete mark 0, delete 0
+discarded operations:
+ insert 0, delete mark 0, delete 0
+Hash table size 34679, node heap has 0 buffer(s)
+Hash table size 34679, node heap has 0 buffer(s)
+...
+0.00 hash searches/s, 2636.40 non-hash searches/s
 ```
 
 ### `Innodb_ibuf_free_list`
@@ -125,12 +130,16 @@ Ibuf: size 1, free list len 6089, seg size 6091,
 | Scope     | Global      |
 | Data type | Numeric     |
 
+This variable shows the length of the free list of the change buffer.
+
 ### `Innodb_ibuf_segment_size`
 
 | Option    | Description |
 | --------- | ----------- |
 | Scope     | Global      |
 | Data type | Numeric     |
+
+This variable shows the size of the change buffer segment, in pages.
 
 ### LOG
 
@@ -139,21 +148,25 @@ The following variables contain information in the `LOG` section of the output f
 Expected output
 
 ```text
+---
 LOG
 ---
-Log sequence number 10145937666
-Log flushed up to   10145937666
-Pages flushed up to 10145937666
-Last checkpoint at  10145937666
-Max checkpoint age    80826164
-Checkpoint age target 78300347
-Modified age          0
-Checkpoint age        0
-0 pending log writes, 0 pending chkp writes
-9 log i/o's done, 0.00 log i/o's/second
-Log tracking enabled
-Log tracked up to   10145937666
-Max tracked LSN age 80826164
+Log capacity                 104857600
+Log capacity used            104857600
+Log sequence number          32866695
+Log buffer assigned up to    32866695
+Log buffer completed up to   32866695
+Log written up to            32866695
+Log flushed up to            32866695
+Added dirty pages up to      32866695
+Pages flushed up to          32866299
+Last checkpoint at           32866299
+Log minimum file id is       9
+Log maximum file id is       10
+Modified age no less than    396
+Checkpoint age               396
+Max checkpoint age           87417344
+637 log i/o's done, 23.59 log i/o's/second
 ```
 
 ### `Innodb_lsn_current`
@@ -190,7 +203,18 @@ This variable shows the LSN of the latest completed checkpoint.
 | Scope     | Global      |
 | Data type | Numeric     |
 
-This variable shows the current *InnoDB* checkpoint age, i.e., the difference between the current LSN and the LSN of the last completed checkpoint.
+This variable shows the current *InnoDB* checkpoint age, which is the difference between the current LSN and the LSN of the last completed checkpoint.
+
+### `Innodb_checkpoint_max_age`
+
+| Option    | Description |
+| --------- | ----------- |
+| Scope     | Global      |
+| Data type | Numeric     |
+
+This variable shows the maximum checkpoint age that the server allows.
+
+Both checkpoint variables show `0` when the server runs in read-only mode.
 
 ### BUFFER POOL AND MEMORY
 
@@ -202,59 +226,25 @@ Expected output
 ----------------------
 BUFFER POOL AND MEMORY
 ----------------------
-Total memory allocated 137363456; in additional pool allocated 0
-Total memory allocated by read views 88
-Internal hash tables (constant factor + variable factor)
-    Adaptive hash index 2266736         (2213368 + 53368)
-    Page hash           139112 (buffer pool 0 only)
-    Dictionary cache    729463  (554768 + 174695)
-    File system         824800  (812272 + 12528)
-    Lock system         333248  (332872 + 376)
-    Recovery system     0       (0 + 0)
-Dictionary memory allocated 174695
-Buffer pool size        8191
+Total large memory allocated 0
+Dictionary memory allocated 498578
+Buffer pool size   8191
 Buffer pool size, bytes 134201344
-Free buffers            7481
-Database pages          707
-Old database pages      280
-Modified db pages       0
-Pending reads 0
-Pending writes: LRU 0, flush list 0 single page 0
-Pages made young 0, not young 0
-0.00 youngs/s, 0.00 non-youngs/s
-Pages read 707, created 0, written 1
-0.00 reads/s, 0.00 creates/s, 0.00 writes/s
-No buffer pool page gets since the last printout
+Free buffers       6876
+Database pages     1315
+Old database pages 466
+Modified db pages  1
+Pending reads      0
+Pending writes: LRU 0, flush list 0, single page 0
+Pages made young 1, not young 0
+0.04 youngs/s, 0.00 non-youngs/s
+Pages read 1035, created 280, written 426
+39.43 reads/s, 10.67 creates/s, 16.23 writes/s
+Buffer pool hit rate 995 / 1000, young-making rate 0 / 1000 not 0 / 1000
 Pages read ahead 0.00/s, evicted without access 0.00/s, Random read ahead 0.00/s
-LRU len: 707, unzip_LRU len: 0
+LRU len: 1315, unzip_LRU len: 0
+I/O sum[0]:cur[0], unzip sum[0]:cur[0]
 ```
-
-### `Innodb_mem_adaptive_hash`
-
-| Option    | Description |
-| --------- | ----------- |
-| Scope     | Global      |
-| Data type | Numeric     |
-
-This variable shows the current size, in bytes, of the adaptive hash index.
-
-### `Innodb_mem_dictionary`
-
-| Option    | Description |
-| --------- | ----------- |
-| Scope     | Global      |
-| Data type | Numeric     |
-
-This variable shows the current size, in bytes, of the *InnoDB* in-memory data dictionary info.
-
-### `Innodb_mem_total`
-
-| Option    | Description |
-| --------- | ----------- |
-| Scope     | Global      |
-| Data type | Numeric     |
-
-This variable shows the total amount of memory, in bytes, *InnoDB* has allocated in the process heap memory.
 
 ### `Innodb_buffer_pool_pages_LRU_flushed`
 
@@ -294,7 +284,7 @@ This variable shows the total number of buffer pool pages which are considered t
 
 ### TRANSACTIONS
 
-The following variables contain information in the `TRANSACTIONS` section of the output from `SHOW INNODB STATUS`. An example of that output is:
+The following variables contain information in the `TRANSACTIONS` section of the output from `SHOW ENGINE INNODB STATUS`. An example of that output is:
 
 Expected output
 
@@ -302,15 +292,14 @@ Expected output
 ------------
 TRANSACTIONS
 ------------
-Trx id counter F561FD
-Purge done for trx's n:o < F561EB undo n:o < 0
-History list length 19
+Trx id counter 2077
+Purge done for trx's n:o < 2076 undo n:o < 0 state: running but idle
+History list length 8
 LIST OF TRANSACTIONS FOR EACH SESSION:
----TRANSACTION 0, not started, process no 993, OS thread id 140213152634640
-mysql thread id 15933, query id 32109 localhost root
-show innodb status
----TRANSACTION F561FC, ACTIVE 29 sec, process no 993, OS thread id 140213152769808 updating or deleting
-mysql tables in use 1, locked 1
+---TRANSACTION 2076, ACTIVE 3 sec
+3 lock struct(s), heap size 1128, 10 row lock(s), undo log entries 9
+MySQL thread id 17, OS thread handle 281473102229184, query id 37 localhost root User sleep
+select sleep(120)
 ```
 
 ### `Innodb_max_trx_id`
@@ -347,30 +336,7 @@ This variable shows the oldest transaction id whose records have not been purged
 | Scope     | Global      |
 | Data type | Numeric     |
 
-## INFORMATION_SCHEMA Tables
-
-The following table contains information about the oldest active transaction in the system.
-
-### `INFORMATION_SCHEMA.XTRADB_READ_VIEW`
-
-The data type for the following columns is `BIGINT UNSIGNED`. The columns contain 64-bit integers.
-
-| Column Name                      | Description                                                                                                                                                                       |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ‘READ_VIEW_LOW_LIMIT_TRX_NUMBER’ | This is the highest transactions number at the time the view was created.                                                                                                         |
-| ‘READ_VIEW_UPPER_LIMIT_TRX_ID’   | This is the highest transactions ID at the time the view was created. This means that it should not see newer transactions with IDs bigger than or equal to that value.           |
-| ‘READ_VIEW_LOW_LIMIT_TRX_ID’     | This is the latest committed transaction ID at the time the oldest view was created. This means that it should see all transactions with IDs smaller than or equal to that value. |
-
-The following table contains information about the memory usage for InnoDB/XtraDB hash tables.
-
-### `INFORMATION_SCHEMA.XTRADB_INTERNAL_HASH_TABLES`
-
-| Column Name                | Description            |
-| -------------------------- | ---------------------- |
-| ‘INTERNAL_HASH_TABLE_NAME’ | Hash table name        |
-| ‘TOTAL_MEMORY’             | Total amount of memory |
-| ‘CONSTANT_MEMORY’          | Constant memory        |
-| ‘VARIABLE_MEMORY’          | Variable memory        |
+This variable shows the undo number of the purge limit. It is the value that follows `undo n:o <` in the `Purge done for` line of the output.
 
 ## Other reading
 
