@@ -12,4 +12,4 @@ For plugin transition steps, read [Upgrade from plugins to components](upgrade-c
 | `mysql_native_password` authentication plugin | Disabled by default. Enable with `--mysql-native-password=ON` | Removed. Use `caching_sha2_password` |
 | Version Tokens | `version_token` plugin | Removed |
 | `SEQUENCE_TABLE()` function | Deprecated | Removed, replaced by [`PERCONA_SEQUENCE_TABLE(n)`](percona-sequence-table.md) |
-| [Thread pool](threadpool.md) | Percona Server for MySQL thread pool plugin | Percona Server for MySQL thread pool plugin in 9.7.1. MySQL thread pool plugin as of 9.7.2 |
+| [Thread pool](threadpool.md) | Percona Server for MySQL thread pool plugin | Percona Server for MySQL thread pool plugin. The MySQL thread pool plugin is added as of 9.7.2. Percona continues to use the Percona Server for MySQL plugin |
