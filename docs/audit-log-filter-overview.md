@@ -36,7 +36,7 @@ The following diagram traces audit events from the server through filtering and 
 
 ![Audit Log Filter data flow](_static/audit-data-flow.png)
 
-Set [`audit_log_filter.format`](audit-log-filter-variables.md#audit_log_filterformat) at startup. [Audit Log Filter file format overview](audit-log-filter-formats.md) compares JSONL (default), JSON, and NEW.
+Set [`audit_log_filter.format`](audit-log-filter-variables.md#audit_log_filterformat) at startup. [Audit Log Filter file format overview](audit-log-filter-formats.md) compares JSONL (default), JSON, and XML (`NEW`).
 
 [`audit_log_filter.event_mode`](audit-log-filter-variables.md#audit_log_filterevent_mode) selects the event classes the component audits. The default is `REDUCED`. `FULL` enables every class the component supports, including classes beyond the four core classes. The variable reference lists the full class sets, validation rules, and behavior on older releases.
 

@@ -20,7 +20,7 @@ You need `AUDIT_ADMIN`. Changing [`audit_log_filter.disable`](audit-log-filter-v
 
     3. Run `SHOW GLOBAL STATUS LIKE 'audit_log_filter_events_written';` again. The counter should increase. When the counter does not increase, verify that the component loaded, the tables exist, and [`audit_log_filter.disable`](audit-log-filter-variables.md#audit_log_filterdisable) is `false`.
 
-    With the default `JSONL` [`audit_log_filter.format`](audit-log-filter-variables.md#audit_log_filterformat), read events with [`audit_log_read()`](audit-log-filter-variables.md#audit_log_read). See [Reading Audit Log Filter files](reading-audit-log-filter-files.md). You can also inspect the file named by [`audit_log_filter.file`](audit-log-filter-variables.md#audit_log_filterfile) on the server. The `JSON` format uses the same reader. The `NEW` (XML) format is read directly from the log file.
+    With the default `JSONL` [`audit_log_filter.format`](audit-log-filter-variables.md#audit_log_filterformat), read events with [`audit_log_read()`](audit-log-filter-variables.md#audit_log_read). See [Reading Audit Log Filter files](reading-audit-log-filter-files.md). You can also inspect the file named by [`audit_log_filter.file`](audit-log-filter-variables.md#audit_log_filterfile) on the server. The `JSON` format uses the same reader. The XML (`NEW`) format is read directly from the log file.
 
 ## Next steps
 
