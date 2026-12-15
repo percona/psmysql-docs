@@ -1,14 +1,12 @@
 # Build APT packages
 
-If you wish to build your own Debian/Ubuntu (dpkg) packages of Percona Server for MySQL,
-you first need to start with a source tarball, either from the Percona
-website or by generating your own by following the instructions above ([Installing Percona Server for MySQL from the Git Source Tree](source-tarball.md)).
+To build your own Debian or Ubuntu (dpkg) packages of Percona Server for MySQL, start with the source tarball. Download the tarball as described in [Install Percona Server for MySQL from a source tarball](source-tarball.md).
 
 Extract the source tarball:
 
 ```shell
-tar xfz Percona-Server-{{release}}-Linux.x86_64.ssl102.tar.gz
-cd Percona-Server-{{release}}
+tar xfz percona-server-{{release}}.tar.gz
+cd percona-server-{{release}}
 ```
 
 Copy the Debian packaging in the directory that Debian expects it to be in:
@@ -16,13 +14,11 @@ Copy the Debian packaging in the directory that Debian expects it to be in:
 ```shell
 cp -ap build-ps/debian debian
 ```
-<!-- Do we need this part --->
-Update the changelog for your distribution (here we update for the unstable
-distribution - sid), setting the version number appropriately. The trailing one
-in the version number is the revision of the Debian packaging.
+
+Update the changelog for your distribution. This example uses the unstable distribution, `sid`. Set the version number to the release version. The trailing `1` is the revision of the Debian packaging.
 
 ```shell
-dch -D unstable --force-distribution -v "8.0.13-3-1" "Update to 8.0.13-3"
+dch -D unstable --force-distribution -v "{{release}}-1" "Update to {{release}}"
 ```
 
 Build the Debian source package:
@@ -34,12 +30,11 @@ dpkg-buildpackage -S
 Use sbuild to build the binary package in a chroot:
 
 ```shell
-sbuild -d sid percona-server-{{vers}}_{{release}}.dsc
+sbuild -d sid percona-server_{{release}}-1.dsc
 ```
 
-You can give different distribution options to `dch` and `sbuild` to build binary
-packages for all Debian and Ubuntu releases.
+Use different distribution options for `dch` and `sbuild` to build binary packages for other Debian and Ubuntu releases.
 
 !!! note
 
-    [PAM Authentication Plugin](pam-plugin.md) is not built with the server by default. In order to build the Percona Server for MySQL with PAM plugin, an additional option `-DWITH_PAM=ON` should be used.
+    The Debian packaging in `build-ps/debian/rules` builds the [PAM Authentication Plugin](pam-plugin.md). The packaging sets `-DWITH_PAM=ON`, so no extra option is required.
