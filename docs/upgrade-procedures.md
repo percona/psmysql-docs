@@ -166,18 +166,18 @@ Use this method when you cannot use repositories or need to install from manuall
         * `percona-server-server`
         * `percona-server-client`
         * `percona-server-common`
-        * `libperconaserverclient21`
+        * `libperconaserverclient24`
 
-        The following example downloads Percona Server for MySQL {{release}} packages for Debian 12.0:
+        The following example downloads Percona Server for MySQL {{release}} packages for Debian 12:
 
         ```shell
-        wget https://downloads.percona.com/downloads/Percona-Server-{{vers}}/Percona-Server-{{release}}/binary/debian/bookworm/x86_64/Percona-Server-{{release}}-r57878ff8-bookworm-x86_64-bundle.tar
+        wget https://downloads.percona.com/downloads/Percona-Server-{{vers}}/Percona-Server-{{release}}/binary/debian/bookworm/x86_64/Percona-Server-{{release}}-<revision-identifier>-bookworm-x86_64-bundle.tar
         ```
 
     4. Unpack the bundle to get the packages:
 
         ```shell
-        tar xvf Percona-Server-{{release}}-r57878ff8-bookworm-x86_64-bundle.tar
+        tar xvf Percona-Server-{{release}}-<revision-identifier>-bookworm-x86_64-bundle.tar
         ```
 
         After you unpack the bundle, you should see the following packages:
@@ -189,33 +189,30 @@ Use this method when you cannot use repositories or need to install from manuall
         ??? example "Expected output"
 
             ```{.text .no-copy}
-            libperconaserverclient21-dev_{{release}}.bookworm_amd64.deb
-            percona-server-dbg_{{release}}.bookworm_amd64.deb
-            libperconaserverclient21_{{release}}.bookworm_amd64.deb      
-            percona-server-rocksdb_{{release}}.bookworm_amd64.deb
-            percona-mysql-router_{{release}}.bookworm_amd64.deb
-            percona-server-server_{{release}}.bookworm_amd64.deb
-            percona-server-client_{{release}}.bookworm_amd64.deb
-            percona-server-source_{{release}}.bookworm_amd64.deb
-            percona-server-common_{{release}}.bookworm_amd64.deb
-            percona-server-test_{{release}}.bookworm_amd64.deb
+            libperconaserverclient24_{{release}}-1.bookworm_amd64.deb
+            libperconaserverclient24-dev_{{release}}-1.bookworm_amd64.deb
+            percona-mysql-router_{{release}}-1.bookworm_amd64.deb
+            percona-server-client_{{release}}-1.bookworm_amd64.deb
+            percona-server-common_{{release}}-1.bookworm_amd64.deb
+            percona-server-dbg_{{release}}-1.bookworm_amd64.deb
+            percona-server-js_{{release}}-1.bookworm_amd64.deb
+            percona-server-rocksdb_{{release}}-1.bookworm_amd64.deb
+            percona-server-server_{{release}}-1.bookworm_amd64.deb
+            percona-server-source_{{release}}-1.bookworm_amd64.deb
+            percona-server-test_{{release}}-1.bookworm_amd64.deb
             ```
 
     5. Install Percona Server for MySQL:
 
         ```shell
-        sudo dpkg -i *.deb
+        sudo apt install ./*.deb
         ```
 
-        This command installs the packages from the bundle. Another option is to download or specify only the packages you need for running Percona Server for MySQL installation (`libperconaserverclient21_{{release}}.bookworm_amd64.deb`, `percona-server-client_{{release}}.bookworm_amd64.deb`, `percona-server-common_{{release}}.bookworm_amd64.deb`, and `percona-server-server_{{release}}.bookworm_amd64.deb`).
+        This command installs the packages from the bundle. Another option is to download or specify only the packages you need for running Percona Server for MySQL installation (`libperconaserverclient24_{{release}}-1.bookworm_amd64.deb`, `percona-server-client_{{release}}-1.bookworm_amd64.deb`, `percona-server-common_{{release}}-1.bookworm_amd64.deb`, and `percona-server-server_{{release}}-1.bookworm_amd64.deb`).
 
-        !!! warning
+        The `percona-server-server` package depends on `percona-telemetry-agent`. The bundle does not include this package. Download it first, as described in [Install Percona Server for MySQL {{vers}} using downloaded DEB packages](apt-download-deb.md).
 
-            When installing packages manually, you must resolve all the dependencies and install missing packages yourself. At least the following packages should be installed before installing Percona Server for MySQL {{release}}:
-            * `libmecab2`
-            * `libjemalloc1`
-            * `zlib1g-dev`
-            * `libaio1`
+        Do not use `dpkg -i`. The `dpkg` tool does not resolve dependencies. The `apt` command installs the required packages from the distribution repositories.
 
     6. The mysqld binary automatically runs the upgrade process if needed. To find more information, see [MySQL Upgrade Process :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/upgrading-what-is-upgraded.html).
 

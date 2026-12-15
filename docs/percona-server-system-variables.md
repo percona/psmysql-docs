@@ -33,11 +33,7 @@
 | log_slow_rate_type | Yes | Yes | Global | Yes |
 | log_slow_sp_statements | Yes | Yes | Global | Yes |
 | log_slow_verbosity | Yes | Yes | Both | Yes |
-| log_warnings_suppress | Yes | Yes | Global | Yes |
 | proxy_protocol_networks | Yes | Yes | Global | No |
-| query_response_time_flush | Yes | No | Global | No |
-| query_response_time_range_base | Yes | Yes | Global | Yes |
-| query_response_time_stats | Yes | Yes | Global | Yes |
 | secure_log_path | Yes | Yes | Global | No |
 | slow_query_log_always_write_time | Yes | Yes | Global | Yes |
 | slow_query_log_use_global_control | Yes | Yes | Global | Yes |
@@ -81,8 +77,6 @@
 | Innodb_lsn_flushed | Numeric | Global |
 | Innodb_lsn_last_checkpoint | Numeric | Global |
 | Innodb_max_trx_id | Numeric | Global |
-| Innodb_mem_adaptive_hash | Numeric | Global |
-| Innodb_mem_dictionary | Numeric | Global |
 | Innodb_oldest_view_low_limit_trx_id | Numeric | Global |
 | Innodb_purge_trx_id | Numeric | Global |
 | Innodb_purge_undo_no | Numeric | Global |

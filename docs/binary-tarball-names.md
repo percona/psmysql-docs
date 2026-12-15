@@ -36,15 +36,13 @@ The following lists the platform and the associated full binary file name used b
 | Platform             | Percona Server for MySQL tarball name                   | glibc2 version |
 |----------------------|--------------------------------------------------------------|-----------|
 | Ubuntu 22.04         | Percona-Server-{{release}}-Linux.x86_64.glibc2.35.tar.gz     | glibc2.35 |
-| Ubuntu 20.04         | Percona-Server-{{release}}-Linux.x86_64.glibc2.31.tar.gz     | glibc2.31 |
 | Red Hat Enterprise 9 | Percona-Server-{{release}}-Linux.x86_64.glibc2.34.tar.gz     | glibc2.34 |
 | Red Hat Enterprise 8 | Percona-Server-{{release}}-Linux.x86_64.glibc2.28.tar.gz     | glibc2.28 |
-| Red Hat Enterprise 7 | Percona-Server-{{release}}-Linux.x86_64.glibc2.17.tar.gz     | glibc2.17 |
 
 The types of files are as follows:
 
 | Type | Name | Description |
 |---|---|---|
 | Full | Percona-Server-&lt;version-number&gt;-Linux.x86_64.&lt;glibc2-version&gt;.tar.gz | Contains all files available |
-| Minimal | Percona-Server-&lt;version-number&gt;-Linux.x86_64.&lt;glibc2-version&gt;.minimal.tar.gz | Contains binaries and libraries |
-| Debug | Percona-Server-&lt;version-number&gt;-Linux.x86_64.&lt;glibc2-version&gt;.debug.tar.gz | Contains the minimal build files and test files, and debug symbols |
+| Minimal | Percona-Server-&lt;version-number&gt;-Linux.x86_64.&lt;glibc2-version&gt;-minimal.tar.gz | Contains binaries and libraries |
+| Debug | Percona-Server-&lt;version-number&gt;-Linux.x86_64.&lt;glibc2-version&gt;-debug.tar.gz | Contains the minimal build files and test files, and debug symbols |

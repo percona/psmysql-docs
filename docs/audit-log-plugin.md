@@ -209,7 +209,7 @@ The audit Log plugin generates a log of following events.
             NAME="Audit"
             RECORD="1_2021-06-30T11:56:53"
             TIMESTAMP="2021-06-30T11:56:53 UTC"
-            MYSQL_VERSION="5.7.34-37"
+            MYSQL_VERSION="{{release}}"
             STARTUP_OPTIONS="--daemonize --pid-file=/var/run/mysqld/mysqld.pid"
             OS_VERSION="x86_64-debian-linux-gnu"
             />

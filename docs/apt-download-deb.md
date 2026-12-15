@@ -22,25 +22,28 @@ The following example downloads *Percona Server for MySQL* {{release}} release `
     ??? example "Expected output"
 
         ```{.text .no-copy}
-        libperconaserverclient21_{{release}}-1.buster_amd64.deb
-        libperconaserverclient21-dev_{{release}}-1.buster_amd64.deb
-        percona-mysql-router_{{release}}-1.buster_amd64.deb
-        percona-server-client_{{release}}-1.buster_amd64.deb
-        percona-server-common_{{release}}-1.buster_amd64.deb
-        percona-server-dbg_{{release}}-1.buster_amd64.deb
-        percona-server-rocksdb_{{release}}-1.buster_amd64.deb
-        percona-server-server_{{release}}-1.buster_amd64.deb
-        percona-server-source_{{release}}-1.buster_amd64.deb
-        percona-server-test_{{release}}-1.buster_amd64.deb
+        libperconaserverclient24_{{release}}-1.jammy_amd64.deb
+        libperconaserverclient24-dev_{{release}}-1.jammy_amd64.deb
+        percona-mysql-router_{{release}}-1.jammy_amd64.deb
+        percona-server-client_{{release}}-1.jammy_amd64.deb
+        percona-server-common_{{release}}-1.jammy_amd64.deb
+        percona-server-dbg_{{release}}-1.jammy_amd64.deb
+        percona-server-js_{{release}}-1.jammy_amd64.deb
+        percona-server-rocksdb_{{release}}-1.jammy_amd64.deb
+        percona-server-server_{{release}}-1.jammy_amd64.deb
+        percona-server-source_{{release}}-1.jammy_amd64.deb
+        percona-server-test_{{release}}-1.jammy_amd64.deb
         ```
 
 3. Download the `percona-telemetry-agent` package for your distribution into the same directory. The `percona-server-server` package depends on it, but the bundle does not include it, and the distribution repositories do not provide it. For example, for Ubuntu 22.04:
 
     ```shell
-    wget https://repo.percona.com/telemetry/apt/pool/main/p/percona-telemetry-agent/percona-telemetry-agent_1.0.17-1.jammy_amd64.deb
+    wget https://repo.percona.com/telemetry/apt/pool/main/p/percona-telemetry-agent/percona-telemetry-agent_1.0.22-1.jammy_amd64.deb
     ```
 
     For other distributions, replace `jammy` with your distribution codename, for example, `noble` or `bookworm`.
+
+    The example uses telemetry agent version `1.0.22`. Check the [telemetry package list :octicons-link-external-16:](https://repo.percona.com/telemetry/apt/pool/main/p/percona-telemetry-agent/) for the latest version.
 
 4. Install the packages with `apt`. Run this command as root or use the sudo command:
 

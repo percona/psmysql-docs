@@ -10,8 +10,6 @@ This is a list of the `INFORMATION_SCHEMA TABLES` that exist in Percona Server f
 
 * [PROCFS](procfs-plugin.md#procfs)
 
-* [INFORMATION_SCHEMA.QUERY_RESPONSE_TIME :octicons-link-external-16:](https://docs.percona.com/percona-server/5.7/diagnostics/response_time_distribution.html#query-response-time)
-
 * [INFORMATION_SCHEMA.TABLE_STATISTICS](user-stats.md#information_schematable_statistics)
 
 * [INFORMATION_SCHEMA.TEMPORARY_TABLES](misc-info-schema-tables.md#information_schematemporary_tables)
@@ -20,7 +18,4 @@ This is a list of the `INFORMATION_SCHEMA TABLES` that exist in Percona Server f
 
 * [INFORMATION_SCHEMA.USER_STATISTICS](user-stats.md#information_schemauser_statistics)
 
-* [INFORMATION_SCHEMA.XTRADB_INTERNAL_HASH_TABLES](innodb-show-status.md#information_schemaxtradb_internal_hash_tables)
-
-* [INFORMATION_SCHEMA.XTRADB_READ_VIEW](innodb-show-status.md#information_schemaxtradb_read_view)
 
