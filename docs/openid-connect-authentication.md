@@ -10,7 +10,7 @@ OpenID Connect (OIDC) is an identity layer on top of the OAuth 2.0 framework. Th
 
 The IDP issues a signed JSON Web Token (JWT). The IDP calls this token the Identity token. The client sends the token to Percona Server for MySQL during the authentication handshake. The server verifies the token and grants the connection. The server does not exchange a password.
 
-See [Authentication methods](authentication-methods.md) for an overview of supported authentication methods. See [LDAP authentication](ldap-authentication.md), [PAM authentication](pam-plugin.md), and [FIDO authentication](fido-authentication-plugin.md) to compare OIDC with related plugins. See [SSL improvements](ssl-improvement.md) to configure the encrypted transport that OIDC requires.
+See [Authentication methods](authentication-methods.md) for an overview of supported authentication methods. See [LDAP authentication](ldap-authentication.md) and [PAM authentication](pam-plugin.md) to compare OIDC with related plugins. See [SSL improvements](ssl-improvement.md) to configure the encrypted transport that OIDC requires.
 
 ## Plugin capabilities
 
