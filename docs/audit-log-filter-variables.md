@@ -755,7 +755,7 @@ The available values are the following:
 
 * [JSON](audit-log-filter-json.md)
 
-* [NEW (new-style XML)](audit-log-filter-new.md)
+* [`NEW` (XML)](audit-log-filter-new.md)
 
 #### Example
 
