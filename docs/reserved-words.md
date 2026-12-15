@@ -1,18 +1,33 @@
 # Reserved keywords
 
-Percona Server for MySQL defines additional reserved keywords that are not included in the MySQL reserved keyword list. When you use Percona Server for MySQL, consider these keywords reserved in addition to the [MySQL reserved keywords :octicons-link-external-16:](https://dev.mysql.com/doc/refman/8.4/en/keywords.html).
+Percona Server for MySQL adds keywords to the [MySQL keyword list :octicons-link-external-16:](https://dev.mysql.com/doc/refman/8.4/en/keywords.html). Two of them are reserved. The other keywords are not reserved.
 
-Reserved keywords have a special meaning in SQL syntax and cannot be used as unquoted identifiers. To use a reserved keyword as an identifier, enclose it in backticks (`).
+Reserved keywords have a special meaning in SQL syntax. Do not use them as unquoted identifiers. To use a reserved keyword as an identifier, enclose it in backticks (`` ` ``).
 
-The following reserved keywords are specific to Percona Server for MySQL:
+## Reserved keywords specific to Percona Server for MySQL
+
+The following keywords are reserved in addition to the MySQL reserved keywords:
+
+* `CLUSTERING`
+
+* `PERCONA_SEQUENCE_TABLE`
+
+## Non-reserved keywords specific to Percona Server for MySQL
+
+The following keywords are not reserved. You can use them as unquoted identifiers:
 
 * `CLIENT_STATISTICS`
-* `CLUSTERING`
+
 * `COMPRESSION_DICTIONARY`
+
 * `EFFECTIVE`
+
 * `INDEX_STATISTICS`
-* `SEQUENCE_TABLE` (Deprecated)
-* `PERCONA_SEQUENCE_TABLE`
+
+* `SEQUENCE_TABLE` (deprecated)
+
 * `TABLE_STATISTICS`
+
 * `THREAD_STATISTICS`
+
 * `USER_STATISTICS`

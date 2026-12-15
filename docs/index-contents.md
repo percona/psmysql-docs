@@ -55,6 +55,8 @@
 - [Expanded fast index creation](innodb-expanded-fast-index-creation.md)
 - [Extended mysqldump](extended-mysqldump.md)
 - [Extended SELECT INTO OUTFILE/DUMPFILE](extended-select-into-outfile.md)
+- [Extended SET VAR optimizer hint](extended-set-var.md)
+
 - [Extended show engine InnoDB status](innodb-show-status.md)
 - [Files in the DEB package built for Percona Server for MySQL {{vers}}](apt-files.md)
 - [Files in the RPM package built for Percona Server for MySQL {{vers}}](yum-files.md)
