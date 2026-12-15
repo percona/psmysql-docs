@@ -1,4 +1,4 @@
-# Install using DNF
+# Install on RHEL-compatible systems (DNF)
 
 !!! important "Installation method"
 

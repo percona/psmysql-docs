@@ -1,4 +1,4 @@
-# Get Started with component keyring
+# Get started with component keyring
 
 Enable the component keyring (`component_keyring_file`) in Percona Server {{vers}} for encryption at rest. In MySQL 8.4 and later, the supported path is the component keyring, not legacy keyring plugins.
 

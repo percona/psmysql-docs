@@ -4,32 +4,30 @@
 
     This documentation is for the latest release: Percona Server for MySQL {{release}} ([Release Notes](release-notes/{{release}}.md)).
 
-Percona Server for MySQL is a freely available, fully compatible, enhanced, and open source drop-in replacement for any MySQL database. It provides superior and optimized performance, greater scalability and availability, enhanced backups, and increased visibility and instrumentation.
-
-Thousands of enterprises trust Percona Server for MySQL to provide better performance and concurrency for their most demanding workloads.
+Percona Server for MySQL is an open source drop-in replacement for MySQL. It adds performance, scalability, backup, and instrumentation features.
 
 ## New to Percona?
 
-Start here to choose your installation path.
+Answer the following questions in order to choose an installation path.
 
-1. Are you building a High Availability (HA) Cluster?
+1. Are you building a High Availability (HA) cluster?
 
-    * Yes → Use Percona Distribution for MySQL. For a multi-node HA cluster, Percona XtraDB Cluster (PXC) is the clustered database; PDPS includes the server or PXC plus tested versions of HAProxy, ProxySQL, Orchestrator, and XtraBackup.
-    * No → Go to step 2.
+    * Yes: Use Percona Distribution for MySQL (PDPS). For a multi-node HA cluster, use Percona XtraDB Cluster (PXC). PDPS includes the server or PXC plus tested versions of HAProxy, ProxySQL, Orchestrator, and XtraBackup.
+    * No: Go to question 2.
 
 2. Do you just need a drop-in replacement for MySQL?
 
-    * Yes → Use Percona Server for MySQL. It is lightweight and focuses on the core engine performance.
+    * Yes: Use Percona Server for MySQL. This server is lightweight and focuses on core engine performance.
 
-3. Is your operating system (OS) very new?
+3. Is your operating system (OS) a recent release?
 
-    * Check → Verify support on the [Percona Software and Platform Lifecycle](https://www.percona.com/services/policies/percona-software-platform-lifecycle#mysql) page.
+    * Check: Verify support on the [Percona Software and Platform Lifecycle](https://www.percona.com/services/policies/percona-software-platform-lifecycle#mysql) page.
 
 4. Are you deploying on Kubernetes (a platform for running containerized applications)?
 
-    * Yes → Use [Percona Operator for MySQL](https://docs.percona.com/percona-operator-for-mysql/ps/) (for Percona Server for MySQL) or [Percona Operator for MySQL based on Percona XtraDB Cluster (PXC)](https://docs.percona.com/percona-operator-for-mysql/pxc/) (for a clustered, high-availability setup). Operators automate deployment, scaling, backups, and failover on Kubernetes.
+    * Yes: Use [Percona Operator for MySQL](https://docs.percona.com/percona-operator-for-mysql/ps/) (for Percona Server for MySQL) or [Percona Operator for MySQL based on Percona XtraDB Cluster (PXC)](https://docs.percona.com/percona-operator-for-mysql/pxc/) (for a clustered, high-availability setup). Operators automate deployment, scaling, backups, and failover on Kubernetes.
    
-    * No → Not sure? [Learn more about the differences](ps-or-pdps.md) to compare options.
+    * No: Not sure? [Learn more about the differences](ps-or-pdps.md) to compare options.
 
 [Learn more about the differences →](ps-or-pdps.md)
 
@@ -69,7 +67,7 @@ Upgrade your Percona Server for MySQL installation with our comprehensive upgrad
 
 ### :material-information-outline: Planning for MySQL 9.7 LTS? { .title }
 
-Plan your migration to Percona Server for MySQL 9.7 LTS from APT, DNF, or YUM packages.
+Plan your migration to Percona Server for MySQL 9.7 LTS from APT or DNF packages.
 
 See the [MySQL 9.7 technical migration overview](whats-new-mysql-9.md) for breaking changes, compatibility, removed items, defaults, and tuning.
 

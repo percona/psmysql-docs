@@ -147,7 +147,7 @@ In the JSONL format, each event is a single compact JSON object on its own line,
 
 * [Audit Log Filter file format overview](audit-log-filter-formats.md)
 
-* [Audit Log Filter format - XML (new style)](audit-log-filter-new.md)
+* [Audit log filter format: XML](audit-log-filter-new.md)
 
 * [Reading Audit Log Filter files](reading-audit-log-filter-files.md)
 

@@ -2,7 +2,7 @@
 
 Use the Percona repositories to install using YUM.
 
-Quickstart path: Step 1 — Install. Next: [Work with a database](quickstart-database-script.md) (step 2).
+Quickstart path: Step 1 — Install. Next: [Database quickstart script](quickstart-database-script.md) (step 2).
 
 --8<-- "percona-release.md"
 
@@ -163,7 +163,7 @@ sudo mysql_secure_installation
 
 ## Work with a database
 
-[Work with a database:material-arrow-right:](quickstart-database-script.md){.md-button}
+[Database quickstart script:material-arrow-right:](quickstart-database-script.md){.md-button}
 
 ## Additional resources
 

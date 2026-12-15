@@ -1,4 +1,4 @@
-# Use an APT repository to install Percona Server for MySQL {{vers}}
+# Install on Debian and Ubuntu (APT)
 
 Ready-to-use packages are available from the Percona Server for MySQL software repositories and the [Percona downloads :octicons-link-external-16:](https://www.percona.com/downloads/Percona-Server-{{vers}}/) page.
 

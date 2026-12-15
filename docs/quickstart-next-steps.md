@@ -74,6 +74,6 @@ Percona Operator for MySQL and Percona Operator for MySQL based on Percona XtraD
 
 * [Install Percona Server for MySQL on Oracle Linux](quickstart-yum.md)
 
-* [Work with a database](quickstart-database-script.md)
+* [Database quickstart script](quickstart-database-script.md)
 
 * [Clean up your installation](quickstart-cleanup.md)

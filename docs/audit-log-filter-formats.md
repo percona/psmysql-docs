@@ -12,7 +12,7 @@ Set the format with `audit_log_filter.format` at startup. The available formats 
 |---|---|---|
 | [JSONL](audit-log-filter-json.md) | `audit_log_filter.format=JSONL` | Default. One compact JSON object per line inside a wrapping array. See the JSON and JSONL topic. |
 | [JSON](audit-log-filter-json.md) | `audit_log_filter.format=JSON` | One top-level JSON array of events. |
-| [XML (new style)](audit-log-filter-new.md) | `audit_log_filter.format=NEW` | XML layout. |
+| [XML format](audit-log-filter-new.md) | `audit_log_filter.format=NEW` | XML layout. |
 
 By default, JSONL logs are neither compressed nor encrypted.
 
@@ -146,7 +146,7 @@ Batches after that record use `audit_log_filter.read_buffer_size`.
 
 * [Audit Log Filter format - JSON and JSONL](audit-log-filter-json.md)
 
-* [Audit Log Filter format - XML (new style)](audit-log-filter-new.md)
+* [Audit log filter format: XML](audit-log-filter-new.md)
 
 * [Audit log filter functions, options, and variables](audit-log-filter-variables.md) — `audit_log_filter.format` and `audit_log_filter.file`
 

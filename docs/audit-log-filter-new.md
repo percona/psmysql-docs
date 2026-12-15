@@ -1,4 +1,4 @@
-# Audit Log Filter format - XML (new style)
+# Audit log filter format: XML
 
 The NEW XML formatter emits:
 
