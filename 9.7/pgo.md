@@ -1,6 +1,6 @@
 > For the complete documentation index, see [llms.txt](https://docs.percona.com/percona-server/9.7/llms.txt).
 
-# Profile-Guided Optimization (PGO) and non-PGO builds
+# Profile-guided optimization and standard builds
 
 Percona publishes a mixture of Profile-Guided Optimization (PGO) and non-PGO builds. With PGO, the compiler uses profiling data from representative workloads to guide optimization, which can improve throughput and reduce latency for typical database workloads compared with non-PGO builds.
 

@@ -4,7 +4,7 @@
 
 This guide walks you through the most important security and stability steps to take right after installing Percona Server for MySQL. Completing these steps helps protect your server and makes troubleshooting easier.
 
-Quickstart path: After [Install (Ubuntu)](https://docs.percona.com/percona-server/9.7/quickstart-apt.md), [Install (Oracle Linux)](https://docs.percona.com/percona-server/9.7/quickstart-yum.md), or [Docker](https://docs.percona.com/percona-server/9.7/quickstart-docker.md). Next: [Work with a database](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md).
+Quickstart path: After [Install (Ubuntu)](https://docs.percona.com/percona-server/9.7/quickstart-apt.md), [Install (Oracle Linux)](https://docs.percona.com/percona-server/9.7/quickstart-yum.md), or [Docker](https://docs.percona.com/percona-server/9.7/quickstart-docker.md). Next: [Database quickstart script](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md).
 
 | Step                                                                        | What you do                                                                                                |
 | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |

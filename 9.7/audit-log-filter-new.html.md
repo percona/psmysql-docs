@@ -1,6 +1,6 @@
 > For the complete documentation index, see [llms.txt](https://docs.percona.com/percona-server/9.7/llms.txt).
 
-# Audit Log Filter format - XML (new style)
+# Audit log filter format: XML
 
 The NEW XML formatter emits:
 

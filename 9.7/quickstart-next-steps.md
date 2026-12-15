@@ -64,5 +64,5 @@ Percona Operator for MySQL and Percona Operator for MySQL based on Percona XtraD
 - [Run Percona Server for MySQL with Docker](https://docs.percona.com/percona-server/9.7/quickstart-docker.md)
 - [Install Percona Server for MySQL on Ubuntu](https://docs.percona.com/percona-server/9.7/quickstart-apt.md)
 - [Install Percona Server for MySQL on Oracle Linux](https://docs.percona.com/percona-server/9.7/quickstart-yum.md)
-- [Work with a database](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md)
+- [Database quickstart script](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md)
 - [Clean up your installation](https://docs.percona.com/percona-server/9.7/quickstart-cleanup.md)

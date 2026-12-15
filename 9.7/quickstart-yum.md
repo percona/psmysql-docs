@@ -4,7 +4,7 @@
 
 Use the Percona repositories to install using YUM.
 
-Quickstart path: Step 1 — Install. Next: [Work with a database](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md) (step 2).
+Quickstart path: Step 1 — Install. Next: [Database quickstart script](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md) (step 2).
 
 The `percona-release` tool is a command-line utility that simplifies the management and installation of Percona software packages, providing access to the latest versions and ensuring consistency across environments. For more information, refer to the [Percona Software Repositories Documentation](https://docs.percona.com/percona-software-repositories/index.html).
 
@@ -151,7 +151,7 @@ sudo mysql_secure_installation
 
 ## Work with a database
 
-[Work with a database](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md)
+[Database quickstart script](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md)
 
 ## Additional resources
 

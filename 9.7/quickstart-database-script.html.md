@@ -1,6 +1,6 @@
 > For the complete documentation index, see [llms.txt](https://docs.percona.com/percona-server/9.7/llms.txt).
 
-# Work with a database
+# Database quickstart script
 
 Benefits and what to watch out for when creating databases and tables
 

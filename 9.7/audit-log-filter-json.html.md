@@ -145,7 +145,7 @@ In the JSONL format, each event is a single compact JSON object on its own line,
 ## Additional reading
 
 - [Audit Log Filter file format overview](https://docs.percona.com/percona-server/9.7/audit-log-filter-formats.md)
-- [Audit Log Filter format - XML (new style)](https://docs.percona.com/percona-server/9.7/audit-log-filter-new.md)
+- [Audit log filter format: XML](https://docs.percona.com/percona-server/9.7/audit-log-filter-new.md)
 - [Reading Audit Log Filter files](https://docs.percona.com/percona-server/9.7/reading-audit-log-filter-files.md)
 - [Audit log filter functions, options, and variables](https://docs.percona.com/percona-server/9.7/audit-log-filter-variables.md) — `audit_log_read()`, `audit_log_read_bookmark()`, and format options
 - [Audit Log Filter compression and encryption](https://docs.percona.com/percona-server/9.7/audit-log-filter-compression-encryption.md)

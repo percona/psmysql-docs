@@ -6,34 +6,34 @@ Each page below is also available as markdown. For the documentation of all Perc
 
 ## Overview
 
-- [Home](https://docs.percona.com/percona-server/9.7/index.md): Percona Server for MySQL is a freely available, fully compatible, enhanced, and open source drop-in replacement for any MySQL database. It provides superior and optimized performance, greater…
+- [Home](https://docs.percona.com/percona-server/9.7/index.md): Percona Server for MySQL is an open source drop-in replacement for MySQL. It adds performance, scalability, backup, and instrumentation features.
 - [Get help from Percona](https://docs.percona.com/percona-server/9.7/get-help.md): Our documentation is packed with information, but it can’t cover everything you need to know about Percona Server for MySQL. It also won’t cover every scenario you might come across. New to Percona?…
 - [Choose your path: Percona Server for MySQL, Percona Distribution for MySQL, or Percona Operators](https://docs.percona.com/percona-server/9.7/ps-or-pdps.md): When setting up Percona repositories (online locations where installable software packages are stored), you must choose between two primary paths: Percona Server for MySQL (PS) or Percona…
 
 ## Features
 
 - [Adaptive network buffers](https://docs.percona.com/percona-server/9.7/adaptive-network-buffers.md): To find the buffer size of the current connection, use the network_buffer_length status variable. Add SHOW GLOBAL to review the cumulative buffer sizes for all connections. This variable can help to…
-- [Audit Log Filter: Overview](https://docs.percona.com/percona-server/9.7/audit-log-filter-overview.md): The Audit Log Filter component records, audits, and can block matching connections or statements on the configured server.
-- [Audit Log Filter: Install](https://docs.percona.com/percona-server/9.7/install-audit-log-filter.md): Run audit_log_filter_linux_install.sql from the server share directory.
-- [Audit Log Filter: Migrate from audit plugins](https://docs.percona.com/percona-server/9.7/migrate-to-audit-log-filter-component.md): Percona Server for MySQL 9.7 replaces two legacy audit sources with component_audit_log_filter. The legacy sources are the audit_log plugin and the transitional audit_log_filter plugin.
-- [Audit Log Filter: Quickstart](https://docs.percona.com/percona-server/9.7/audit-log-filter-quickstart.md): Use the following steps after you install the Audit Log Filter component and tables. See install the audit log filter when the component is not yet installed.
-- [Audit Log Filter: Log file formats: Overview](https://docs.percona.com/percona-server/9.7/audit-log-filter-formats.md): On each auditable event, the component appends a record to the log. After startup, the first record describes the server and the startup options. Later records cover connections, disconnections…
-- [Audit Log Filter: Log file formats: JSON and JSONL](https://docs.percona.com/percona-server/9.7/audit-log-filter-json.md): JSON and JSONL emit the same key-value pairs per event. Required keys appear in every record. Optional keys depend on event type and settings. Key order is not guaranteed, and long values may be…
-- [Audit Log Filter: Log file formats: XML (new style)](https://docs.percona.com/percona-server/9.7/audit-log-filter-new.md): The NEW XML formatter emits:
-- [Audit Log Filter: Define filters: Write filter definitions](https://docs.percona.com/percona-server/9.7/write-filter-definitions.md): Audit log filters are JSON documents you pass to audit_log_filter_set_filter().
-- [Audit Log Filter: Define filters: Block statements](https://docs.percona.com/percona-server/9.7/block-statements-with-audit-filter.md): The Audit Log Filter does more than observe events. An abort item inside an event block prevents matching statements from executing. Blocked statements are still logged, and the client sees:
-- [Audit Log Filter: Define filters: Redact log fields](https://docs.percona.com/percona-server/9.7/redact-audit-log-fields.md): Audit events that carry SQL statement text can leak sensitive values into the audit log. Examples include credentials, personal data, and secret literals. The Audit Log Filter can rewrite that text…
-- [Audit Log Filter: Define filters: Definition fields reference](https://docs.percona.com/percona-server/9.7/audit-log-filter-definition-fields.md): Canonical class, event, and field names for audit_log_filter_set_filter() validation. The names align with the Percona Server source filter_definition_fields.md.
-- [Audit Log Filter: Operate: Security](https://docs.percona.com/percona-server/9.7/audit-log-filter-security.md): The Audit Log Filter component writes audit files. Restrict the log directory to trusted operators and ensure that the server can write to the directory.
-- [Audit Log Filter: Operate: Compression and encryption](https://docs.percona.com/percona-server/9.7/audit-log-filter-compression-encryption.md): Enable compression for any format with audit_log_filter.compression at server startup.
-- [Audit Log Filter: Operate: Read log files](https://docs.percona.com/percona-server/9.7/reading-audit-log-filter-files.md): Audit Log Filter exposes a SQL API to read audit files in JSON or JSONL only. Layout and the JSONL option appear in Audit Log Filter format - JSON and JSONL and Audit Log Filter file format overview.
-- [Audit Log Filter: Operate: Filter existing log files](https://docs.percona.com/percona-server/9.7/filter-audit-log-filter-files.md): Rule-based filtering includes or excludes events by these attributes:
-- [Audit Log Filter: Operate: Manage log files](https://docs.percona.com/percona-server/9.7/manage-audit-log-filter.md): Audit log files can fill disks and grow without bound unless you cap them.
-- [Audit Log Filter: Operate: Log file naming](https://docs.percona.com/percona-server/9.7/audit-log-filter-naming.md): An audit log path has:
-- [Audit Log Filter: Reference: Functions, options, variables](https://docs.percona.com/percona-server/9.7/audit-log-filter-variables.md): Reference for audit log filter functions and options / variables.
-- [Audit Log Filter: Reference: Restrictions](https://docs.percona.com/percona-server/9.7/audit-log-filter-restrictions.md): Replicate the filter tables and run audit_log_filter_flush() on the replica so replicated rows take effect in the component.
-- [Audit Log Filter: Disable](https://docs.percona.com/percona-server/9.7/disable-audit-log-filter.md): The audit_log_filter.disable system variable turns audit logging on or off for all connections.
-- [Audit Log Filter: Uninstall](https://docs.percona.com/percona-server/9.7/uninstall-audit-log-filter.md): To remove the Audit Log Filter component from the server, run the following statement:
+- [Audit log filter: Overview](https://docs.percona.com/percona-server/9.7/audit-log-filter-overview.md): The Audit Log Filter component records, audits, and can block matching connections or statements on the configured server.
+- [Audit log filter: Install](https://docs.percona.com/percona-server/9.7/install-audit-log-filter.md): Run audit_log_filter_linux_install.sql from the server share directory.
+- [Audit log filter: Migrate from audit plugins](https://docs.percona.com/percona-server/9.7/migrate-to-audit-log-filter-component.md): Percona Server for MySQL 9.7 replaces two legacy audit sources with component_audit_log_filter. The legacy sources are the audit_log plugin and the transitional audit_log_filter plugin.
+- [Audit log filter: Quickstart](https://docs.percona.com/percona-server/9.7/audit-log-filter-quickstart.md): Use the following steps after you install the Audit Log Filter component and tables. See install the audit log filter when the component is not yet installed.
+- [Audit log filter: Log file formats: Overview](https://docs.percona.com/percona-server/9.7/audit-log-filter-formats.md): On each auditable event, the component appends a record to the log. After startup, the first record describes the server and the startup options. Later records cover connections, disconnections…
+- [Audit log filter: Log file formats: JSON and JSONL](https://docs.percona.com/percona-server/9.7/audit-log-filter-json.md): JSON and JSONL emit the same key-value pairs per event. Required keys appear in every record. Optional keys depend on event type and settings. Key order is not guaranteed, and long values may be…
+- [Audit log filter: Log file formats: XML format](https://docs.percona.com/percona-server/9.7/audit-log-filter-new.md): The NEW XML formatter emits:
+- [Audit log filter: Define filters: Write filter definitions](https://docs.percona.com/percona-server/9.7/write-filter-definitions.md): Audit log filters are JSON documents you pass to audit_log_filter_set_filter().
+- [Audit log filter: Define filters: Block statements](https://docs.percona.com/percona-server/9.7/block-statements-with-audit-filter.md): The Audit Log Filter does more than observe events. An abort item inside an event block prevents matching statements from executing. Blocked statements are still logged, and the client sees:
+- [Audit log filter: Define filters: Redact log fields](https://docs.percona.com/percona-server/9.7/redact-audit-log-fields.md): Audit events that carry SQL statement text can leak sensitive values into the audit log. Examples include credentials, personal data, and secret literals. The Audit Log Filter can rewrite that text…
+- [Audit log filter: Define filters: Definition fields reference](https://docs.percona.com/percona-server/9.7/audit-log-filter-definition-fields.md): Canonical class, event, and field names for audit_log_filter_set_filter() validation. The names align with the Percona Server source filter_definition_fields.md.
+- [Audit log filter: Operate: Security](https://docs.percona.com/percona-server/9.7/audit-log-filter-security.md): The Audit Log Filter component writes audit files. Restrict the log directory to trusted operators and ensure that the server can write to the directory.
+- [Audit log filter: Operate: Compression and encryption](https://docs.percona.com/percona-server/9.7/audit-log-filter-compression-encryption.md): Enable compression for any format with audit_log_filter.compression at server startup.
+- [Audit log filter: Operate: Read log files](https://docs.percona.com/percona-server/9.7/reading-audit-log-filter-files.md): Audit Log Filter exposes a SQL API to read audit files in JSON or JSONL only. Layout and the JSONL option appear in Audit Log Filter format - JSON and JSONL and Audit Log Filter file format overview.
+- [Audit log filter: Operate: Filter existing log files](https://docs.percona.com/percona-server/9.7/filter-audit-log-filter-files.md): Rule-based filtering includes or excludes events by these attributes:
+- [Audit log filter: Operate: Manage log files](https://docs.percona.com/percona-server/9.7/manage-audit-log-filter.md): Audit log files can fill disks and grow without bound unless you cap them.
+- [Audit log filter: Operate: Log file naming](https://docs.percona.com/percona-server/9.7/audit-log-filter-naming.md): An audit log path has:
+- [Audit log filter: Reference: Functions, options, variables](https://docs.percona.com/percona-server/9.7/audit-log-filter-variables.md): Reference for audit log filter functions and options / variables.
+- [Audit log filter: Reference: Restrictions](https://docs.percona.com/percona-server/9.7/audit-log-filter-restrictions.md): Replicate the filter tables and run audit_log_filter_flush() on the replica so replicated rows take effect in the component.
+- [Audit log filter: Disable](https://docs.percona.com/percona-server/9.7/disable-audit-log-filter.md): The audit_log_filter.disable system variable turns audit logging on or off for all connections.
+- [Audit log filter: Uninstall](https://docs.percona.com/percona-server/9.7/uninstall-audit-log-filter.md): To remove the Audit Log Filter component from the server, run the following statement:
 - [Managing binary log disk space](https://docs.percona.com/percona-server/9.7/binlog-space.md): Controlling binary log disk usage can be difficult because binary log sizes vary. The database writes each transaction in full to a single binary log file and cannot split a write across multiple…
 - [Extended SELECT INTO OUTFILE/DUMPFILE](https://docs.percona.com/percona-server/9.7/extended-select-into-outfile.md): Percona Server for MySQL extends the SELECT INTO... OUTFILE and SELECT INTO DUMPFILE commands to add support for UNIX sockets and named pipes. Before this was implemented the database would return an…
 - [Expanded fast index creation](https://docs.percona.com/percona-server/9.7/innodb-expanded-fast-index-creation.md): Percona has implemented several changes related to MySQL’s fast index creation feature. Fast index creation was implemented in MySQL as a way to speed up the process of adding or dropping indexes on…
@@ -64,34 +64,35 @@ Each page below is also available as markdown. For the documentation of all Perc
 ## Quickstart
 
 - [Quickstart - Overview](https://docs.percona.com/percona-server/9.7/quickstart-overview.md): Percona Server for MySQL is a freely available, fully compatible, enhanced, and open source drop-in replacement for any MySQL database and provides enterprise-grade features in security…
-- [Quickstart - Run and create database (containers)](https://docs.percona.com/percona-server/9.7/quickstart-docker.md): Quickstart path: Step 1 — Install. Next: Work with a database (step 2).
+- [Quickstart - Run and create database (containers)](https://docs.percona.com/percona-server/9.7/quickstart-docker.md): Quickstart path: Step 1 — Install. Next: Database quickstart script (step 2).
 - [Quickstart - Install and create database (Ubuntu)](https://docs.percona.com/percona-server/9.7/quickstart-apt.md): Use the Percona repositories to install Percona Server for MySQL with APT.
 - [Quickstart - Install and create database (Oracle Linux)](https://docs.percona.com/percona-server/9.7/quickstart-yum.md): Use the Percona repositories to install using YUM.
-- [Quickstart - Work with a database](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md): Creating a database and table provides the following benefits:
+- [Quickstart - First five minutes (security and stability)](https://docs.percona.com/percona-server/9.7/first-five-minutes.md): This guide walks you through the most important security and stability steps to take right after installing Percona Server for MySQL. Completing these steps helps protect your server and makes…
+- [Quickstart - Database quickstart script](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md): Creating a database and table provides the following benefits:
 - [Quickstart - Clean up your installation](https://docs.percona.com/percona-server/9.7/quickstart-cleanup.md): Clean up is optional. If you want to remove Percona Server for MySQL and clean up your system, follow the steps below for your installation method.
 - [Quickstart - Next steps](https://docs.percona.com/percona-server/9.7/quickstart-next-steps.md): You have the basics. To go further with Percona Server for MySQL, consider:
 
 ## Install
 
 - [Install Percona Server for MySQL from repositories](https://docs.percona.com/percona-server/9.7/installation.md): Before installing, read the Percona Server for MySQL 9.7 Release notes.
-- [Profile-Guided Optimization (PGO) and non-PGO builds](https://docs.percona.com/percona-server/9.7/pgo.md): Percona publishes a mixture of Profile-Guided Optimization (PGO) and non-PGO builds. With PGO, the compiler uses profiling data from representative workloads to guide optimization, which can improve…
-- [Percona Software Download instructions](https://docs.percona.com/percona-server/9.7/download-instructions.md): Do the following steps to select the software:
-- [Use APT: Use APT repositories](https://docs.percona.com/percona-server/9.7/apt-repo.md): Ready-to-use packages are available from the Percona Server for MySQL software repositories and the Percona downloads page.
-- [Use APT: DEB package list](https://docs.percona.com/percona-server/9.7/apt-files.md)
-- [Build APT packages](https://docs.percona.com/percona-server/9.7/build-apt-packages.md): If you wish to build your own Debian/Ubuntu (dpkg) packages of Percona Server for MySQL, you first need to start with a source tarball, either from the Percona website or by generating your own by…
-- [Use APT: Downloaded DEB packages](https://docs.percona.com/percona-server/9.7/apt-download-deb.md): Download the packages from Percona Product Downloads. If needed, Instructions for the Percona Product Download are available.
-- [Use APT: Apt pinning](https://docs.percona.com/percona-server/9.7/apt-pinning.md): Pinning allows you to stay on a release and get packages from a different version. In some cases, you can pin selected packages and avoid accidentally upgrading all the packages.
-- [Use APT: Run Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/apt-run.md): Percona Server for MySQL stores the data files in /var/lib/mysql/ by default. You can find the configuration file that is used to manage Percona Server for MySQL in /etc/mysql/my.cnf.
-- [Use APT: Uninstall](https://docs.percona.com/percona-server/9.7/apt-uninstall-server.md): To uninstall Percona Server for MySQL you’ll need to remove all the installed packages. Removing packages with apt remove does not remove the configuration and data files. Removing the packages with…
-- [Use DNF: Install using DNF](https://docs.percona.com/percona-server/9.7/yum-repo.md): For Docker containers, see Running Percona Server for MySQL in a Docker Container.
-- [Use DNF: RPM package list](https://docs.percona.com/percona-server/9.7/yum-files.md)
-- [Use DNF: Downloaded RPM packages](https://docs.percona.com/percona-server/9.7/yum-download-rpm.md): Download the packages from Percona Product Downloads. If needed, Instructions for the Percona Product Download are available.
-- [Use DNF: Run Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/yum-run.md): Percona Server for MySQL stores the data files in /var/lib/mysql/ by default. The configuration file used to manage Percona Server for MySQL is the /etc/my.cnf.
-- [Use DNF: Uninstall](https://docs.percona.com/percona-server/9.7/yum-uninstall.md): To completely uninstall Percona Server for MySQL, remove all the installed packages and data files.
+- [Profile-guided optimization and standard builds](https://docs.percona.com/percona-server/9.7/pgo.md): Percona publishes a mixture of Profile-Guided Optimization (PGO) and non-PGO builds. With PGO, the compiler uses profiling data from representative workloads to guide optimization, which can improve…
+- [Before you start](https://docs.percona.com/percona-server/9.7/download-instructions.md): Do the following steps to select the software:
+- [Install on Debian and Ubuntu (APT): Use APT repositories](https://docs.percona.com/percona-server/9.7/apt-repo.md): Ready-to-use packages are available from the Percona Server for MySQL software repositories and the Percona downloads page.
+- [Install on Debian and Ubuntu (APT): DEB package list](https://docs.percona.com/percona-server/9.7/apt-files.md)
+- [Install on Debian and Ubuntu (APT): Downloaded DEB packages](https://docs.percona.com/percona-server/9.7/apt-download-deb.md): Download the packages from Percona Product Downloads. If needed, Instructions for the Percona Product Download are available.
+- [Install on Debian and Ubuntu (APT): Apt pinning](https://docs.percona.com/percona-server/9.7/apt-pinning.md): Pinning allows you to stay on a release and get packages from a different version. In some cases, you can pin selected packages and avoid accidentally upgrading all the packages.
+- [Install on Debian and Ubuntu (APT): Run Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/apt-run.md): Percona Server for MySQL stores the data files in /var/lib/mysql/ by default. You can find the configuration file that is used to manage Percona Server for MySQL in /etc/mysql/my.cnf.
+- [Install on Debian and Ubuntu (APT): Uninstall](https://docs.percona.com/percona-server/9.7/apt-uninstall-server.md): To uninstall Percona Server for MySQL you’ll need to remove all the installed packages. Removing packages with apt remove does not remove the configuration and data files. Removing the packages with…
+- [Install on RHEL-compatible systems (DNF): Install using DNF](https://docs.percona.com/percona-server/9.7/yum-repo.md): For Docker containers, see Running Percona Server for MySQL in a Docker Container.
+- [Install on RHEL-compatible systems (DNF): RPM package list](https://docs.percona.com/percona-server/9.7/yum-files.md)
+- [Install on RHEL-compatible systems (DNF): Downloaded RPM packages](https://docs.percona.com/percona-server/9.7/yum-download-rpm.md): Download the packages from Percona Product Downloads. If needed, Instructions for the Percona Product Download are available.
+- [Install on RHEL-compatible systems (DNF): Run Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/yum-run.md): Percona Server for MySQL stores the data files in /var/lib/mysql/ by default. The configuration file used to manage Percona Server for MySQL is the /etc/my.cnf.
+- [Install on RHEL-compatible systems (DNF): Uninstall](https://docs.percona.com/percona-server/9.7/yum-uninstall.md): To completely uninstall Percona Server for MySQL, remove all the installed packages and data files.
 - [Use binary tarballs: Install with binary tarballs](https://docs.percona.com/percona-server/9.7/binary-tarball-install.md): A binary tarball contains a group of files, including the source code, bundled together into one file using the tar command and compressed using gzip.
 - [Use binary tarballs: Binary tarballs available](https://docs.percona.com/percona-server/9.7/binary-tarball-names.md): For later of Percona Server for MySQL, the tar files are organized by the glibc2 version. You can find this version on your operating system with the following command:
 - [Install Percona Server for MySQL from a source tarball](https://docs.percona.com/percona-server/9.7/source-tarball.md): Fetch and extract the source tarball. For example:
 - [Compile Percona Server for MySQL from source](https://docs.percona.com/percona-server/9.7/compile-percona-server.md): The following instructions install Percona Server for MySQL 9.7.
+- [Build APT packages](https://docs.percona.com/percona-server/9.7/build-apt-packages.md): If you wish to build your own Debian/Ubuntu (dpkg) packages of Percona Server for MySQL, you first need to start with a source tarball, either from the Percona website or by generating your own by…
 - [Docker: Install using Docker](https://docs.percona.com/percona-server/9.7/docker.md): Percona Server for MySQL has an official Docker image hosted on Docker Hub. Download a specific version by adding the Docker tag filter for the 9.7 versions.
 - [Docker environment variables](https://docs.percona.com/percona-server/9.7/docker-config.md): When running a Docker container with Percona Server, you can adjust the configuration of the instance Add one or more environment variables to the docker run command.
 - [Use Docker Compose and named volumes](https://docs.percona.com/percona-server/9.7/docker-compose.md): Docker Compose simplifies managing containerized services. This guide shows how to run Percona Server for MySQL 9.7 with persistent storage for data, logs, and backups using named Docker volumes.
@@ -99,19 +100,18 @@ Each page below is also available as markdown. For the documentation of all Perc
 ## Upgrade
 
 - [Upgrade from 8.4 to 9.7 overview](https://docs.percona.com/percona-server/9.7/upgrade.md): Topic type: Concept
+- [Percona Toolkit changes in 9.7](https://docs.percona.com/percona-server/9.7/percona-toolkit-9.7-updates.md): Percona Toolkit is updated to support MySQL 9.7. The updates address terminology, deprecations, and authentication improvements. If your automation or runbooks use these tools, plan toolkit updates…
+- [MySQL 9.x series](https://docs.percona.com/percona-server/9.7/whats-new-mysql-9.md): MySQL 9 minor releases remove legacy plugins and change defaults for security and replication. Database administrators must align accounts, configuration files, and replication topology before they…
 - [Upgrade checklist for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-checklist-9.7.md)
-- [MySQL 9.7 technical migration overview](https://docs.percona.com/percona-server/9.7/whats-new-mysql-9.md): MySQL 9 minor releases remove legacy plugins and change defaults for security and replication. Database administrators must align accounts, configuration files, and replication topology before they…
-- [Percona Toolkit updates for 9.7](https://docs.percona.com/percona-server/9.7/percona-toolkit-9.7-updates.md): Percona Toolkit is updated to support MySQL 9.7. The updates address terminology, deprecations, and authentication improvements. If your automation or runbooks use these tools, plan toolkit updates…
-- [MySQL upgrade paths and supported methods](https://docs.percona.com/percona-server/9.7/mysql-upgrade-paths.md): Percona Server for MySQL follows the upstream MySQL Long-Term Support (LTS) release cadence. Choose a supported upgrade path based on the source version, the target version, and the release model in…
 - [Upgrade strategies](https://docs.percona.com/percona-server/9.7/upgrade-strategies.md): Topic type: Concept
+- [MySQL upgrade paths and supported methods](https://docs.percona.com/percona-server/9.7/mysql-upgrade-paths.md): Percona Server for MySQL follows the upstream MySQL Long-Term Support (LTS) release cadence. Choose a supported upgrade path based on the source version, the target version, and the release model in…
 - [Upgrade procedures for 9.7](https://docs.percona.com/percona-server/9.7/upgrade-procedures.md)
 - [Upgrade from plugins to components](https://docs.percona.com/percona-server/9.7/upgrade-components.md)
-- [Roll back](https://docs.percona.com/percona-server/9.7/downgrade.md)
-- [Migrate to MySQL Community Edition](https://docs.percona.com/percona-server/9.7/migration-from-ps-ce.md)
+- [Downgrade Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/downgrade.md)
+- [Migrating to MySQL Community Edition](https://docs.percona.com/percona-server/9.7/migration-from-ps-ce.md)
 
-## Post-Installation
+## Post-installation
 
-- [First five minutes](https://docs.percona.com/percona-server/9.7/first-five-minutes.md): This guide walks you through the most important security and stability steps to take right after installing Percona Server for MySQL. Completing these steps helps protect your server and makes…
 - [Sanity check: First five minutes](https://docs.percona.com/percona-server/9.7/sanity-check.md): This guide helps you verify that the First five minutes security and stability steps have been applied correctly. Run these checks after completing the First five minutes, or on an existing server to…
 - [Post-installation](https://docs.percona.com/percona-server/9.7/post-installation.md): Depending on the type of installation, you may need to do the following tasks:
 
@@ -138,10 +138,7 @@ Each page below is also available as markdown. For the documentation of all Perc
 - [Variables in stored procedures, functions, and triggers](https://docs.percona.com/percona-server/9.7/stored-procedure-variables.md): To add a variable in MySQL, you use the DECLARE keyword within the context of a stored program, such as a stored procedure, function, or trigger. The DECLARE keyword is used to define a new variable…
 - [Triggers](https://docs.percona.com/percona-server/9.7/triggers.md): A trigger is a database object that automatically performs a specified action in response to certain events on a table or view.
 - [Troubleshoot SQL code](https://docs.percona.com/percona-server/9.7/troubleshooting-sql.md)
-- [Isolation levels](https://docs.percona.com/percona-server/9.7/isolation-levels.md): In databases, isolation levels define how transactions interact with each other and the data they access. They determine the level of concurrency and consistency in a multi-user database environment.
-- [Transaction management](https://docs.percona.com/percona-server/9.7/transaction-mgmt.md): A database transaction is a unit of work performed within a database management system (DBMS) that must be executed atomically and consistently. A transaction represents a series of operations (such…
-- [Views](https://docs.percona.com/percona-server/9.7/views.md): A view is a virtual table generated from a SQL query. It allows users to simplify complex queries, hide sensitive data, and provide a customized view of the database without altering the underlying…
-- [JSON in Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/json-overview.md): JSON stands for JavaScript Object Notation. It is a lightweight data-interchange format that is easy for humans to read and write. It is also easy for machines to parse and generate. Percona Server…
+- [JSON](https://docs.percona.com/percona-server/9.7/json-overview.md): JSON stands for JavaScript Object Notation. It is a lightweight data-interchange format that is easy for humans to read and write. It is also easy for machines to parse and generate. Percona Server…
 
 ## Manage
 
@@ -176,9 +173,9 @@ Each page below is also available as markdown. For the documentation of all Perc
 - [Get started with OpenID Connect authentication](https://docs.percona.com/percona-server/9.7/quickstart-openid-connect.md): The following steps configure OpenID Connect (OIDC) authentication against a Keycloak realm. Allow about 20 minutes.
 - [Encryption functions](https://docs.percona.com/percona-server/9.7/encryption-functions.md): Percona Server for MySQL adds encryption functions and variables to manage the encryption range. The functions may take an algorithm argument. Encryption converts plaintext into ciphertext using a…
 - [UUID_VX component](https://docs.percona.com/percona-server/9.7/uuid-versions.md): A Universally Unique Identifier (UUID) is a 128-bit number used to identify information uniquely in computer systems. It is often represented as a 32-character hexadecimal string divided into five…
-- [Data at Rest Encryption](https://docs.percona.com/percona-server/9.7/data-at-rest-encryption.md): Data security is a concern for institutions and organizations. Transparent Data Encryption (TDE) or Data at Rest Encryption encrypts data files. Data at rest is any data that is not accessed or…
+- [Data at rest encryption](https://docs.percona.com/percona-server/9.7/data-at-rest-encryption.md): Data security is a concern for institutions and organizations. Transparent Data Encryption (TDE) or Data at Rest Encryption encrypts data files. Data at rest is any data that is not accessed or…
 - [Keyring components overview](https://docs.percona.com/percona-server/9.7/keyring-components-plugins-overview.md): Percona Server supports a keyring that enables internal server components to store sensitive information securely for later retrieval.
-- [Get Started with component keyring](https://docs.percona.com/percona-server/9.7/quickstart-component-keyring.md): Enable the component keyring (component_keyring_file) in Percona Server 9.7 for encryption at rest. In MySQL 8.4 and later, the supported path is the component keyring, not legacy keyring plugins.
+- [Get started with component keyring](https://docs.percona.com/percona-server/9.7/quickstart-component-keyring.md): Enable the component keyring (component_keyring_file) in Percona Server 9.7 for encryption at rest. In MySQL 8.4 and later, the supported path is the component keyring, not legacy keyring plugins.
 - [Use the keyring file component](https://docs.percona.com/percona-server/9.7/use-keyring-file.md): The component_keyring_file component stores encryption keys in a local file on the server filesystem. Percona Server for MySQL uses this component for data at rest encryption, including InnoDB…
 - [Use the Percona encrypted keyring file component](https://docs.percona.com/percona-server/9.7/use-percona-keyring-encrypted-file.md): The component_percona_keyring_encrypted_file component stores encryption keys in a password-protected file on the server filesystem. The component is part of Percona Server for MySQL. After you load…
 - [Use the keyring vault component](https://docs.percona.com/percona-server/9.7/use-keyring-vault-component.md): The keyring_vault component connects Percona Server to a HashiCorp Vault server. The component stores and retrieves the encryption keys that protect data at rest.
@@ -210,7 +207,7 @@ Each page below is also available as markdown. For the documentation of all Perc
 - [Binary logs and replication improvements](https://docs.percona.com/percona-server/9.7/binlogging-replication-improvements.md): Due to continuous development, Percona Server for MySQL has incorporated a number of improvements related to replication and binary log handling. These improvements result in replication-specific…
 - [Manage group replication flow control](https://docs.percona.com/percona-server/9.7/group-replication-flow-control.md): In replication, flow control does not prevent a member from falling behind the cluster. Flow control indicates to the cluster to try to reduce the applier queue. The cluster tries to reduce the…
 - [Group replication system variables](https://docs.percona.com/percona-server/9.7/group-replication-system-variables.md): The variable is in tech preview mode.
-- [Encrypt binary log files and relay log files](https://docs.percona.com/percona-server/9.7/encrypt-binary-relay-log-files.md): Encrypt the binary log files and the relay log files to protect them from unauthorized viewing. The encryption uses the Advanced Encryption Standard (AES) symmetric block cipher algorithm. Instead of…
+- [Replication security](https://docs.percona.com/percona-server/9.7/encrypt-binary-relay-log-files.md): Encrypt the binary log files and the relay log files to protect them from unauthorized viewing. The encryption uses the Advanced Encryption Standard (AES) symmetric block cipher algorithm. Instead of…
 
 ## Monitor
 
@@ -239,6 +236,7 @@ Each page below is also available as markdown. For the documentation of all Perc
 - [Thread based profiling](https://docs.percona.com/percona-server/9.7/thread-based-profiling.md): Percona Server for MySQL now uses thread based profiling by default, instead of process based profiling. This was implemented because with process based profiling, threads on the server, other than…
 - [Stack trace](https://docs.percona.com/percona-server/9.7/stacktrace.md): Developers use the stack trace in the debug process, either an interactive investigation or during the post-mortem. No configuration is required to generate a stack trace.
 - [Libcoredumper](https://docs.percona.com/percona-server/9.7/libcoredumper.md): A core dump file is the documented moment of a computer when either the computer or an application exits. Developers examine the dump as one of the tasks when searching for the cause of a failure.
+- [Frequently asked questions](https://docs.percona.com/percona-server/9.7/faq.md): A: We don’t know the details of your support contract.
 
 ## Storage engines
 
@@ -276,28 +274,32 @@ Each page below is also available as markdown. For the documentation of all Perc
 - [Feature comparison](https://docs.percona.com/percona-server/9.7/feature-comparison.md): Percona Server for MySQL is a free, fully compatible, enhanced, and open source drop-in replacement for any MySQL database. It provides superior performance, scalability, and instrumentation.
 - [Understand version numbers](https://docs.percona.com/percona-server/9.7/server-version-numbers.md): A version number identifies the innovation product release. The product contains the latest features, improvements, and bug fixes at the time of that release.
 - [Development of Percona Server for MySQL](https://docs.percona.com/percona-server/9.7/development.md): Percona Server for MySQL is an open source project to produce a distribution of the MySQL Server with improved performance, scalability and diagnostics.
+- [Index of INFORMATION_SCHEMA tables](https://docs.percona.com/percona-server/9.7/index-info-schema-tables.md): This is a list of the INFORMATION_SCHEMA TABLES that exist in Percona Server for MySQL with XtraDB. The entry for each table points to the page in the documentation where it’s described.
+- [Glossary](https://docs.percona.com/percona-server/9.7/glossary.md): Set of properties that guarantee database transactions are processed reliably.
+- [Topic index](https://docs.percona.com/percona-server/9.7/index-contents.md)
+
+## About
+
 - [Telemetry and data collection](https://docs.percona.com/percona-server/9.7/telemetry.md): Percona Server for MySQL includes two telemetry systems. Each system is optional.
 - [Trademark policy](https://docs.percona.com/percona-server/9.7/trademark-policy.md): This Trademark Policy is to ensure that users of Percona-branded products or services know that what they receive has really been developed, approved, tested, and maintained by Percona. Trademarks…
-- [Index of INFORMATION_SCHEMA tables](https://docs.percona.com/percona-server/9.7/index-info-schema-tables.md): This is a list of the INFORMATION_SCHEMA TABLES that exist in Percona Server for MySQL with XtraDB. The entry for each table points to the page in the documentation where it’s described.
-- [Frequently asked questions](https://docs.percona.com/percona-server/9.7/faq.md): A: We don’t know the details of your support contract.
 - [Copyright and licensing information](https://docs.percona.com/percona-server/9.7/copyright-and-licensing-information.md): Percona Server for MySQL documentation is (C)2009-2026 Percona LLC and/or its affiliates and is distributed under the Creative Commons Attribution 4.0 International License.
-- [Glossary](https://docs.percona.com/percona-server/9.7/glossary.md): Set of properties that guarantee database transactions are processed reliably.
 - [How we use artificial intelligence](https://docs.percona.com/percona-server/9.7/ai-docs.md): The technical writer oversees the integration of AI-driven tools and platforms into the documentation workflow, ensuring that AI-generated text meets the standards for clarity, coherence, and…
 
 ## Optional
 
 - [Release notes: Release notes index](https://docs.percona.com/percona-server/9.7/release-notes/release-notes-index.md): This document indexes the release notes for every version of Percona Server for MySQL 9.7. For information about changes in a different major version of Percona Server for MySQL, see the release…
-- [Percona Server for MySQL 9.7.4-4 (2026-12-07)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.4-4.md)
 - [Percona Server for MySQL 9.7.2-3 (2026-11-12)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.2-3.md)
 - [Percona Server for MySQL 9.7.2-2 (2026-09-28)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.2-2.md)
 - [Percona Server for MySQL 9.7.1-1 (2026-08-05)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.1-1.md)
 - [Extended SET VAR optimizer hint](https://docs.percona.com/percona-server/9.7/extended-set-var.md): Percona Server for MySQL extends the SET_VAR introduced in MySQL 9.7 effectively replacing the SET STATEMENT... FOR statement. SET_VAR is an optimizer hint that can be applied to session variables.
-- [Index](https://docs.percona.com/percona-server/9.7/index-contents.md)
-- [Alphabetical documentation index](https://docs.percona.com/percona-server/9.7/index-keywords.md): The following sections list documentation pages and keyword references for each letter.
+- [Isolation levels](https://docs.percona.com/percona-server/9.7/isolation-levels.md): In databases, isolation levels define how transactions interact with each other and the data they access. They determine the level of concurrency and consistency in a multi-user database environment.
 - [Legal Notice](https://docs.percona.com/percona-server/9.7/legal-notice.md): You are interacting with an AI-powered chatbot that provides automated responses for general information about our IT services and software. Responses may be inaccurate or incomplete and do not…
 - [Suppress warning messages](https://docs.percona.com/percona-server/9.7/log-warnings-suppress.md): This feature is intended to provide a general mechanism (using log_warnings_silence) to disable certain warning messages to the log file. Currently, it is only implemented for disabling message #1592…
 - [MyRocks column families](https://docs.percona.com/percona-server/9.7/myrocks-column-families.md): MyRocks stores all data in a single server instance as a collection of key-value pairs within the log structured merge tree data structure. This is a flat data structure that requires that keys be…
 - [Performance Schema MyRocks changes](https://docs.percona.com/percona-server/9.7/performance-schema-myrocks-changes.md): RocksDB WAL file information can be seen in the performance_schema.log_status table in the STORAGE ENGINE column.
 - [Search results](https://docs.percona.com/percona-server/9.7/search-results.md)
 - [Thread states for DROP TABLE operations](https://docs.percona.com/percona-server/9.7/thread-states.md): Percona Server for MySQL 9.7.2-2 adds two performance schema stages for DROP TABLE operations. The stages mark the start and the end of a table drop. Use the stages to check whether a session…
+- [Transaction management](https://docs.percona.com/percona-server/9.7/transaction-mgmt.md): A database transaction is a unit of work performed within a database management system (DBMS) that must be executed atomically and consistently. A transaction represents a series of operations (such…
+- [Views](https://docs.percona.com/percona-server/9.7/views.md): A view is a virtual table generated from a SQL query. It allows users to simplify complex queries, hide sensitive data, and provide a customized view of the database without altering the underlying…
+- [Percona Server for MySQL 9.7.4-4 (2026-12-07)](https://docs.percona.com/percona-server/9.7/release-notes/9.7.4-4.md)
 

@@ -1,6 +1,6 @@
 > For the complete documentation index, see [llms.txt](https://docs.percona.com/percona-server/9.7/llms.txt).
 
-# Use an APT repository to install Percona Server for MySQL 9.7
+# Install on Debian and Ubuntu (APT)
 
 Ready-to-use packages are available from the Percona Server for MySQL software repositories and the [Percona downloads](https://www.percona.com/downloads/Percona-Server-9.7/) page.
 

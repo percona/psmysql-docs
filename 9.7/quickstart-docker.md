@@ -2,7 +2,7 @@
 
 # Quickstart - Run Percona Server for MySQL container images with Docker
 
-**Quickstart path:** Step 1 — Install. Next: [Work with a database](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md) (step 2).
+**Quickstart path:** Step 1 — Install. Next: [Database quickstart script](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md) (step 2).
 
 ## Prerequisites
 
@@ -152,7 +152,7 @@ Remember, responsible container management and robust security practices are cru
 
 ## Work with a database
 
-[Work with a database](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md)
+[Database quickstart script](https://docs.percona.com/percona-server/9.7/quickstart-database-script.md)
 
 ## Additional resources
 
