@@ -384,7 +384,7 @@ Keep the following points in mind when you read the values:
 
 * Triggers and stored functions: the calling statement reports the temporary tables that triggers and stored functions create.
 
-In the previous example, the query created two temporary tables, and one table moved to disk. The server allocated 4,194,304 bytes on disk and 1,064,960 bytes in memory. The memory part includes 1,048,576 bytes for the table that stayed in memory. The memory part also includes 16,384 bytes that the other table used before the move to disk. For this reason, do not divide the memory part by `Tmp_tables - Tmp_disk_tables` to get an average table size.
+In the previous example, the query created two temporary tables, and one table moved to disk. The server allocated 4,194,304 bytes on disk and 1,064,960 bytes in memory. The memory part includes 1,048,576 bytes for the table that stayed in memory. The memory part also includes 16,384 bytes that the other table used before the move to disk.
 
 !!! note "Limitations"
 
