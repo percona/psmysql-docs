@@ -115,29 +115,29 @@ The OS/ARCH refers to the combination of the operating system (OS) and architect
 
 Select the desired tag and verify the OS/ARCH (linux/arm64/v8). Add that tag to the `docker run` command. If you do not add a tag, Docker uses `latest` as the default tag and assumes you are in the AMD64 architecture.
 
-For example, to download `8.0.35` in `linux/arm64/v8`, add the `8.0.35-aarch64` tag. The `aarch64` section defines the architecture as ARM64. Run the following command:
+For example, to download `8.0.46-37` in `linux/arm64/v8`, add the `8.0.46-37-arm64` tag. The `arm64` suffix defines the architecture as ARM64. Run the following command:
 
 ```{.bash data-prompt="$"}
 $ docker run -d \
   --name ps \
   -e MYSQL_ROOT_PASSWORD=root \
-  percona/percona-server:8.0.35-aarch64
+  percona/percona-server:8.0.46-37-arm64
 ```
 
 ??? example "Expected output"
 
     ```{.text .no-copy}
-    Unable to find image 'percona/percona-server:8.0.35-aarch64' locally
-    8.0.35-aarch64: Pulling from percona/percona-server
+    Unable to find image 'percona/percona-server:8.0.46-37-arm64' locally
+    8.0.46-37-arm64: Pulling from percona/percona-server
     0f09b26fb4cb: Pull complete
     ...
     121231b07f2a: Pull complete
     Digest: sha256:610e7e3beffd09b8a037e2b172452d1231188a6ba12c414e7ffb306846f63b34 
-    Status: Downloaded newer image for percona/percona-server:8.0.35-aarch64
+    Status: Downloaded newer image for percona/percona-server:8.0.46-37-arm64
     c0de02ce3b84281e030a710e184f20a6b8f012133ca15a51ed6a35e75d1d8e22
     ```
     
-You can also use `8.0.35-27.1-multi`. Docker selects the appropriate architecture.
+You can also use `8.0.46-37`. Docker selects the appropriate architecture.
 
 #### Using Docker `--platform` for emulation
  
