@@ -53,7 +53,7 @@ The following example downloads *Percona Server for MySQL* {{release}} release `
 3. Download the `percona-telemetry-agent` package into the same directory. The `percona-server-server` package depends on `percona-telemetry-agent`, which is not included in the bundle and is not available in the distribution repositories. Find the package for your distribution in the [Percona telemetry repository :octicons-link-external-16:](https://repo.percona.com/telemetry/apt/pool/main/p/percona-telemetry-agent/). For example, for Debian 13:
 
     ```shell
-    wget https://repo.percona.com/telemetry/apt/pool/main/p/percona-telemetry-agent/percona-telemetry-agent_1.0.17-1.trixie_amd64.deb
+    wget https://repo.percona.com/telemetry/apt/pool/main/p/percona-telemetry-agent/percona-telemetry-agent_1.0.22-1.trixie_amd64.deb
     ```
 
 4. Install the packages with `apt`. Run this command as root or use the sudo command:
