@@ -1,26 +1,5 @@
-/*
- * Algolia search, styled like the search on www.percona.com.
- * Same as on the docs home page (docs-home repository).
- * The markup is created by js/init-algolia.js.
- *
- * Sections:
- *   1. Design tokens
- *   2. Header: search icon and search field
- *   3. Results popup
- *   4. Result cards (popup and results page)
- *   5. Full results page (search-results.md)
- *   6. Smaller screens
- *   7. Search field always visible (wide screens)
- */
-
-/* ==========================================================================
-   1. Design tokens
-   ========================================================================== */
-
 .topbar-search,
 .search-page {
-  /* Percona Server for MySQL orange, a shade darker than the header
-     (#e65a15 in css/mysql.css) so white text on it is easy to read */
   --search-accent: #c2410c;
   --search-accent-hover: #9a3412;
   --search-on-accent: #fff;
@@ -42,15 +21,10 @@
   --search-z-popup: 999;
 }
 
-/* Search and the "Ask Percona AI" button (js/kapa.js) side by side */
 #docsearch {
   display: flex;
   align-items: center;
 }
-
-/* ==========================================================================
-   2. Header: search icon and search field
-   ========================================================================== */
 
 .topbar-search {
   position: relative;
@@ -80,7 +54,7 @@
   padding: 8px;
   border: none;
   background: none;
-  color: inherit; /* white on the docs header */
+  color: inherit;
   cursor: pointer;
   transition: color 0.15s;
 }
@@ -100,20 +74,22 @@
   display: none;
 }
 
-/* The field is collapsed to zero width until the icon is clicked */
 .search-input-wrap {
   display: flex;
   align-items: center;
   width: 0;
   overflow: hidden;
   opacity: 0;
-  transition: width 0.25s, opacity 0.2s;
+  visibility: hidden;
+  transition: width 0.25s, opacity 0.2s, visibility 0s 0.25s;
 }
 
 .topbar-search.expanded .search-input-wrap {
   width: 260px;
   opacity: 1;
   overflow: visible;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .search-input-wrap form {
@@ -122,7 +98,6 @@
   margin: 0;
 }
 
-/* Search field: used in the header and on the results page */
 :is(.topbar-search, .search-page) .ais-SearchBox-input {
   width: 100%;
   box-sizing: border-box;
@@ -162,10 +137,6 @@
   color: var(--search-header-ink-hover);
 }
 
-/* ==========================================================================
-   3. Results popup
-   ========================================================================== */
-
 .search-popup {
   display: none;
   flex-direction: column;
@@ -192,7 +163,6 @@
   display: flex;
 }
 
-/* Only the results area scrolls; the footer stays in view */
 .search-popup .results {
   display: none;
 }
@@ -258,12 +228,6 @@
   display: none;
 }
 
-/* ==========================================================================
-   4. Result cards (popup and results page)
-   ========================================================================== */
-
-/* The results page is inside Material's .md-typeset, so its list and link
-   styles are reset with the extra .md-typeset in the selector. */
 .search-popup .ais-Hits-list,
 .md-typeset .search-page .ais-Hits-list {
   margin: 0;
@@ -293,8 +257,6 @@
   border-bottom: none;
 }
 
-/* A page that exists in several versions: the divider moves below the
-   version links */
 :is(.search-popup, .search-page) .ais-Hits-item:has(.hit-versions) .hit-link {
   border-bottom: none;
 }
@@ -303,8 +265,6 @@
   border-bottom: 1px solid var(--search-line);
 }
 
-/* Version links under a result: "Versions: 9.7 8.4 8.0".
-   The left padding lines them up with the title next to the image. */
 :is(.search-popup, .search-page) .hit-versions {
   display: flex;
   flex-wrap: wrap;
@@ -351,7 +311,6 @@
   color: var(--search-on-accent);
 }
 
-/* Highlighted result: arrow keys in the popup, keyboard focus on both */
 .search-popup .hit-link.is-active,
 :is(.search-popup, .search-page) .hit-link:focus-visible {
   background: var(--search-accent);
@@ -374,7 +333,6 @@
   color: var(--search-on-accent);
 }
 
-/* Card content: image, title and two-line description */
 :is(.search-popup, .search-page) .c_img {
   flex-shrink: 0;
 }
@@ -417,10 +375,6 @@
   color: inherit;
   border-radius: 2px;
 }
-
-/* ==========================================================================
-   5. Full results page (search-results.md)
-   ========================================================================== */
 
 .search-page {
   color: var(--search-ink);
@@ -504,25 +458,20 @@
   color: var(--search-on-accent);
 }
 
-/* Dark color scheme: the results page follows the site theme
-   (the popup stays light, like on www.percona.com) */
-[data-md-color-scheme="percona-dark"] .search-page {
+[data-md-color-scheme="percona-dark"] .search-page,
+[data-md-color-scheme="slate"] .search-page {
+  --search-mark: rgba(251, 146, 60, 0.32);
   --search-ink: #e8e8f0;
   --search-text: #c4c4d4;
   --search-line: #3a3a4a;
   --search-border: #4a4a5c;
 }
 
-[data-md-color-scheme="percona-dark"] .search-page .ais-SearchBox-input {
+[data-md-color-scheme="percona-dark"] .search-page .ais-SearchBox-input,
+[data-md-color-scheme="slate"] .search-page .ais-SearchBox-input {
   background: transparent;
 }
 
-/* ==========================================================================
-   6. Smaller screens
-   ========================================================================== */
-
-/* Below 1560px the field and popup open as floating panels under the header.
-   --search-drop-top and --search-popup-top are set by init-algolia.js. */
 @media (max-width: 1559px) {
   .search-input-wrap {
     transition: none;
@@ -562,10 +511,6 @@
     left: auto;
     width: min(680px, calc(100vw - 32px));
     max-width: none;
-    /* Ends above the on-screen keyboard on phones (see init-algolia.js).
-       With very little room (a phone in landscape with the keyboard open)
-       the footer with "See all" still fits; the list shows again once the
-       keyboard closes. */
     max-height: max(
       64px,
       calc(var(--search-visible-bottom, 100vh) - var(--search-popup-top) - 16px)
@@ -573,7 +518,6 @@
   }
 }
 
-/* Phones */
 @media (max-width: 768px) {
   .topbar-search.expanded .search-input-wrap {
     right: 8px;
@@ -633,9 +577,7 @@
   }
 }
 
-/* Touch screens: larger tap targets (Apple and Google recommend 44-48px) */
 @media (pointer: coarse) {
-  /* iPhone and iPad Safari zoom the page in when a field's text is under 16px */
   :is(.topbar-search, .search-page) .ais-SearchBox-input {
     font-size: 16px;
   }
@@ -671,16 +613,6 @@
   }
 }
 
-/* ==========================================================================
-   7. Search field always visible (wide screens)
-   On screens matching ALGOLIA_CONFIG.alwaysShowFieldOn, init-algolia.js adds
-   .always-open: the field is shown in the header from the start, without the
-   search icon. It looks and behaves like the Material for MkDocs search it
-   replaces: a dark see-through field with a search icon that, while in use,
-   widens to the left, turns white and darkens the page, with the results
-   attached below it. The x clears the search and only shows with text.
-   ========================================================================== */
-
 .search-overlay {
   display: none;
 }
@@ -689,10 +621,9 @@
   display: none;
 }
 
-/* Keeps the field's place in the header; the form inside widens over it */
 .topbar-search.always-open .search-input-wrap {
   position: relative;
-  inset: auto; /* undo the floating-panel offsets from section 6 */
+  inset: auto;
   width: 11.7rem;
   height: 1.8rem;
   padding: 0;
@@ -750,7 +681,6 @@
   box-shadow: none;
 }
 
-/* Search icon at the left of the field */
 .topbar-search.always-open .search-input-wrap form::before {
   content: "";
   position: absolute;
@@ -766,7 +696,6 @@
   transition: background-color 0.25s;
 }
 
-/* x at the right end of the field */
 .topbar-search.always-open .search-collapse-btn {
   position: absolute;
   top: 0;
@@ -792,8 +721,6 @@
   color: #fff;
 }
 
-/* In use: the field widens to the left over the title and turns white,
-   and the rest of the page is darkened (clicking it closes the search) */
 .topbar-search.always-open:focus-within .search-input-wrap form {
   width: var(--search-field-expanded, 34.4rem);
   background-color: #fff;
@@ -833,8 +760,6 @@
   background-color: rgba(0, 0, 0, 0.54);
 }
 
-/* Results attached under the field, the same width as the widened field
-   (--search-popup-* are set by init-algolia.js) */
 .topbar-search.always-open .search-popup {
   position: fixed;
   top: var(--search-popup-top);
