@@ -1,6 +1,6 @@
 # Audit log filter format: XML
 
-The NEW XML formatter emits:
+The XML formatter emits:
 
 * 1-based `<RECORD_ID>` values, not 0-based.
 
@@ -18,9 +18,9 @@ The NEW XML formatter emits:
 
 * Event selection controlled by [`audit_log_filter.event_mode`](audit-log-filter-variables.md#audit_log_filterevent_mode). `REDUCED` (default) keeps core classes. `FULL` adds lifecycle-heavy record types. See the variable page for the full lists.
 
-Code reference: `components/audit_log_filter/log_record_formatter/new.cc` and `base.cc`.
+To select this format, set `audit_log_filter.format=NEW` in the option file and restart the server. This variable is read-only.
 
-With `audit_log_filter.format=NEW`, the component writes UTF-8 XML.
+The component writes UTF-8 XML.
 
 The root `<AUDIT>` element wraps `<AUDIT_RECORD>` elements, one per event.
 
@@ -28,7 +28,7 @@ Element order matches the legacy audit plugin style. Parse by name, not by colum
 
 Timestamps use the server local zone in `YYYY-MM-DDTHH:MM:SS` form without a ` UTC` suffix.
 
-## Example — REDUCED mode (default)
+## Example: REDUCED mode (default)
 
 With `audit_log_filter.event_mode=REDUCED` (default), the formatter emits the primary record per action. The following sample mixes record types; actual fields depend on filters and configuration.
 
@@ -178,7 +178,7 @@ With `audit_log_filter.event_mode=REDUCED` (default), the formatter emits the pr
 </AUDIT>
 ```
 
-## Example — FULL mode (additional events)
+## Example: FULL mode (additional events)
 
 With `audit_log_filter.event_mode=FULL`, the formatter adds lifecycle records that wrap each action. The following fragment supplements the REDUCED example.
 

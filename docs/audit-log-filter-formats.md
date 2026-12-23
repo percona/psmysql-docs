@@ -34,7 +34,7 @@ The component converts statement text in the following log formats:
 
 * JSONL
 
-* NEW XML
+* XML (`NEW`)
 
 * Syslog output (`audit_log_filter.handler = SYSLOG`)
 
