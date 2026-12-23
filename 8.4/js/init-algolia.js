@@ -1,20 +1,5 @@
-/**
- * Algolia search for the Percona Server for MySQL documentation.
- *
- * Same search as on the docs home page (docs-home repository), set up for
- * this doc set. Looks and works like the search on www.percona.com:
- * - a search icon in the header that expands into a search field,
- * - a results popup with a "See all N results" button,
- * - a full results page (search-results.md).
- *
- * Only Percona Server for MySQL pages are shown (ALGOLIA_CONFIG.urlPrefix).
- * When a page exists in several versions, results link to this doc set's
- * version (ALGOLIA_CONFIG.preferredVersion) and list the other versions.
- */
 (() => {
   'use strict';
-
-  /* ---------- Configuration ---------- */
 
   const ALGOLIA_CONFIG = {
     appId: 'QPF6EL892Z',
@@ -23,19 +8,13 @@
     urlPrefix: 'https://docs.percona.com/percona-server/',
     scopeLabel: 'Percona Server for MySQL',
     placeholder: 'Search',
-    // Relative to this doc set's root, e.g. /percona-server/8.0/
     resultsPage: 'search-results.html',
-    // Version of this doc set: results link to it when the page exists there
     preferredVersion: '8.4',
-    // Screens where the search field is always shown in the header. On
-    // smaller screens (phones) a search icon opens it under the header.
     alwaysShowFieldOn: '(min-width: 769px)',
     popupResults: 10,
     resultsPerPage: 20,
   };
 
-  // Abbreviations people search for, mapped to the product name used at the
-  // end of page titles ("Page title - Product name").
   const PRODUCT_ABBREVIATIONS = {
     pxb: 'Percona XtraBackup',
     pxc: 'Percona XtraDB Cluster',
@@ -49,9 +28,10 @@
     `https://${ALGOLIA_CONFIG.appId}-dsn.algolia.net/1/indexes/` +
     `${encodeURIComponent(ALGOLIA_CONFIG.indexName)}/query`;
 
-  // Up to 1,000 records per search (about 30 KB compressed): enough to group
-  // versions of the same page and count unique pages.
   const MAX_HITS = 1000;
+  const MAX_QUERY_BYTES = 512;
+  const HIGHLIGHT_START = '\u0002';
+  const HIGHLIGHT_END = '\u0003';
   const DEBOUNCE_MS = 200;
   const SEARCH_LABEL = ALGOLIA_CONFIG.placeholder.replace(/\.+$/, '');
 
@@ -60,8 +40,6 @@
     'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
 
-  /* ---------- Helpers ---------- */
-
   function createElement(tag, className, text) {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -69,8 +47,6 @@
     return element;
   }
 
-  // Results and "See all N results" open in a new tab, so the search stays
-  // open in the current one.
   function openInNewTab(link) {
     link.target = '_blank';
     link.rel = 'noopener';
@@ -80,8 +56,6 @@
     return `${count} result${count === 1 ? '' : 's'}`;
   }
 
-  // Root of this doc set, e.g. https://docs.percona.com/percona-server/8.0/.
-  // Material for MkDocs publishes it, relative to the page, as config.base.
   function siteRoot() {
     try {
       const config = JSON.parse(document.getElementById('__config').textContent);
@@ -99,15 +73,14 @@
     return `${RESULTS_PAGE}?${params}`;
   }
 
-  // Replaces known abbreviations (pxb, pmm, ...) with the product name and
-  // returns that product, so its pages can be ranked first.
   function expandQuery(query) {
     let product = null;
     const expanded = (query || '')
       .split(/\s+/)
       .map((word) => {
-        const fullName = PRODUCT_ABBREVIATIONS[word.toLowerCase()];
-        if (!fullName) return word;
+        const key = word.toLowerCase();
+        if (!Object.prototype.hasOwnProperty.call(PRODUCT_ABBREVIATIONS, key)) return word;
+        const fullName = PRODUCT_ABBREVIATIONS[key];
         product = fullName;
         return fullName;
       })
@@ -115,7 +88,6 @@
     return { expanded, product };
   }
 
-  // "Page title - Product name" -> "Product name"
   function productOf(title) {
     const i = (title || '').lastIndexOf(' - ');
     return i > 0 ? title.slice(i + 3) : '';
@@ -125,7 +97,6 @@
     return Boolean(hit.url) && hit.url.startsWith(ALGOLIA_CONFIG.urlPrefix);
   }
 
-  // Version segment of a docs URL: .../percona-server/8.4/... -> "8.4"
   function versionOf(url) {
     const path = url.replace(ALGOLIA_CONFIG.urlPrefix, '');
     return path.split('/').find((part) => /^\d+(\.\d+)*(\.x)?$/.test(part)) || '';
@@ -141,16 +112,17 @@
     return 0;
   }
 
-  /* ---------- Search ---------- */
+  function titleKey(hit) {
+    const version = versionOf(hit.url);
+    let title = (hit.title || hit.url).trim();
+    if (version && title.endsWith(` ${version}`)) title = title.slice(0, -version.length - 1);
+    return title.toLowerCase();
+  }
 
-  // The index has one record per page per product version, so the same page
-  // appears several times (9.7, 8.4, 8.0, ...). Group them into one result
-  // that links to this doc set's version (or the newest one if the page
-  // doesn't exist here) and lists all versions, newest first.
   function groupVersions(hits) {
     const groups = new Map();
     hits.forEach((hit) => {
-      const key = (hit.title || hit.url).trim().toLowerCase();
+      const key = titleKey(hit);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(hit);
     });
@@ -168,8 +140,14 @@
     });
   }
 
+  function fitQuery(text) {
+    const { read } = new TextEncoder().encodeInto(text, new Uint8Array(MAX_QUERY_BYTES));
+    return text.slice(0, read);
+  }
+
   async function searchDocs(query) {
     const { expanded, product } = expandQuery(query);
+    const queryText = fitQuery(expanded) === expanded ? expanded : fitQuery(query);
 
     const response = await fetch(SEARCH_ENDPOINT, {
       method: 'POST',
@@ -178,13 +156,13 @@
         'X-Algolia-API-Key': ALGOLIA_CONFIG.apiKey,
       },
       body: JSON.stringify({
-        query: expanded,
+        query: queryText,
         hitsPerPage: MAX_HITS,
         attributesToRetrieve: ['title', 'url', 'image'],
         attributesToHighlight: ['title'],
         attributesToSnippet: ['description:30'],
-        highlightPreTag: '<mark>',
-        highlightPostTag: '</mark>',
+        highlightPreTag: HIGHLIGHT_START,
+        highlightPostTag: HIGHLIGHT_END,
       }),
     });
     if (!response.ok) throw new Error(`Algolia returned ${response.status}`);
@@ -197,22 +175,49 @@
         ...results.filter((hit) => productOf(hit.title) !== product),
       ];
     }
+    const queryWords = [...new Set(queryText.toLowerCase().split(/\s+/).filter(Boolean))]
+      .sort((a, b) => b.length - a.length);
+    results.forEach((hit) => {
+      hit.queryWords = queryWords;
+    });
     return { results, total: results.length };
   }
-
-  /* ---------- Result cards (same markup as www.percona.com) ---------- */
 
   function renderVersions(versions) {
     const row = createElement('div', 'hit-versions');
     row.append('Versions: ');
     versions.forEach(({ version, url, isMain }) => {
-      // Highlighted: the version the result itself links to
       const link = createElement('a', isMain ? 'latest' : '', version);
       link.href = url;
       openInNewTab(link);
       row.append(link);
     });
     return row;
+  }
+
+  function escapeRegExp(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function markWords(text, words) {
+    if (!words?.length) return text;
+    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])(${words.map(escapeRegExp).join('|')})`, 'giu');
+    return text.replace(pattern, `$1${HIGHLIGHT_START}$2${HIGHLIGHT_END}`);
+  }
+
+  function highlighted(value, words) {
+    return value.includes(HIGHLIGHT_START) ? value : markWords(value, words);
+  }
+
+  function appendHighlighted(element, value) {
+    value.split(HIGHLIGHT_START).forEach((part, index) => {
+      const end = part.indexOf(HIGHLIGHT_END);
+      if (index === 0 || end === -1) {
+        element.append(part.replaceAll(HIGHLIGHT_END, ''));
+        return;
+      }
+      element.append(createElement('mark', '', part.slice(0, end)), part.slice(end + 1));
+    });
   }
 
   function renderHit(hit) {
@@ -232,12 +237,11 @@
       link.append(imageWrap);
     }
 
-    // Algolia escapes the record text; only its <mark> highlight tags are HTML.
     const title = createElement('div', 'row1');
-    title.innerHTML = hit._highlightResult?.title?.value || hit.title || hit.url;
+    appendHighlighted(title, highlighted(hit._highlightResult?.title?.value || hit.title || hit.url, hit.queryWords));
 
     const description = createElement('div', 'c_desc');
-    description.innerHTML = hit._snippetResult?.description?.value || '';
+    appendHighlighted(description, highlighted(hit._snippetResult?.description?.value || '', hit.queryWords));
 
     const body = createElement('div', 'c_body');
     body.append(title, description);
@@ -255,8 +259,6 @@
     wrap.append(list);
     return wrap;
   }
-
-  /* ---------- Header search: icon, search field and popup ---------- */
 
   function initHeaderSearch() {
     const container = document.getElementById('docsearch');
@@ -301,10 +303,10 @@
     input.setAttribute('aria-label', SEARCH_LABEL);
     openInNewTab(seeAll);
 
-    let lastQuery = '';
     let requestId = 0;
     let debounceTimer = null;
     let activeIndex = -1;
+    let shownQuery = '';
 
     const alwaysOpenQuery = ALGOLIA_CONFIG.alwaysShowFieldOn
       ? window.matchMedia(ALGOLIA_CONFIG.alwaysShowFieldOn)
@@ -314,23 +316,13 @@
     const isPopupOpen = () => popup.classList.contains('open');
     const resultLinks = () => [...hitsContainer.querySelectorAll('.hit-link')];
 
-    // Below 1560px the field and popup open as floating panels under the
-    // header; CSS positions them with these variables.
     function updatePositions() {
       const header = document.querySelector('.md-header') || container;
       const headerBottom = header.getBoundingClientRect().bottom;
       root.style.setProperty('--search-drop-top', `${headerBottom + 8}px`);
-      // The floating popup leaves an 8px gap; under the always-visible field
-      // it is attached to the field, like the MkDocs search
       const wrapBottom = inputWrap.getBoundingClientRect().bottom;
       root.style.setProperty('--search-popup-top', `${wrapBottom + (isAlwaysOpen() ? 0 : 8)}px`);
 
-      // When the field is always visible, it widens to the left while in use
-      // (up to 688px, as in MkDocs) and the popup has the same width and
-      // right edge; neither runs off the left of the screen.
-      // Page width without the scrollbar: the popup is positioned from the
-      // page's right edge, so window.innerWidth (which includes a visible
-      // scrollbar) would shift it left by the scrollbar's width.
       const pageWidth = document.documentElement.clientWidth;
       const rootRight = root.getBoundingClientRect().right;
       const expandedWidth = Math.max(0, Math.min(688, Math.round(rootRight) - 16));
@@ -341,9 +333,6 @@
       root.style.setProperty('--search-popup-right', `${popupRight}px`);
       root.style.setProperty('--search-popup-width', `${popupWidth}px`);
 
-      // Bottom of the part of the screen the reader can see. On phones the
-      // on-screen keyboard covers the lower part of the page, so the popup
-      // ends above it and its "See all" footer stays visible.
       const viewport = window.visualViewport;
       const visibleBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
       root.style.setProperty('--search-visible-bottom', `${visibleBottom}px`);
@@ -354,8 +343,12 @@
       links.forEach((link) => link.classList.remove('is-active'));
       activeIndex = index;
       if (index >= 0 && links[index]) {
+        links[index].id = links[index].id || `search-hit-${index}`;
         links[index].classList.add('is-active');
         links[index].scrollIntoView({ block: 'nearest' });
+        input.setAttribute('aria-activedescendant', links[index].id);
+      } else {
+        input.removeAttribute('aria-activedescendant');
       }
     }
 
@@ -366,7 +359,13 @@
       input.setAttribute('aria-expanded', 'true');
     }
 
+    function cancelPendingSearch() {
+      clearTimeout(debounceTimer);
+      requestId++;
+    }
+
     function closePopup() {
+      cancelPendingSearch();
       popup.classList.remove('open');
       root.classList.remove('popup-open');
       input.setAttribute('aria-expanded', 'false');
@@ -384,8 +383,6 @@
       if (input.value.trim()) openPopup();
     }
 
-    // On wide screens the field stays visible: "collapsing" only closes the
-    // popup and leaves the field. On phones it closes the field again.
     function collapse() {
       closePopup();
       if (isAlwaysOpen()) {
@@ -396,7 +393,6 @@
       iconButton.focus();
     }
 
-    // Field always visible on wide screens, behind the icon on phones
     function applyLayout() {
       const alwaysOpen = alwaysOpenQuery?.matches ?? false;
       root.classList.toggle('always-open', alwaysOpen);
@@ -416,6 +412,7 @@
       if (hits.length) hitsContainer.append(renderHitList(hits));
       resultsPanel.scrollTop = 0;
       activeIndex = -1;
+      shownQuery = query;
 
       summary.textContent = `${plural(total)} in ${ALGOLIA_CONFIG.scopeLabel}`;
       seeAll.textContent = `See all ${plural(total)} →`;
@@ -427,6 +424,7 @@
     function showError() {
       hitsContainer.replaceChildren();
       resultsPanel.classList.add('no-results');
+      shownQuery = '';
       summary.textContent = 'Search is not available right now.';
       seeAll.hidden = true;
     }
@@ -435,7 +433,7 @@
       const id = ++requestId;
       try {
         const data = await searchDocs(query);
-        if (id !== requestId) return; // a newer search has started
+        if (id !== requestId) return;
         showResults(query, data);
       } catch (error) {
         if (id !== requestId) return;
@@ -448,26 +446,26 @@
     input.addEventListener('input', () => {
       const query = input.value.trim();
       root.classList.toggle('has-query', input.value !== '');
-      clearTimeout(debounceTimer);
+      cancelPendingSearch();
+      setActive(-1);
       if (!query) {
-        lastQuery = '';
-        requestId++;
         closePopup();
         return;
       }
       debounceTimer = setTimeout(() => {
-        if (query === lastQuery && isPopupOpen()) return;
-        lastQuery = query;
+        if (query === shownQuery && isPopupOpen()) return;
         runSearch(query);
       }, DEBOUNCE_MS);
     });
 
     input.addEventListener('focus', () => {
       updatePositions();
-      if (input.value.trim() && hitsContainer.childElementCount) openPopup();
+      const query = input.value.trim();
+      if (!query) return;
+      if (query === shownQuery && hitsContainer.childElementCount) openPopup();
+      else runSearch(query);
     });
 
-    // Clicking the darkened page closes the search, as in MkDocs
     overlay.addEventListener('click', (event) => {
       event.stopPropagation();
       closePopup();
@@ -490,8 +488,6 @@
       }
     });
 
-    // Enter opens the highlighted result in a new tab, or the full results
-    // page in this tab.
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const links = resultLinks();
@@ -509,14 +505,12 @@
       else expand();
     });
 
-    // x: clears the search. On phones it also closes the field; on wide
-    // screens the field stays, ready for a new search.
     closeButton.addEventListener('click', (event) => {
       event.stopPropagation();
       input.value = '';
       root.classList.remove('has-query');
-      lastQuery = '';
-      requestId++;
+      shownQuery = '';
+      cancelPendingSearch();
       hitsContainer.replaceChildren();
       if (isAlwaysOpen()) {
         closePopup();
@@ -530,8 +524,6 @@
       if (!root.contains(event.target)) closePopup();
     });
 
-    // Cmd+K / Ctrl+K opens the search (or moves to the field when it is
-    // already visible).
     document.addEventListener('keydown', (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -547,12 +539,9 @@
     alwaysOpenQuery?.addEventListener('change', applyLayout);
     window.addEventListener('resize', repositionIfExpanded);
     window.addEventListener('scroll', repositionIfExpanded, { passive: true });
-    // Fires when the on-screen keyboard opens or closes
     window.visualViewport?.addEventListener('resize', repositionIfExpanded);
     window.visualViewport?.addEventListener('scroll', repositionIfExpanded);
   }
-
-  /* ---------- Full results page ---------- */
 
   function renderPagination(query, page, pageCount) {
     const nav = createElement('nav', 'search-page-pagination');
@@ -573,7 +562,6 @@
 
     if (page > 0) addPage('← Previous', page - 1, false);
 
-    // Up to five numbered pages around the current one
     const first = Math.max(0, Math.min(page - 2, pageCount - 5));
     const last = Math.min(pageCount - 1, first + 4);
     for (let p = first; p <= last; p += 1) addPage(String(p + 1), p, p === page);
@@ -592,7 +580,6 @@
 
     container.classList.add('search-page');
 
-    // Page heading and browser tab title include the search term.
     if (query) {
       const heading = document.querySelector('.md-content h1');
       if (heading) heading.textContent = `Search results for “${query}”`;
@@ -629,8 +616,6 @@
       const perPage = ALGOLIA_CONFIG.resultsPerPage;
       const pageCount = Math.ceil(total / perPage);
 
-      // A page number past the end (for example, an old link) shows the last
-      // page, and the address bar is corrected to match.
       const currentPage = Math.min(page, Math.max(pageCount - 1, 0));
       if (currentPage !== page) {
         window.history.replaceState(null, '', resultsPageUrl(query, currentPage));

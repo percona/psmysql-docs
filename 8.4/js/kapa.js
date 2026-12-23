@@ -9,7 +9,6 @@
             return;
         }
 
-        // The Algolia search container in the header (partials/header.html)
         const container = document.querySelector("#docsearch");
 
         if (!container) {
