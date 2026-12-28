@@ -20,6 +20,28 @@ Available UDFs:
 | [audit_log_filter_set_filter(filter_name, definition)](#audit_log_filter_set_filterfilter_name-definition) |
 | audit_log_filter_set_user(user_name, filter_name)|
 
+### Function arguments
+
+Starting in Percona Server for MySQL 8.4.14-15, the functions that take a filter name, filter definition, user name, password, or keyring ID accept constants, table columns, and prepared statement parameters:
+
+```sql
+PREPARE set_user FROM 'SELECT audit_log_filter_set_user(?, ?)';
+SET @user = 'user1@localhost', @filter = 'log_all';
+EXECUTE set_user USING @user, @filter;
+```
+
+A prepared statement parameter must be the whole argument. An expression that contains a parameter, such as `CONCAT(?, '@localhost')`, is not supported.
+
+The functions check each value and reject the following:
+
+* `NULL` or an empty string
+
+* A string that contains a NUL byte
+
+* A string that is not valid `utf8mb4` after conversion from its character set
+
+* A string that exceeds the length limit of the argument
+
 ### audit_log_encryption_password_get(keyring_id)
 
 Returns the audit encryption password (and iteration metadata) from the enabled keyring. Without a working keyring, the call errors.
@@ -58,7 +80,15 @@ Sets a new audit encryption password in the keyring (and may rotate the log file
 
 #### Returns
 
-`OK` on success; an error string on failure.
+`OK` on success; an error on failure.
+
+Starting in Percona Server for MySQL 8.4.14-15, the function also reports a log rotation that fails after the password is stored:
+
+```{.text .no-copy}
+ERROR HY000: audit_log_encryption_password_set_udf UDF failed; ERROR: The password is set, but the log rotation failed: 'Permission denied'
+```
+
+The new password is already in the keyring in this case, and the component uses it for the next log file it opens. Do not set the password again. Fix the cause and run [`audit_log_rotate()`](#audit_log_rotate).
 
 #### Example
 
@@ -85,6 +115,12 @@ Table edits alone—including direct DML and [`audit_log_filter_set_filter()`](#
 From Percona Server for MySQL 8.4.10-10 onward, a flush detaches existing sessions until they reconnect or run `CHANGE_USER`; new connections pick up the reloaded registry immediately. If you cannot tolerate a gap, reconnect clients after flushing.
 
 If `audit_log_filter_flush()` fails, the call returns an error message in the result string and the previously loaded filter rules and user assignments stay in effect. The audit log keeps writing under the prior configuration until the next successful flush replaces it. Retry the call after correcting the underlying cause so that the new on-disk rules take effect.
+
+Starting in Percona Server for MySQL 8.4.14-15:
+
+* The flush only reads the audit tables, so it also works when `read_only` or `super_read_only` is enabled. The functions that change the audit tables still fail on a read-only server.
+
+* The flush returns an error if the calling session holds a conflicting lock on `mysql.audit_log_filter` or `mysql.audit_log_user`, for example from `LOCK TABLES ... WRITE`. Release the lock and retry.
 
 This function requires the `AUDIT_ADMIN` privilege.
 
@@ -137,6 +173,8 @@ Seed reads with [`audit_log_read_bookmark()`](#audit_log_read_bookmark) when you
 #### Returns
 
 JSON array text, JSON `NULL` when no more events are available, the literal string `OK` when the call closes the active read sequence with the `'null'` argument, or an error. From Percona Server 8.4.8-8 onward, output is strictly valid JSON, honors `max_array_length`, and resumes cleanly from bookmarks.
+
+The call returns the `Could not read log` error when the component cannot read a log file that the sequence needs. For the causes and the recovery steps, see [Handle read errors](reading-audit-log-filter-files.md#handle-read-errors).
 
 #### Examples
 
@@ -309,7 +347,9 @@ None.
 
 #### Returns
 
-This function returns the renamed file name.
+This function returns the renamed file name, or a string that starts with `ERROR: Log rotation failed:` and gives the reason.
+
+Starting in Percona Server for MySQL 8.4.14-15, the function returns an empty string if an earlier rotation left the log closed and this call opened the log without a file to rename. For details, see [Failed log rotation](manage-audit-log-filter.md#failed-log-rotation).
 
 #### Example
 
@@ -881,7 +921,7 @@ Behavior:
 
 Recommendation: When both `audit_log_filter.rotate_on_size` and `audit_log_filter.max_size` are greater than 0, set `audit_log_filter.max_size` to at least seven times the `audit_log_filter.rotate_on_size` value.
 
-Pruning requirements: Configure [`audit_log_filter.max_size`](#audit_log_filtermax_size) for size-based pruning or [`audit_log_filter.prune_seconds`](#audit_log_filterprune_seconds) for age-based pruning. The two options are mutually exclusive. Pruning runs when you set either variable, when automatic rotation occurs, or when you call [`audit_log_rotate()`](#audit_log_rotate).
+Pruning requirements: Configure [`audit_log_filter.max_size`](#audit_log_filtermax_size) for size-based pruning or [`audit_log_filter.prune_seconds`](#audit_log_filterprune_seconds) for age-based pruning. The two options are mutually exclusive. Pruning runs when you set either variable, when automatic rotation occurs, or when you call [`audit_log_rotate()`](#audit_log_rotate). For the files that pruning removes and for pruning during installation, see [Pruning](manage-audit-log-filter.md#pruning).
 
 #### Example
 
@@ -941,7 +981,7 @@ A value of 0 (zero) is the default and disables pruning. The maximum value is 18
 
 A value greater than 0 enables pruning. An audit log filter file can be pruned after this value.
 
-To enable log pruning, set [`audit_log_filter.max_size`](#audit_log_filtermax_size) for size-based pruning or [`audit_log_filter.prune_seconds`](#audit_log_filterprune_seconds) for age-based pruning. The two options are mutually exclusive — setting one to a positive value clears the other. Pruning runs when you set either variable, when automatic rotation occurs (`rotate_on_size` &gt; 0), or when you call [`audit_log_rotate()`](#audit_log_rotate). 
+To enable log pruning, set [`audit_log_filter.max_size`](#audit_log_filtermax_size) for size-based pruning or [`audit_log_filter.prune_seconds`](#audit_log_filterprune_seconds) for age-based pruning. The two options are mutually exclusive — setting one to a positive value clears the other. Pruning runs when you set either variable, when automatic rotation occurs (`rotate_on_size` &gt; 0), or when you call [`audit_log_rotate()`](#audit_log_rotate). For the files that pruning removes and for pruning during installation, see [Pruning](manage-audit-log-filter.md#pruning).
 
 #### Example
 
@@ -1132,7 +1172,7 @@ Counters and gauges for audit filter activity. These are not configuration: you 
   <tbody>
     <tr>
       <td><code>audit_log_filter_current_size</code></td>
-      <td>Current size in bytes of the active audit log file. Resets when the log is rotated.</td>
+      <td>Current size in bytes of the active audit log file. Resets when the log is rotated. The value is 0 while the log file is closed after a <a href="manage-audit-log-filter.html#failed-log-rotation">failed rotation</a>.</td>
       <td><code>SHOW GLOBAL STATUS LIKE 'audit_log_filter_current_size';</code></td>
     </tr>
     <tr>
@@ -1157,7 +1197,7 @@ Counters and gauges for audit filter activity. These are not configuration: you 
     </tr>
     <tr>
       <td><code>audit_log_filter_events_lost</code></td>
-      <td>Number of audit events not written, including PERFORMANCE-mode drops and failures from the log writer.</td>
+      <td>Number of audit events not written, including PERFORMANCE-mode drops, failures from the log writer, and events that arrive while the log file is closed after a <a href="manage-audit-log-filter.html#failed-log-rotation">failed rotation</a>.</td>
       <td><code>SHOW GLOBAL STATUS LIKE 'audit_log_filter_events_lost';</code></td>
     </tr>
     <tr>

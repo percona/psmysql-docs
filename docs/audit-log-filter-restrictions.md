@@ -49,6 +49,8 @@ Replicate the filter tables and run `audit_log_filter_flush()` on the replica so
              SELECT audit_log_filter_flush();
        ```
 
+    Starting in Percona Server for MySQL 8.4.14-15, the flush works on a replica with `read_only` or `super_read_only` enabled. In earlier releases, the flush fails if `super_read_only` is enabled, or if `read_only` is enabled and the event definer does not have the `CONNECTION_ADMIN` or `SUPER` privilege.
+
     The event applies replicated filter changes shortly after replication commits them. For session details after flush (8.4.10-10+), see [`audit_log_filter_flush()`](audit-log-filter-variables.md#audit_log_filter_flush).
 
 4. On the source, define a filter, assign it to users (UDFs or direct table edits), and call `audit_log_filter_flush()` on the source when needed.

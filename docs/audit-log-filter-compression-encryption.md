@@ -26,7 +26,7 @@ Encryption-related functions:
 
 | Function name     | Description          |
 | ----------------- | -------------------- |
-| audit_log_encryption_password_set() | Stores a password in the keyring. With encryption on, also rotates the log: renames the current file and starts a new file encrypted with the new password.                                           |
+| audit_log_encryption_password_set() | Stores a password in the keyring. With encryption on, also rotates the log: renames the current file and starts a new file encrypted with the new password. If the rotation fails, the function returns an error, but the new password is set.                                           |
 | audit_log_encryption_password_get() | With no argument, returns the active password. With a keyring ID, returns that archived or current password by ID. |
 
 `audit_log_filter.password_history_keep_days` controls how long archived passwords stay available. When non-zero, calling `audit_log_encryption_password_set()` can expire older keyring entries.

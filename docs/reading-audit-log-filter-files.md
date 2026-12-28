@@ -67,6 +67,33 @@ SELECT audit_log_read('null');
 
 A read sequence also ends when the session ends. A single call cannot combine the `start` envelope with a top-level `timestamp` or `id`. To reposition while a sequence is active, close it first with `'null'`.
 
+## Handle read errors
+
+`audit_log_read()` returns the following error when it cannot read a log file that the sequence needs:
+
+```{.text .no-copy}
+ERROR HY000: audit_log_read UDF failed; Could not read log
+```
+
+Starting in Percona Server for MySQL 8.4.14-15, the common causes are:
+
+* The log was rotated before the sequence reached the current log file. The events that the sequence still had to read are now in a rotated file. A sequence that is already reading the current file continues to the end of that file.
+
+* Pruning or an administrator removed a file that the sequence had not read yet.
+
+* A file is damaged or cannot be decrypted, for example because its password is no longer in the keyring.
+
+To recover from a rotation or a removed file, close the sequence and start a new one with the `timestamp` and `id` of the last event you processed. The result begins with that event:
+
+```sql
+SELECT audit_log_read('null');
+SELECT audit_log_read('{"timestamp": "2026-05-20 12:28:10", "id": 1561422}');
+```
+
+If the file that contains that event was removed, start at a timestamp instead.
+
+If the error persists, check the server error log and the log files. To read past a damaged file, start at a timestamp later than the rotation time in the name of that file.
+
 ## Additional reading
 
 * [Audit Log Filter format - JSON and JSONL](audit-log-filter-json.md)

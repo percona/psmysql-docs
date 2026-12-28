@@ -66,6 +66,8 @@ audit_filter.20250401T120000-1.log    -- second rotation at 12:00:00
 
 Update parsers to accept the optional `-N` suffix.
 
+Starting in Percona Server for MySQL 8.4.14-15, the files rotated in the same second share one sequence, even if the file extension, the compression, or the encryption password changes between the rotations. The component also does not reuse the name of a pruned file for another rotation in the same second, so the sequence can have gaps.
+
 ## Renaming operations
 
 At startup, if the target path already has a file, the component renames it and opens a new empty file.
