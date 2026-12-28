@@ -44,7 +44,7 @@ Define the privilege at server startup.
 
 ### `AUDIT_ADMIN`
 
-The server defines `AUDIT_ADMIN` so grantees can configure the component.
+The server defines `AUDIT_ADMIN` so grantees can configure the component. Starting in Percona Server for MySQL 8.4.13-13, the functions that read the audit log and the functions that get or set the encryption password also require this privilege.
 
 ### `AUDIT_ABORT_EXEMPT`
 

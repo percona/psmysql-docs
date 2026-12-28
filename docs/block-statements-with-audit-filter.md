@@ -18,8 +18,8 @@ For background on how filters are authored, see [Write audit_log_filter definiti
 
 `abort` lives inside an `event` block and can be:
 
-* A Boolean — `true` aborts every event the `event` block matches; `false` is a no-op.
-* A condition — built from `field`, `and`, `or`, `not`, `variable`, or `function` items (same grammar as a `log` condition). The event is aborted when the condition evaluates to true.
+* A Boolean — `true` aborts every matching event that the server can abort (see [Events that are not aborted](#events-that-are-not-aborted)); `false` is a no-op.
+* A condition — built from `field`, `and`, `or`, `not`, `variable`, or `function` items (same grammar as a `log` condition). The event is aborted when the condition evaluates to true, with the same exceptions.
 
 ```json
 "event": {
@@ -50,7 +50,7 @@ The server does not abort an event that satisfies an `abort` condition in the fo
 
 * The statement has already failed. An example is the `query` event `status_end` of a statement that ended with an error.
 
-Starting in Percona Server for MySQL 8.4.14-15, the component writes each of these events to the audit log and applies the `print` actions of the event. The `abort` item takes precedence over the other actions of the event: the component writes the record even if the `log` condition is false, and the event does not activate a replacement filter.
+Starting in Percona Server for MySQL 8.4.14-15, the component writes each of these events to the audit log and applies the `print` actions of the event. The `abort` item takes precedence over the other actions of the event: the component writes the record even if a `log` condition in another `event` block is false, and the event does not activate a replacement filter.
 
 ## Example 1: Block all DML on any table
 

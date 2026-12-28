@@ -224,7 +224,7 @@ Address a single specific event by passing a bookmark literal with `timestamp` a
 SELECT audit_log_read('{"timestamp": "2026-05-20 12:28:10", "id": 1561422}');
 ```
 
-Close the active read sequence so that the next call can open a new one at a different position:
+Close the active read sequence when you stop reading before the end of the log:
 
 ```sql
 SELECT audit_log_read('null');

@@ -1172,7 +1172,7 @@ This logs `general`/`status` events whose `general_command` is either `Query` (l
 
 ### Block execution with `abort`
 
-An `event` block can carry an `abort` item that prevents matching statements from executing. The same block cannot carry both `log` and `abort`; use separate event blocks when you need both behaviors on the same class. Because blocking is a policy-enforcement capability — not observability — it is covered on its own page: [Block statements with an audit log filter](block-statements-with-audit-filter.md).
+An `event` block can carry an `abort` item that prevents matching statements from executing. For the exceptions, see [Events that are not aborted](block-statements-with-audit-filter.md#events-that-are-not-aborted). The same block cannot carry both `log` and `abort`; use separate event blocks when you need both behaviors on the same class. Because blocking is a policy-enforcement capability — not observability — it is covered on its own page: [Block statements with an audit log filter](block-statements-with-audit-filter.md).
 
 ### Reference predefined variables
 

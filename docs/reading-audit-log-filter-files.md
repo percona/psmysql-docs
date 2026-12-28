@@ -12,6 +12,8 @@ Two functions read JSON or JSONL audit files:
 
 * [`audit_log_read_bookmark`](audit-log-filter-variables.md#audit_log_read_bookmark) — returns a bookmark for the last read position. Pass it into `audit_log_read()` to resume.
 
+Starting in Percona Server for MySQL 8.4.13-13, both functions require the `AUDIT_ADMIN` privilege.
+
 ## Read commands
 
 A session holds at most one active read context. Pick one of the following commands to open, advance, or close it. For the full argument reference, see [`audit_log_read()`](audit-log-filter-variables.md#audit_log_read).

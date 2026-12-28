@@ -79,7 +79,7 @@ REDUCED mode: `connect`, `disconnect`, `change_user`
 | `ip.length` | unsigned integer | Connection IP address length. |
 | `database.str` | string | Default database specified at connection time. |
 | `database.length` | unsigned integer | Default database name length. |
-| `connection_type` | integer | Connection type code. Use a numeric value from `0` to `7` or one of the pseudo-constants in the following table. |
+| `connection_type` | integer | Connection type code. Use a numeric value from `0` to `5`, or one of the pseudo-constants in the following table. Starting in Percona Server for MySQL 8.4.14-15, the values `6` and `7` are also valid. |
 
 `connection_type` values:
 
