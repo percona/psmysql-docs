@@ -59,7 +59,7 @@ Both global and local configuration files use the same settings. The following e
  "object_group": "",
  "max_objects": 65535,
  "kmip_timeout_ms": 5000,
- "tls_peer_verification": false,
+ "tls_peer_verification": true,
  "tls_hostname_verification": false
 }
 ```
@@ -78,14 +78,20 @@ The configuration file for the KMIP keyring supports the following options:
 | `object_group` | string | No | `""` | KMIP object group used to register and enumerate objects; an empty value disables grouping |
 | `max_objects` | integer | No | `65535` | Maximum objects retrieved per object type in one locate operation. Applies to symmetric keys and secret data |
 | `kmip_timeout_ms` | integer | No | `5000` | KMIP connection timeout in milliseconds |
-| `tls_peer_verification` | boolean | No | `false` | When `true`, verifies the Transport Layer Security (TLS) certificate of the KMIP server against `server_ca` |
-| `tls_hostname_verification` | boolean | No | `false` | When `true`, verifies `server_addr` against the Subject Alternative Name (SAN) or Common Name (CN) of the KMIP server certificate |
+| `tls_peer_verification` | boolean | No | `true` | When `true`, verifies the Transport Layer Security (TLS) certificate of the KMIP server against `server_ca`. The default was `false` before Percona Server for MySQL 8.4.13-14 |
+| `tls_hostname_verification` | boolean | No | `false` | When `true`, verifies `server_addr` against the Subject Alternative Name (SAN) or Common Name (CN) of the KMIP server certificate. Requires `tls_peer_verification` to be `true` |
 
 #### TLS verification
 
-Both `tls_peer_verification` and `tls_hostname_verification` default to `false` for backward compatibility. Enable both options in production deployments. The KMIP keyring backend then rejects connections to KMIP servers that present an untrusted or mismatched certificate.
+Starting with Percona Server for MySQL 8.4.13-14, `tls_peer_verification` defaults to `true`. The KMIP keyring backend rejects connections to KMIP servers that present a certificate that `server_ca` does not validate. In earlier versions, the default is `false`.
 
-To enable peer verification, set `server_ca` to the certificate authority that signed the KMIP server certificate. To enable hostname verification, set `server_addr` to match the SAN or CN of the KMIP server certificate.
+`tls_hostname_verification` defaults to `false`, because existing server certificates may not name `server_addr`. Enable both options in production deployments. Starting with Percona Server for MySQL 8.4.13-14, the component writes a warning to the error log while either option is disabled.
+
+For peer verification, set `server_ca` to the certificate of the certificate authority that signed the KMIP server certificate, not to the server certificate itself. To enable hostname verification, set `server_addr` to match the SAN or CN of the KMIP server certificate.
+
+!!! important
+
+    Check `server_ca` before you upgrade to 8.4.13-14 or later. If `server_ca` does not validate the KMIP server certificate, the component cannot connect to the KMIP server and the keyring is not loaded. The error log then contains `certificate verify failed`.
 
 ### KMIP object state requirements
 
