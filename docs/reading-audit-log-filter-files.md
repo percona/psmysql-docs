@@ -59,13 +59,13 @@ SELECT audit_log_read();
 
 ### Close the active sequence
 
-Release the reader cursor before opening a new sequence at a different position:
+Release the reader cursor when you stop reading before the end of the log:
 
 ```sql
 SELECT audit_log_read('null');
 ```
 
-A read sequence also ends when the session ends. A single call cannot combine the `start` envelope with a top-level `timestamp` or `id`. To reposition while a sequence is active, close it first with `'null'`.
+A read sequence also ends when the session ends. A single call cannot combine the `start` envelope with a top-level `timestamp` or `id`. To reposition while a sequence is active, start a new sequence at the new position. Starting in Percona Server for MySQL 8.4.11-11, the new sequence closes the active one. In earlier releases, close the active sequence with `'null'` first.
 
 ## Handle read errors
 
@@ -83,10 +83,9 @@ Starting in Percona Server for MySQL 8.4.14-15, the common causes are:
 
 * A file is damaged or cannot be decrypted, for example because its password is no longer in the keyring.
 
-To recover from a rotation or a removed file, close the sequence and start a new one with the `timestamp` and `id` of the last event you processed. The result begins with that event:
+The error closes the read sequence. To recover from a rotation or a removed file, start a new sequence with the `timestamp` and `id` of the last event you processed. The result begins with that event:
 
 ```sql
-SELECT audit_log_read('null');
 SELECT audit_log_read('{"timestamp": "2026-05-20 12:28:10", "id": 1561422}');
 ```
 
