@@ -81,27 +81,61 @@ On older LTS distros (for example, RHEL 7 or 8 with the default toolchain), inst
 If the system default compiler is too old, point CMake at a newer GCC or Clang. Set `CC` and `CXX` before running CMake. Example:
 
 ```shell
-export CC=/opt/rh/gcc-toolset-11/root/usr/bin/gcc
-export CXX=/opt/rh/gcc-toolset-11/root/usr/bin/g++
+export CC=/opt/rh/gcc-toolset-12/root/usr/bin/gcc
+export CXX=/opt/rh/gcc-toolset-12/root/usr/bin/g++
 ```
 
 CMake uses `CC` and `CXX` for configuration and compilation.
+
+#### Install gcc-toolset-12 on RHEL 8 and 9
+
+On RHEL, Rocky Linux, and AlmaLinux 8 and 9, CMake requires `gcc-toolset-12` if `CC` and `CXX` are unset. This requirement applies even if the default GCC is version 10 or newer. Install the toolset:
+
+```shell
+dnf install gcc-toolset-12-gcc gcc-toolset-12-gcc-c++ gcc-toolset-12-binutils gcc-toolset-12-annobin-annocheck gcc-toolset-12-annobin-plugin-gcc
+```
 
 ### Required packages (baseline)
 
 Install the following development packages before running CMake. You then avoid missing-library errors during configuration. Development packages provide headers and link libraries. Runtime-only packages are not enough for building.
 
+Some packages need an additional repository:
+
+* RHEL 9 family: `libtirpc-devel` is in the CodeReady Builder (CRB) repository
+
+* RHEL 8 family: `rpcgen` is in the PowerTools or CRB repository
+
+Enable the repository before you install the packages. On Rocky Linux and AlmaLinux 9, run:
+
+```shell
+dnf config-manager --set-enabled crb
+```
+
+On Rocky Linux and AlmaLinux 8, run:
+
+```shell
+dnf config-manager --set-enabled powertools
+```
+
+On RHEL, run the following command and replace `<version>` with `8` or `9`:
+
+```shell
+subscription-manager repos --enable codeready-builder-for-rhel-<version>-$(arch)-rpms
+```
+
 Install on RHEL, Rocky, or Alma (package manager: `dnf` or `yum`):
 
 ```shell
-dnf install cmake gcc gcc-c++ ncurses-devel openssl-devel libudev-devel libaio-devel libcurl-devel rpcgen bison
+dnf install cmake gcc gcc-c++ ncurses-devel openssl-devel libudev-devel libaio-devel libcurl-devel rpcgen bison openldap-devel cyrus-sasl-devel cyrus-sasl-scram krb5-devel libtirpc-devel
 ```
 
 Install on Debian or Ubuntu (package manager: `apt`):
 
 ```shell
-apt install cmake gcc g++ libncurses-dev libssl-dev libudev-dev libaio-dev libcurl4-openssl-dev rpcsvc-proto bison
+apt install cmake gcc g++ libncurses-dev libssl-dev libudev-dev libaio-dev libcurl4-openssl-dev rpcsvc-proto bison pkg-config libldap-dev libsasl2-dev libkrb5-dev libtirpc-dev
 ```
+
+Ubuntu 20.04 and Debian 11 have no `rpcsvc-proto` package. On those releases, remove `rpcsvc-proto` from the `apt install` command.
 
 Package purposes:
 
@@ -123,6 +157,12 @@ Package purposes:
 
 * bison — Parser generator.
 
+* LDAP, SASL, and Kerberos — Authentication libraries. CMake requires them because `WITH_AUTHENTICATION_LDAP` defaults to `ON`.
+
+* libtirpc — RPC library headers (libtirpc-devel / libtirpc-dev).
+
+* pkg-config — Library discovery tool.
+
 #### Full feature set (all Percona features)
 
 Install a complete package set to reduce CMake dependency surprises. The set covers baseline plus common Percona features (PAM, zlib, zstd, lz4). Run one of the following commands, then run CMake. You can still enable or disable features via CMake options.
@@ -130,13 +170,13 @@ Install a complete package set to reduce CMake dependency surprises. The set cov
 Install on RHEL, Rocky Linux, or AlmaLinux:
 
 ```shell
-dnf install cmake gcc gcc-c++ ncurses-devel openssl-devel libudev-devel libaio-devel libcurl-devel rpcgen bison pam-devel zlib-devel libzstd-devel lz4-devel
+dnf install cmake gcc gcc-c++ ncurses-devel openssl-devel libudev-devel libaio-devel libcurl-devel rpcgen bison pam-devel zlib-devel libzstd-devel lz4-devel openldap-devel cyrus-sasl-devel cyrus-sasl-scram krb5-devel libtirpc-devel
 ```
 
 Install on Debian or Ubuntu:
 
 ```shell
-apt install cmake gcc g++ libncurses-dev libssl-dev libudev-dev libaio-dev libcurl4-openssl-dev rpcsvc-proto bison libpam0g-dev zlib1g-dev libzstd-dev liblz4-dev
+apt install cmake gcc g++ libncurses-dev libssl-dev libudev-dev libaio-dev libcurl4-openssl-dev rpcsvc-proto bison libpam0g-dev zlib1g-dev libzstd-dev liblz4-dev pkg-config libldap-dev libsasl2-dev libkrb5-dev libtirpc-dev
 ```
 
 If CMake still reports a missing dependency, add the corresponding `-devel` or `-dev` package for your distribution and re-run CMake.
@@ -207,7 +247,7 @@ Obtain the source using one of the following methods:
 
 * On a machine that can reach GitHub, clone the repository (including submodules) and copy the tree to the build machine. Do not run CMake or `make dist` only to produce source. That configure-and-build flow compiles a binary and is more work than you need to transfer source.
 
-On the build machine, extract the tarball or unpack the copied tree. From the extracted tree, run `mkdir build && cd build && cmake ..`, then `make` and `make install`. The following sections describe the same flow.
+On the build machine, extract the tarball or unpack the copied tree. From the extracted tree, run `mkdir build && cd build && cmake .. -DCMAKE_INSTALL_PREFIX=/opt/percona-server-{{vers}}`, then `make` and `make install`. The following sections describe the same flow.
 
 No git is required on the build machine if you use a source tarball.
 
@@ -267,7 +307,7 @@ Out-of-source build is the only supported approach. Keep the source tree separat
 From the repository root, use the following exact sequence:
 
 ```shell
-mkdir build && cd build && cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_CONFIG=mysql_release
+mkdir build && cd build && cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_CONFIG=mysql_release -DCMAKE_INSTALL_PREFIX=/opt/percona-server-{{vers}}
 ```
 
 Do not run `cmake .` in the source root. That command fails with a fatal error, but it leaves `CMakeCache.txt` and `CMakeFiles/` in the source tree. Those files make later out-of-source runs fail until you remove them.
@@ -275,11 +315,29 @@ Do not run `cmake .` in the source root. That command fails with a fatal error, 
 If CMake reports `Please do not build in-source` while you run it from `build/`, the source root probably contains a `CMakeCache.txt` from an earlier `cmake .`. CMake then treats the source root as an existing build tree and uses it as the binary directory, so the real paths of the source and binary directories match. Remove `CMakeCache.txt` and `CMakeFiles/` from the source root (see [Recovery from a contaminated source tree](#recovery-from-a-contaminated-source-tree)), then run the configure sequence again. A `build` directory that is a symlink to the source root causes the same error, but this case is rare. Run `pwd -P` inside `build` to check.
 
 On newer platforms or distros, if you hit compilation errors that are
-Linux-distro dependent, add `-DWITH_PACKAGE_FLAGS=OFF`:
+Linux-distro dependent, add `-DWITH_PACKAGE_FLAGS=OFF`. For example, on Ubuntu 24.04 with `dpkg-dev` installed, the build stops with this error:
+
+```text
+<command-line>: error: "_FORTIFY_SOURCE" redefined
+```
+
+The `build-essential` package installs `dpkg-dev`. Return to the repository root. Then remove the old `build` directory and configure again:
 
 ```shell
-mkdir build && cd build && cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_CONFIG=mysql_release -DWITH_PACKAGE_FLAGS=OFF
+rm -rf build && mkdir build && cd build && cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_CONFIG=mysql_release -DCMAKE_INSTALL_PREFIX=/opt/percona-server-{{vers}} -DWITH_PACKAGE_FLAGS=OFF
 ```
+
+### Disable `-march=native` for MyRocks
+
+On x86_64, CMake compiles MyRocks with `-march=native` by default. The compiler optimizes the binaries for the CPU of the build machine. The binaries can crash on a machine with an older CPU. This risk matters if you build on one host and deploy to another host.
+
+Add one of the following options to the `cmake` command:
+
+* `-DROCKSDB_DISABLE_MARCH_NATIVE=ON` uses `-march=westmere`. Westmere is the oldest Intel architecture with SSE4.2 and PCLMUL.
+
+* `-DROCKSDB_BUILD_ARCH=<arch>` sets a specific architecture. For example, choose the oldest CPU type among the target servers. This option takes precedence over `ROCKSDB_DISABLE_MARCH_NATIVE`.
+
+On ARM64, the default is the fixed baseline `armv8.1-a+crypto`. ARM64 builds do not need `ROCKSDB_DISABLE_MARCH_NATIVE`.
 
 ### Recovery from a contaminated source tree
 
@@ -299,7 +357,7 @@ Use 'git clean -fdx' instead
     `git clean -xfd` permanently deletes every untracked and ignored file, including uncommitted work. Use the command only when you are certain no local changes must be kept. Prefer manual removal of generated files in the repository root.
 
 
-With an out-of-source build, recovery is simpler. Delete the build directory (for example, `rm -rf build`). Run `mkdir build && cd build && cmake ..` again. The source tree stays unchanged.
+With an out-of-source build, recovery is simpler. Delete the build directory (for example, `rm -rf build`). Run `mkdir build && cd build && cmake ..` again with the same options. The source tree stays unchanged.
 
 
 ## Compile from source
@@ -332,7 +390,14 @@ The guide does not end at `make install`. The job is not done until the database
 
 ### Initialize the data directory
 
-Create a data directory and give ownership to the user that will run the server (for example, `mysql`). Then run `mysqld --initialize` with `--basedir` and `--datadir` set to your install prefix and chosen datadir path. Example (adjust the datadir path and user to match your system):
+Create a data directory and give ownership to the user that will run the server (for example, `mysql`). Then run `mysqld --initialize` with `--basedir` and `--datadir` set to your install prefix and chosen datadir path. A source build does not create the `mysql` user. If the user does not exist, create the group and the user:
+
+```shell
+groupadd mysql
+useradd -r -g mysql -s /bin/false mysql
+```
+
+The following example creates and initializes the data directory. Adjust the path and user to match your system:
 
 ```shell
 mkdir -p /var/lib/mysql-custom
@@ -347,6 +412,12 @@ To skip the temporary password (less secure), use `--initialize-insecure` instea
 
 ### Start the server
 
+Start the server with `mysqld_safe`:
+
+```shell
+/opt/percona-server-{{vers}}/bin/mysqld_safe --user=mysql --basedir=/opt/percona-server-{{vers}} --datadir=/var/lib/mysql-custom &
+```
+
 Package installations provide a systemd unit (or init script) for the default binary path. A custom-prefix install (for example, `/opt/percona-server-{{vers}}`) is not managed by that unit.
 
 !!! note
@@ -356,7 +427,7 @@ Package installations provide a systemd unit (or init script) for the default bi
 
 ## Maintaining a source build
 
-A source build does not receive package-manager updates (`dnf update` / `apt upgrade`). Official packages apply security updates automatically; a custom build is a snapshot, so you must track Percona releases, pull or replace the source, rebuild, and reinstall when a CVE or new release affects your version. From the repository root, pull the latest changes and rebuild (adjust `-j` if needed). You can join these commands with `&&`:
+A source build does not receive package-manager updates (`dnf update` / `apt upgrade`). Official packages apply security updates automatically; a custom build is a snapshot, so you must track Percona releases, pull or replace the source, rebuild, and reinstall when a CVE or new release affects your version. For a branch build, pull the latest changes from the repository root and rebuild (adjust `-j` if needed). You can join these commands with `&&`:
 
 ```shell
 git pull
@@ -366,6 +437,16 @@ cmake ..
 make -j4
 make install
 ```
+
+A release tag build cannot update with `git pull`. The command prints `Already up to date.` and changes nothing. From the repository root, fetch and check out the new tag:
+
+```shell
+git fetch --depth 1 origin tag <new-tag>
+git checkout <new-tag>
+git submodule update --init
+```
+
+Then configure and build in an empty `build` directory. Remove the old `build` directory first. Use the same CMake options.
 
 Applying updates: Obtain fresh source (for example, `git pull` and `git submodule update` in a clone, or a new source tarball). Then choose one of the following paths:
 
