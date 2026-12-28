@@ -401,7 +401,7 @@ event type. The table does not promise that every field appears in every record.
 | `<COMMAND_CLASS>` | Meaning depends on the record: connection events (`Connect`, `Quit`) use `connect`; table-access and query events use the SQL command name (for example `select`, `insert`, `create_table`, `set_option`); message events use the message type (`internal`, `user`); command lifecycle events use the COM name (`Query`, `Ping`, `Quit`); parse events use `Parse`; stored-program events use `Stored Program`; authentication events use `Authentication`. Empty (`<COMMAND_CLASS/>`) on `Ping` records. |
 | `<CONNECTION_ID>` | Client connection ID. |
 | `<CONNECTION_ATTRIBUTES>` | Nested `ATTRIBUTE` elements, each with `NAME` and `VALUE`. Omitted when the record carries no attributes. |
-| `<CONNECTION_TYPE>` | Connection security / transport (for example `TCP/IP`, `SSL`, `Socket`). |
+| `<CONNECTION_TYPE>` | Connection security / transport (for example `TCP/IP`, `SSL`, `Socket`, or `Plugin` for X Protocol connections). |
 | `<STATUS>` | Status code (`0` for success, non-zero for failure). Present on `Query`, `Connect`, `Quit`, `Ping`, `Message`, and authentication records. Also on `Command Start`/`End`, `Query Start`/`Status End` in FULL mode. Not present on table-access records. |
 | `<STATUS_CODE>` | High-level status (`0` for success, `1` for failure). Present alongside `<STATUS>` on `Query`, `Connect`, `Quit`, `Ping`, and `Message` records. |
 | `<SQLTEXT>` | Statement or digest text when the event carries SQL text. |

@@ -984,16 +984,37 @@ The following table lists the escaped forms. `XX` is the hexadecimal value of th
 
 The ICU time limit is 32. The backtracking stack limit is 8000000 bytes. 32 is the default for `regexp_time_limit`. 8000000 bytes is the default for `regexp_stack_limit`. The server does not use the session value of `regexp_time_limit`. The server does not use the session value of `regexp_stack_limit`.
 
-The server treats a match past either limit as no match. The server treats every other match failure as no match.
+Starting in Percona Server for MySQL 8.4.14-15, a match that exceeds either limit, or fails for any other reason, makes the condition undecided. An undecided condition is neither true nor false:
 
-| Context | Effect of a failed match |
+* `not` of an undecided condition is also undecided.
+
+* `and` is false if any operand is false. Otherwise, an undecided operand makes the result undecided.
+
+* `or` is true if any operand is true. Otherwise, an undecided operand makes the result undecided.
+
+The context determines the effect:
+
+| Context | Effect of an undecided condition |
 | --- | --- |
-| `log` | The condition does not select the event. A failed match inside `not` selects the event. |
-| `abort` | The server does not abort the statement. |
-| `print` condition | The server replaces the field. A false `print` condition replaces the field. See [Redact audit log fields](redact-audit-log-fields.md). |
+| `log` | The server logs the event. |
+| `abort` | The server aborts the statement. For the exceptions, see [Events that are not aborted](block-statements-with-audit-filter.md#events-that-are-not-aborted). |
+| `print` condition | The server replaces the field. See [Redact audit log fields](redact-audit-log-fields.md). |
 | `activate` | The server does not activate the replacement filter. |
 
-A failed `log` match can omit the event from the log. A failed match on a positive `abort` condition can allow the statement to execute.
+A failed match can therefore log an event or abort a statement that the pattern does not match.
+
+In Percona Server for MySQL 8.4.13-13, the server treats a failed match as no match. A failed `log` match can omit the event from the log, and a failed `abort` match can allow the statement to execute.
+
+The time limit applies to the search over the whole value, so the form of the pattern matters for long values:
+
+| Pattern | Example | Behavior on long values |
+| --- | --- | --- |
+| Starts with an anchor or with literal text | `^INSERT INTO secret`, `secret_[0-9]+$` | Stays within the time limit for values of several megabytes |
+| Can start to match at most positions | `[a-z]+_secret`, `[0-9]+x` | Reaches the time limit for values from about 100 kilobytes |
+
+!!! warning
+
+    An `abort` condition on `query.str` or `general_query.str` rejects every statement that is long enough for the pattern to reach the time limit, such as a multi-row `INSERT` in a data load. In `abort` conditions on these fields, use patterns that start with an anchor or with literal text.
 
 The server increments the `Audit_log_filter_regex_match_errors` status variable for every failed match. See [Audit log filter status variables](audit-log-filter-variables.md#audit-log-filter-status-variables).
 
@@ -1004,7 +1025,7 @@ SHOW GLOBAL STATUS LIKE 'Audit_log_filter_regex_match_errors';
 The server writes an error log warning for the first failure of each condition. The server reports each additional failure of the same condition at most once per 60 seconds. The following warning is the error log text:
 
 ```text
-Audit log filter 'f': regex '(a+)+$' on field 'general_query.str' failed (timeout: U_REGEX_TIME_OUT); condition treated as not matching. Further failures of this condition are reported at most once per 60 seconds.
+Audit log filter 'f': regex '(a+)+$' on field 'general_query.str' failed (timeout: U_REGEX_TIME_OUT); the condition is undecided. Further failures of this condition are reported at most once per 60 seconds.
 ```
 
 The server matches a killed statement in the normal way. The server matches a killed connection in the normal way. The server matches a statement that `MAX_EXECUTION_TIME` stops in the normal way. `KILL` does not interrupt a regex match after the match starts. The server applies `KILL` after the match completes. The server applies `KILL` after the match reaches a limit.
@@ -1151,7 +1172,7 @@ This logs `general`/`status` events whose `general_command` is either `Query` (l
 
 ### Block execution with `abort`
 
-An `event` block can carry an `abort` item that prevents matching statements from executing. The same block cannot carry both `log` and `abort`; use separate event blocks when you need both behaviors on the same class. Because blocking is a policy-enforcement capability — not observability — it is covered on its own page: [Block statements with an audit log filter](block-statements-with-audit-filter.md).
+An `event` block can carry an `abort` item that prevents matching statements from executing. For the exceptions, see [Events that are not aborted](block-statements-with-audit-filter.md#events-that-are-not-aborted). The same block cannot carry both `log` and `abort`; use separate event blocks when you need both behaviors on the same class. Because blocking is a policy-enforcement capability — not observability — it is covered on its own page: [Block statements with an audit log filter](block-statements-with-audit-filter.md).
 
 ### Reference predefined variables
 

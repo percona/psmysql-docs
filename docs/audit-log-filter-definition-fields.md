@@ -29,7 +29,7 @@ For SQL command values (`create_db`, `select`, `grant`, and so on), typical even
 
 * Lifecycle-related records with class names `audit`, `server_startup`, and `server_shutdown` are not valid filter-definition targets. Startup and shutdown lifecycle events are ignored by the audit log filter if they are received.
 
-* For `connection.connection_type`, the validator accepts numeric values `0`–`5` and the pseudo-constants `::undefined`, `::tcp/ip`, `::socket`, `::named_pipe`, `::ssl`, and `::shared_memory`.
+* For `connection.connection_type`, the validator accepts numeric values `0`–`5` and the pseudo-constants `::undefined`, `::tcp/ip`, `::socket`, `::named_pipe`, `::ssl`, and `::shared_memory`. Starting in Percona Server for MySQL 8.4.14-15, the validator also accepts `6` (`::internal`) and `7` (`::plugin`).
 
 ## `general`
 
@@ -79,7 +79,7 @@ REDUCED mode: `connect`, `disconnect`, `change_user`
 | `ip.length` | unsigned integer | Connection IP address length. |
 | `database.str` | string | Default database specified at connection time. |
 | `database.length` | unsigned integer | Default database name length. |
-| `connection_type` | integer | Connection type code. Use a numeric value from `0` to `5` or one of the pseudo-constants in the following table. |
+| `connection_type` | integer | Connection type code. Use a numeric value from `0` to `5`, or one of the pseudo-constants in the following table. Starting in Percona Server for MySQL 8.4.14-15, the values `6` and `7` are also valid. |
 
 `connection_type` values:
 
@@ -91,6 +91,8 @@ REDUCED mode: `connect`, `disconnect`, `change_user`
 | `3` or `::named_pipe` | Named pipe |
 | `4` or `::ssl` | TCP/IP with encryption |
 | `5` or `::shared_memory` | Shared memory |
+| `6` or `::internal` | Internal connection. Available starting in Percona Server for MySQL 8.4.14-15. |
+| `7` or `::plugin` | Connection that a plugin opens, for example an X Protocol connection. Available starting in Percona Server for MySQL 8.4.14-15. |
 
 ## `table_access`
 

@@ -20,9 +20,33 @@ Available UDFs:
 | [audit_log_filter_set_filter(filter_name, definition)](#audit_log_filter_set_filterfilter_name-definition) |
 | audit_log_filter_set_user(user_name, filter_name)|
 
+### Function arguments
+
+Starting in Percona Server for MySQL 8.4.14-15, the functions that take a filter name, filter definition, user name, password, or keyring ID accept constants, table columns, and prepared statement parameters:
+
+```sql
+PREPARE set_user FROM 'SELECT audit_log_filter_set_user(?, ?)';
+SET @user = 'user1@localhost', @filter = 'log_all';
+EXECUTE set_user USING @user, @filter;
+```
+
+A prepared statement parameter must be the whole argument. An expression that contains a parameter, such as `CONCAT(?, '@localhost')`, is not supported.
+
+The functions check each value and reject the following:
+
+* `NULL` or an empty string
+
+* A string that contains a NUL byte
+
+* A string that is not valid `utf8mb4` after conversion from its character set
+
+* A string that exceeds the length limit of the argument
+
 ### audit_log_encryption_password_get(keyring_id)
 
 Returns the audit encryption password (and iteration metadata) from the enabled keyring. Without a working keyring, the call errors.
+
+This function requires the `AUDIT_ADMIN` privilege. Percona Server for MySQL 8.4.13-13 adds this requirement.
 
 #### Parameters
 
@@ -52,13 +76,23 @@ SELECT audit_log_encryption_password_get();
 
 Sets a new audit encryption password in the keyring (and may rotate the log file when encryption is active—see [Audit Log Filter compression and encryption](audit-log-filter-compression-encryption.md)).
 
+This function requires the `AUDIT_ADMIN` privilege. Percona Server for MySQL 8.4.13-13 adds this requirement.
+
 #### Parameters
 
 `new_password` — String up to 766 bytes.
 
 #### Returns
 
-`OK` on success; an error string on failure.
+`OK` on success; an error on failure.
+
+Starting in Percona Server for MySQL 8.4.14-15, the function also reports a log rotation that fails after the password is stored:
+
+```{.text .no-copy}
+ERROR HY000: audit_log_encryption_password_set_udf UDF failed; ERROR: The password is set, but the log rotation failed: 'Permission denied'
+```
+
+The new password is already in the keyring in this case, and the component uses it for the next log file it opens. Do not set the password again. Fix the cause and run [`audit_log_rotate()`](#audit_log_rotate).
 
 #### Example
 
@@ -85,6 +119,12 @@ Table edits alone—including direct DML and [`audit_log_filter_set_filter()`](#
 From Percona Server for MySQL 8.4.10-10 onward, a flush detaches existing sessions until they reconnect or run `CHANGE_USER`; new connections pick up the reloaded registry immediately. If you cannot tolerate a gap, reconnect clients after flushing.
 
 If `audit_log_filter_flush()` fails, the call returns an error message in the result string and the previously loaded filter rules and user assignments stay in effect. The audit log keeps writing under the prior configuration until the next successful flush replaces it. Retry the call after correcting the underlying cause so that the new on-disk rules take effect.
+
+Starting in Percona Server for MySQL 8.4.14-15:
+
+* The flush only reads the audit tables, so it also works when `read_only` or `super_read_only` is enabled. The functions that change the audit tables still fail on a read-only server.
+
+* The flush returns an error if the calling session holds a conflicting lock on `mysql.audit_log_filter` or `mysql.audit_log_user`, for example from `LOCK TABLES ... WRITE`. Release the lock and retry.
 
 This function requires the `AUDIT_ADMIN` privilege.
 
@@ -116,19 +156,21 @@ SELECT audit_log_filter_flush();
 
 Reads JSON or JSONL audit files and returns events as a JSON array string. Other formats error.
 
+This function requires the `AUDIT_ADMIN` privilege. Percona Server for MySQL 8.4.13-13 adds this requirement.
+
 #### Parameters
 
 The function accepts a single JSON argument that selects a starting point. Four forms are valid:
 
-* Empty or omitted argument. The function continues from the current read cursor in this session. Calling `audit_log_read()` with no argument is equivalent to passing `'{}'`. Both forms require a read context that an earlier call already established. Without a context, the call returns the `Wrong argument format` error.
+* Empty or omitted argument. The function continues from the current read cursor in this session. Calling `audit_log_read()` with no argument is equivalent to passing `'{}'`. Both forms require a read context that an earlier call already established. Without a context, `audit_log_read()` returns the `Reader not initialized.` error, and `audit_log_read('{}')` returns the `Wrong arguments list` error.
 
-* `start` envelope. The function begins a new read sequence at the position described by an inner bookmark. The bookmark accepts `timestamp` and `id`. A `timestamp`-only start is legal. When the timestamp has no time part, the component assumes `00:00:00`.
+* `start` envelope. The function begins a new read sequence at the first event at or after the inner `timestamp`. The function ignores an `id` inside the envelope. To start at a specific event, use a bookmark literal. When the timestamp has no time part, the component assumes `00:00:00`.
 
 * Bookmark literal. Pass the JSON returned by [`audit_log_read_bookmark()`](#audit_log_read_bookmark) directly, with no `start` envelope. The bookmark form requires both `timestamp` and `id`. Passing one without the other returns the `Wrong argument format` error. Passing a non-string `timestamp` or a non-integer `id` returns the `bad bookmark format` error.
 
-* JSON `null`. The argument `'null'` closes the active read sequence in this session. Use this form to release the reader cursor before opening a new sequence with a different `start` or bookmark. The function returns the string `OK`.
+* JSON `null`. The argument `'null'` closes the active read sequence in this session. Use this form to release the reader cursor when you stop reading before the end of the log. The function returns the string `OK`.
 
-Position arguments are mutually exclusive. A single call cannot combine `start` with a top-level `timestamp` or `id`. A call cannot supply a new `start` or bookmark while a read context is already active in the session. To reposition, close the sequence with `'null'` and then issue a new `start` or bookmark literal.
+Position arguments are mutually exclusive. A single call cannot combine `start` with a top-level `timestamp` or `id`. To reposition, issue a new `start` or bookmark literal. Starting in Percona Server for MySQL 8.4.11-11, this call closes the active sequence and begins a new one. In earlier releases, close the active sequence with `'null'` first.
 
 The optional `max_array_length` key caps how many events the call returns. Use it to page through dense periods or to limit response size. The key is valid in any form that supplies a position.
 
@@ -137,6 +179,8 @@ Seed reads with [`audit_log_read_bookmark()`](#audit_log_read_bookmark) when you
 #### Returns
 
 JSON array text, JSON `NULL` when no more events are available, the literal string `OK` when the call closes the active read sequence with the `'null'` argument, or an error. From Percona Server 8.4.8-8 onward, output is strictly valid JSON, honors `max_array_length`, and resumes cleanly from bookmarks.
+
+The call returns the `Could not read log` error when the component cannot read a log file that the sequence needs. For the causes and the recovery steps, see [Handle read errors](reading-audit-log-filter-files.md#handle-read-errors).
 
 #### Examples
 
@@ -180,7 +224,7 @@ Address a single specific event by passing a bookmark literal with `timestamp` a
 SELECT audit_log_read('{"timestamp": "2026-05-20 12:28:10", "id": 1561422}');
 ```
 
-Close the active read sequence so that the next call can open a new one at a different position:
+Close the active read sequence when you stop reading before the end of the log:
 
 ```sql
 SELECT audit_log_read('null');
@@ -189,6 +233,8 @@ SELECT audit_log_read('null');
 ### audit_log_read_bookmark()
 
 Returns a JSON bookmark for the latest event (JSON / JSONL only—other formats error).
+
+This function requires the `AUDIT_ADMIN` privilege. Percona Server for MySQL 8.4.13-13 adds this requirement.
 
 Pass the bookmark into [`audit_log_read()`](#audit_log_read) to begin there.
 
@@ -309,7 +355,9 @@ None.
 
 #### Returns
 
-This function returns the renamed file name.
+This function returns the renamed file name, or a string that starts with `ERROR: Log rotation failed:` and gives the reason.
+
+Starting in Percona Server for MySQL 8.4.14-15, the function returns an empty string if an earlier rotation left the log closed and this call opened the log without a file to rename. For details, see [Failed log rotation](manage-audit-log-filter.md#failed-log-rotation).
 
 #### Example
 
@@ -881,7 +929,7 @@ Behavior:
 
 Recommendation: When both `audit_log_filter.rotate_on_size` and `audit_log_filter.max_size` are greater than 0, set `audit_log_filter.max_size` to at least seven times the `audit_log_filter.rotate_on_size` value.
 
-Pruning requirements: Configure [`audit_log_filter.max_size`](#audit_log_filtermax_size) for size-based pruning or [`audit_log_filter.prune_seconds`](#audit_log_filterprune_seconds) for age-based pruning. The two options are mutually exclusive. Pruning runs when you set either variable, when automatic rotation occurs, or when you call [`audit_log_rotate()`](#audit_log_rotate).
+Pruning requirements: Configure [`audit_log_filter.max_size`](#audit_log_filtermax_size) for size-based pruning or [`audit_log_filter.prune_seconds`](#audit_log_filterprune_seconds) for age-based pruning. The two options are mutually exclusive. Pruning runs when you set either variable, when automatic rotation occurs, or when you call [`audit_log_rotate()`](#audit_log_rotate). For the files that pruning removes and for pruning during installation, see [Pruning](manage-audit-log-filter.md#pruning).
 
 #### Example
 
@@ -906,7 +954,7 @@ SET GLOBAL audit_log_filter.max_size = 10737418240;
 
 Defines when passwords may be removed and measured in days.
 
-Encrypted log files have passwords stored in the keyring. The component also stores a password history. A password does not expire, despite being past the value, in case the password is used for rotated audit logs. The operation of creating a password also archives the previous password.
+Encrypted log files have passwords stored in the keyring. The component also stores a password history. A password does not expire, despite being past the value, in case the password is used for rotated audit logs. Starting in Percona Server for MySQL 8.4.14-15, the component also never removes the active password. The operation of creating a password also archives the previous password.
 
 The default value is 0 (zero). This value disables the expiration of passwords. Passwords are retained forever. 
 
@@ -941,7 +989,7 @@ A value of 0 (zero) is the default and disables pruning. The maximum value is 18
 
 A value greater than 0 enables pruning. An audit log filter file can be pruned after this value.
 
-To enable log pruning, set [`audit_log_filter.max_size`](#audit_log_filtermax_size) for size-based pruning or [`audit_log_filter.prune_seconds`](#audit_log_filterprune_seconds) for age-based pruning. The two options are mutually exclusive — setting one to a positive value clears the other. Pruning runs when you set either variable, when automatic rotation occurs (`rotate_on_size` &gt; 0), or when you call [`audit_log_rotate()`](#audit_log_rotate). 
+To enable log pruning, set [`audit_log_filter.max_size`](#audit_log_filtermax_size) for size-based pruning or [`audit_log_filter.prune_seconds`](#audit_log_filterprune_seconds) for age-based pruning. The two options are mutually exclusive — setting one to a positive value clears the other. Pruning runs when you set either variable, when automatic rotation occurs (`rotate_on_size` &gt; 0), or when you call [`audit_log_rotate()`](#audit_log_rotate). For the files that pruning removes and for pruning during installation, see [Pruning](manage-audit-log-filter.md#pruning).
 
 #### Example
 
@@ -962,11 +1010,13 @@ SET GLOBAL audit_log_filter.prune_seconds = 604800;
 | Unit | Bytes |
 | Default | 32768  |
 | Minimum value | 32768 |
-| Maximum value | 4294967295 |
+| Maximum value | 16777216 |
 
 Introduced in Percona Server for MySQL 8.4.10-10, this option is supported for JSON-format and JSONL-format files.
 
-The size of the buffer for reading from the audit log filter file. `audit_log_read()` reads only from this buffer size.
+The target size of one batch of events that `audit_log_read()` returns. Starting in Percona Server for MySQL 8.4.13-13, an event larger than this value is returned whole in its own batch.
+
+Starting in Percona Server for MySQL 8.4.14-15, the maximum value is 16777216. A larger value is lowered to the maximum with a warning. Earlier releases do not enforce this maximum.
 
 #### Example
 
@@ -1132,7 +1182,7 @@ Counters and gauges for audit filter activity. These are not configuration: you 
   <tbody>
     <tr>
       <td><code>audit_log_filter_current_size</code></td>
-      <td>Current size in bytes of the active audit log file. Resets when the log is rotated.</td>
+      <td>Current size in bytes of the active audit log file. Resets when the log is rotated. The value is 0 while the log file is closed after a <a href="manage-audit-log-filter.html#failed-log-rotation">failed rotation</a>.</td>
       <td><code>SHOW GLOBAL STATUS LIKE 'audit_log_filter_current_size';</code></td>
     </tr>
     <tr>
@@ -1157,7 +1207,7 @@ Counters and gauges for audit filter activity. These are not configuration: you 
     </tr>
     <tr>
       <td><code>audit_log_filter_events_lost</code></td>
-      <td>Number of audit events not written, including PERFORMANCE-mode drops and failures from the log writer.</td>
+      <td>Number of audit events not written, including PERFORMANCE-mode drops, failures from the log writer, and events that arrive while the log file is closed after a <a href="manage-audit-log-filter.html#failed-log-rotation">failed rotation</a>.</td>
       <td><code>SHOW GLOBAL STATUS LIKE 'audit_log_filter_events_lost';</code></td>
     </tr>
     <tr>
@@ -1167,7 +1217,7 @@ Counters and gauges for audit filter activity. These are not configuration: you 
     </tr>
     <tr>
       <td><code>Audit_log_filter_regex_match_errors</code></td>
-      <td>Number of failed <code>regex</code> matches in filter conditions. The count includes matches that exceed the time limit or the stack limit. Percona Server for MySQL 8.4.13-13 adds this variable. See <a href="write-filter-definitions.md#regular-expression-field-conditions">Regular expression field conditions</a>.</td>
+      <td>Number of failed <code>regex</code> matches in filter conditions. The count includes matches that exceed the time limit or the stack limit. Percona Server for MySQL 8.4.13-13 adds this variable. See <a href="write-filter-definitions.html#regular-expression-field-conditions">Regular expression field conditions</a>.</td>
       <td><code>SHOW GLOBAL STATUS LIKE 'Audit_log_filter_regex_match_errors';</code></td>
     </tr>
     <tr>

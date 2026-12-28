@@ -3,7 +3,7 @@
 The Audit Log Filter can do more than observe. An `abort` item inside an `event` block prevents matching statements from executing. Blocked statements are recorded in the server error log (not the audit log), and the client sees the following error:
 
 ```none
-ERROR 1045 (28000): Statement was aborted by an audit log filter
+ERROR 3164 (HY000): Statement was aborted by an audit log filter.
 ```
 
 Use blocking to enforce policy at the SQL layer — for example, to stop writes against a sensitive table from any application path, independently of GRANTs.
@@ -18,8 +18,8 @@ For background on how filters are authored, see [Write audit_log_filter definiti
 
 `abort` lives inside an `event` block and can be:
 
-* A Boolean — `true` aborts every event the `event` block matches; `false` is a no-op.
-* A condition — built from `field`, `and`, `or`, `not`, `variable`, or `function` items (same grammar as a `log` condition). The event is aborted when the condition evaluates to true.
+* A Boolean — `true` aborts every matching event that the server can abort (see [Events that are not aborted](#events-that-are-not-aborted)); `false` is a no-op.
+* A condition — built from `field`, `and`, `or`, `not`, `variable`, or `function` items (same grammar as a `log` condition). The event is aborted when the condition evaluates to true, with the same exceptions.
 
 ```json
 "event": {
@@ -29,6 +29,28 @@ For background on how filters are authored, see [Write audit_log_filter definiti
 ```
 
 For the field grammar used in conditions, see [Test event field values](write-filter-definitions.md#test-event-field-values) and [Combine conditions with logical operators](write-filter-definitions.md#combine-conditions-with-logical-operators) on the authoring page.
+
+If the condition contains a `regex` match that fails, for example because it reaches the time limit, the server aborts the statement. See [Limits and failed matches](write-filter-definitions.md#limits-and-failed-matches).
+
+## Events that are not aborted
+
+The server does not abort an event that satisfies an `abort` condition in the following cases:
+
+* The account has both the `SYSTEM_USER` and `AUDIT_ABORT_EXEMPT` privileges.
+
+* The event is one that the server cannot abort:
+
+    * `general` events `status`, `error`, and `result`
+
+    * `connection` event `disconnect`
+
+    * `command` event `end`, and `command` event `start` for commands such as `Quit` and `Ping`
+
+    * All `authentication` events
+
+* The statement has already failed. An example is the `query` event `status_end` of a statement that ended with an error.
+
+Starting in Percona Server for MySQL 8.4.14-15, the component writes each of these events to the audit log and applies the `print` actions of the event. The `abort` item takes precedence over the other actions of the event: the component writes the record even if a `log` condition in another `event` block is false, and the event does not activate a replacement filter.
 
 ## Example 1: Block all DML on any table
 

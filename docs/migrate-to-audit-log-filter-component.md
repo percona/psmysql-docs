@@ -59,7 +59,7 @@ See also [Upgrade from plugins to components → Transition after upgrade](upgra
 
 6. Cut over. Uninstall the plugin with `UNINSTALL PLUGIN audit_log;`, remove `audit_log_*` entries from `my.cnf`, and leave the component as the sole audit writer. If you also had the transitional `audit_log_filter` plugin loaded, uninstall it as well.
 
-7. Verify. Log in as a subject account, execute a representative statement, and read the new log with [`audit_log_read()`](audit-log-filter-variables.md#audit_log_read) or by opening the file.
+7. Verify. Log in as a subject account and execute a representative statement. Then read the new log with [`audit_log_read()`](audit-log-filter-variables.md#audit_log_read) from an account that has the `AUDIT_ADMIN` privilege, or open the file. See [Cutover and verification](#cutover-and-verification).
 
 ## Option and variable mapping
 
@@ -252,13 +252,13 @@ Accounts that do not match `app@%` or `admin@localhost` — and that have no exp
     SELECT * FROM mysql.component WHERE component_urn = 'file://component_audit_log_filter';
     ```
 
-2. Log in as a subject account, run a representative statement, and read the new log:
+2. Run a representative statement as a subject account. Then read the log as an account with the `AUDIT_ADMIN` privilege. Replace `<CUTOVER_DATE>` with the date of the cutover, for example `2027-01-15`:
 
     ```sql
-    SELECT audit_log_read('{}');
+    SELECT audit_log_read('{"start": {"timestamp": "<CUTOVER_DATE>"}}');
     ```
 
-    See [Read log files](reading-audit-log-filter-files.md).
+    `audit_log_read()` reads only JSON and JSONL files. If [`audit_log_filter.format`](audit-log-filter-variables.md#audit_log_filterformat) has another value, open the log file instead. See [Read log files](reading-audit-log-filter-files.md).
 
 3. Uninstall the legacy plugin and clear its settings from `my.cnf`:
 
