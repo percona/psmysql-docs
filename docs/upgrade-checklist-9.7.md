@@ -139,6 +139,16 @@ Take the following actions:
 
 * [ ] Remove `plugin-load-add=audit_log.so` and the plugin's `audit_log_*` options, such as `audit_log_format` and `audit_log_policy`, from `my.cnf`. Keep the component's `audit_log_filter.*` variables.
 
+### Check the KMIP keyring server certificate
+
+Impact: From 9.7.4-5, `component_keyring_kmip` verifies the KMIP server certificate by default. A wrong `server_ca` value prevents the keyring from loading.
+
+Take the following actions:
+
+* [ ] If the server uses a KMIP keyring, check the `server_ca` value. The value must be the certificate of the authority that signed the KMIP server certificate.
+
+* [ ] See [TLS verification](./using-kmip.md#tls-verification).
+
 ### Update replication syntax and operational scripts
 
 Impact: `MASTER` and `SLAVE` syntax is removed and causes syntax errors. Use `SOURCE` and `REPLICA` commands.
