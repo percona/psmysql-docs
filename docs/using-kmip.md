@@ -58,3 +58,26 @@ The configuration settings are either in a global configuration file or a local 
      ```
 
 For more information, see [Keyring Component installation :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/keyring-component-installation.html).
+
+## TLS verification
+
+The configuration file for the KMIP keyring accepts the following Transport Layer Security (TLS) options:
+
+| Option | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `tls_peer_verification` | boolean | No | `true` | When `true`, verifies the TLS certificate of the KMIP server against `server_ca`. The default was `false` before Percona Server for MySQL 9.7.4-5 |
+| `tls_hostname_verification` | boolean | No | `false` | When `true`, verifies `server_addr` against the Subject Alternative Name (SAN) or Common Name (CN) of the KMIP server certificate. Requires `tls_peer_verification` to be `true` |
+
+Starting with Percona Server for MySQL 9.7.4-5, `tls_peer_verification` defaults to `true`. The KMIP keyring component rejects connections to KMIP servers that present a certificate that `server_ca` does not validate. In earlier versions, the default is `false`.
+
+`tls_hostname_verification` defaults to `false`, because existing server certificates may not name `server_addr`. Enable both options in production deployments. Starting with Percona Server for MySQL 9.7.4-5, the component writes a warning to the error log while either option is disabled.
+
+For peer verification, set `server_ca` to the certificate of the certificate authority that signed the KMIP server certificate, not to the server certificate itself. To enable hostname verification, set `server_addr` to match the SAN or CN of the KMIP server certificate.
+
+!!! important
+
+    Check `server_ca` before you upgrade to 9.7.4-5 or later. If `server_ca` does not validate the KMIP server certificate, the component cannot connect to the KMIP server and the keyring is not loaded. The error log then contains `certificate verify failed`. To keep the earlier behavior, set `tls_peer_verification` to `false` in the configuration file. The component then does not verify the KMIP server certificate.
+
+## Key owners
+
+Starting with Percona Server for MySQL 9.7.4-5, the KMIP keyring component stores the owner of each key. Keys keep their owner after a restart. Keys stored by earlier versions load with no owner.
