@@ -48,6 +48,20 @@ If the password is correct, and the LDAP server finds a match, then LDAP authent
 
 The database server compares the client user name to the authenticated user name. If these names are the same, the database server uses the client user name to check for privileges. If the name differs, then the database server looks for an account that matches the authenticated name.
 
+### SASL identity check
+
+Starting with Percona Server for MySQL 8.0.46-42, `authentication_ldap_sasl` checks the identity that the LDAP server reports after the SASL bind. The identity must match the LDAP entry of the MySQL account. The database server refuses the login if the SASL identity maps to a different entry.
+
+The check has the following requirements:
+
+* The LDAP server must support the "Who am I?" operation (RFC 4532).
+
+* The bound user must have permission to see its own entry and the account entry.
+
+Before you upgrade, verify the DN for each account. The DN comes from the authentication string or from an LDAP search.
+
+Simple LDAP authentication is unaffected.
+
 ## Prerequisites for authentication
 
 The LDAP authentication plugins required the following:
