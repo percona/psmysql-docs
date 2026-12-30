@@ -113,6 +113,20 @@ The KMIP keyring backend rejects AES keys of any other length. The `keyring_udf`
 
     Review any scripts or tooling that use non-standard AES key sizes before you upgrade.
 
+## Key owners
+
+A key owner is the user account that a key belongs to. For example, the `keyring_udf` functions store each key under the `user@host` account that creates the key.
+
+Before Percona Server for MySQL 8.4.13-14, `component_keyring_kmip` loses the key owner after a server restart or keyring reload.
+
+Starting with Percona Server for MySQL 8.4.13-14, `component_keyring_kmip` has the following behavior:
+
+* The component stores the key owner with the KMIP object
+
+* Keys keep their owner after a restart
+
+* Keys from earlier versions load without an owner
+
 --8<--- "keyring-components-verification.md"
 
 ## Related topics
