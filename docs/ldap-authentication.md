@@ -58,6 +58,28 @@ The mechanism already keeps a container with external roles (ones granted on req
 
 Privileges are not revoked immediately when a user is removed from a group, because the MySQL server does not directly synchronize with the LDAP server.
 
+Starting with Percona Server for MySQL 9.7.4-5, the role list holds at most 511 characters. When the list is longer, the database server cuts the list after the last complete role. Before this version, the database server could cut the list in the middle of a role name.
+
+Do not combine LDAP proxy mapping with external roles on the same account. This combination is a misconfiguration.
+
+Starting with Percona Server for MySQL 9.7.4-5, the database server handles this misconfiguration when a user connects:
+
+* Ignores the mapped roles
+
+* Removes the roles that the database server granted to the account earlier
+
+* Writes a warning to the error log
+
+The login still succeeds. The warning applies to the following logins:
+
+| Login type | Error code |
+|---|---|
+| Proxied login | `MY-048301` |
+| Direct login as an account named in a `PROXY` grant | `MY-048302` |
+| Multi-factor login | `MY-048303` |
+
+The database server writes the warning on every such login. To reduce log flooding, suppress the three error codes with [`log_error_suppression_list` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/server-system-variables.html#sysvar_log_error_suppression_list). Alternatively, rate-limit the warnings with the `log_filter_dragnet` component.
+
 ## Prerequisites for authentication
 
 The LDAP authentication plugins required the following:
