@@ -63,7 +63,7 @@ For more information, see [Keyring Component installation :octicons-link-externa
 
 A key owner is the user account that a key belongs to. For example, the `keyring_udf` functions store each key under the `user@host` account that creates the key.
 
-Versions of `component_keyring_kmip` earlier than Percona Server for MySQL 9.7.4-5 lose the key owner after a server restart or a keyring reload.
+Before Percona Server for MySQL 9.7.4-5, `component_keyring_kmip` loses the key owner after a server restart or keyring reload.
 
 Starting with Percona Server for MySQL 9.7.4-5, `component_keyring_kmip` has the following behavior:
 
