@@ -274,3 +274,29 @@ If you installed either plugin at [server startup](#load-the-plugins-at-server-s
     ```
 
     If you used `SET_PERSIST`, use `RESET PERSIST` to remove the settings.
+
+## External roles and proxy mapping
+
+The LDAP authentication plugins can grant MySQL roles to LDAP groups. Configure these external roles with [`authentication_ldap_simple_group_role_mapping`](ldap-simple-variables.md#authentication_ldap_simple_group_role_mapping) or [`authentication_ldap_sasl_group_role_mapping`](ldap-sasl-variables.md#authentication_ldap_sasl_group_role_mapping).
+
+Starting with Percona Server for MySQL 8.0.46-42, the role list holds at most 511 characters. When the list is longer, the database server cuts the list after the last complete role. Before this version, the database server could cut the list in the middle of a role name.
+
+Do not combine LDAP proxy mapping with external roles on the same account. This combination is a misconfiguration.
+
+Starting with Percona Server for MySQL 8.0.46-42, the database server handles this misconfiguration when a user connects:
+
+* Ignores the mapped roles
+
+* Removes the roles that the database server granted to the account earlier
+
+* Writes a warning to the error log
+
+The login still succeeds. The warning applies to the following logins:
+
+| Login type | Error code |
+|---|---|
+| Proxied login | `MY-048301` |
+| Direct login as an account named in a `PROXY` grant | `MY-048302` |
+| Multi-factor login | `MY-048303` |
+
+The database server writes the warning on every such login. To reduce log flooding, suppress the three error codes with [`log_error_suppression_list` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/8.0/en/server-system-variables.html#sysvar_log_error_suppression_list). Alternatively, rate-limit the warnings with the `log_filter_dragnet` component.
