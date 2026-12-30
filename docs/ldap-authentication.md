@@ -296,7 +296,7 @@ The LDAP group name must match the group name from LDAP. By default, the databas
 
 When the user belongs to multiple mapped groups, the database server grants each matching role.
 
-Starting with Percona Server for MySQL 8.4.13-14, the role list holds at most 511 characters. When the list is longer, the database server cuts the list after the last complete role. Before this version, the server could cut the list in the middle of a role name.
+Starting with Percona Server for MySQL 8.4.13-14, the role list holds at most 511 characters. When the list is longer, the database server cuts the list after the last complete role. Before this version, the database server could cut the list in the middle of a role name.
 
 Group membership lookup requires [authentication_ldap_simple_bind_root_dn](ldap-system-variables.md#authentication_ldap_simple_bind_root_dn) and [authentication_ldap_simple_bind_root_pwd](ldap-system-variables.md#authentication_ldap_simple_bind_root_pwd), or the SASL equivalents. See [Map LDAP groups to MySQL roles](#map-ldap-groups-to-mysql-roles).
 
@@ -329,7 +329,7 @@ Starting with Percona Server for MySQL 8.4.13-14, the database server handles th
 
 * Ignores the mapped roles
 
-* Removes the roles that the server granted to the account earlier
+* Removes the roles that the database server granted to the account earlier
 
 * Writes a warning to the error log
 
@@ -341,7 +341,7 @@ The login still succeeds. The warning applies to the following logins:
 | Direct login as an account named in a `PROXY` grant | `MY-048302` |
 | Multi-factor login | `MY-048303` |
 
-The server writes the warning on every such login. To reduce log flooding, suppress the three error codes with [`log_error_suppression_list` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/server-system-variables.html#sysvar_log_error_suppression_list). Alternatively, rate-limit the warnings with the `log_filter_dragnet` component.
+The database server writes the warning on every such login. To reduce log flooding, suppress the three error codes with [`log_error_suppression_list` :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/server-system-variables.html#sysvar_log_error_suppression_list). Alternatively, rate-limit the warnings with the `log_filter_dragnet` component.
 
 ## Create a user using simple LDAP authentication
 
