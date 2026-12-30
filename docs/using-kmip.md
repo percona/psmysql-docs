@@ -70,13 +70,13 @@ The configuration file for the KMIP keyring accepts the following Transport Laye
 
 Starting with Percona Server for MySQL 9.7.4-5, `tls_peer_verification` defaults to `true`. The KMIP keyring component rejects connections to KMIP servers that present a certificate that `server_ca` does not validate. In earlier versions, the default is `false`.
 
-`tls_hostname_verification` defaults to `false`, because existing server certificates may not name `server_addr`. Enable both options in production deployments. Starting with Percona Server for MySQL 9.7.4-5, the component writes a warning to the error log while either option is disabled.
+Existing server certificates may not name `server_addr`. For this reason, `tls_hostname_verification` defaults to `false`. Enable both options in production deployments. Starting with Percona Server for MySQL 9.7.4-5, the component writes an error log warning while either option is `false`.
 
-For peer verification, set `server_ca` to the certificate of the certificate authority that signed the KMIP server certificate, not to the server certificate itself. To enable hostname verification, set `server_addr` to match the SAN or CN of the KMIP server certificate.
+For peer verification, set `server_ca` to the certificate of the certificate authority that signed the KMIP server certificate. Do not use the server certificate itself. To enable hostname verification, set `server_addr` to match the SAN or CN of the KMIP server certificate.
 
 !!! important
 
-    Check `server_ca` before you upgrade to 9.7.4-5 or later. If `server_ca` does not validate the KMIP server certificate, the component cannot connect to the KMIP server and the keyring is not loaded. The error log then contains `certificate verify failed`. To keep the earlier behavior, set `tls_peer_verification` to `false` in the configuration file. The component then does not verify the KMIP server certificate.
+    Check `server_ca` before you upgrade to 9.7.4-5 or a higher version. If `server_ca` does not validate the KMIP server certificate, the component cannot connect to the KMIP server. The keyring then does not load. The error log then contains `certificate verify failed`. To keep the earlier behavior, set `tls_peer_verification` to `false` in the configuration file. The component then does not verify the KMIP server certificate.
 
 ## Key owners
 
