@@ -131,9 +131,9 @@ mysql -u <username> -p -h <host> --enable-cleartext-plugin
 
 ### Failed connections
 
-A PAM account that connects over unencrypted TCP without clear-text authentication receives error 2061. Each failed attempt counts as a failed login on the server and can lock the account.
+A PAM account that connects over unencrypted TCP without clear-text authentication receives error 2061. Each failed attempt counts as a failed login on the server. A failed login can lock the account.
 
-The following connections are affected when they use a PAM account without TLS:
+The connection requirement affects the following connections when they use a PAM account without TLS:
 
 * Replication with `SOURCE_SSL=0`
 
