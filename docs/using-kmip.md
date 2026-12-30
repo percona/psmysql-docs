@@ -64,3 +64,17 @@ The configuration settings are either in a global configuration file or a local 
 ```
 
 For more information, see [Keyring Component installation :octicons-link-external-16:](https://dev.mysql.com/doc/refman/8.0/en/keyring-component-installation.html)
+
+## Key owners
+
+A key owner is the user account that a key belongs to. For example, the `keyring_udf` functions store each key under the `user@host` account that creates the key.
+
+Versions of `component_keyring_kmip` earlier than Percona Server for MySQL 8.0.46-42 lose the key owner after a server restart or a keyring reload.
+
+Starting with Percona Server for MySQL 8.0.46-42, `component_keyring_kmip` has the following behavior:
+
+* The component stores only keys without an owner
+
+* Requests to store or generate a user-owned key fail, including `keyring_udf` requests
+
+* Offline key migration to the component fails if the source keyring has user-owned keys
