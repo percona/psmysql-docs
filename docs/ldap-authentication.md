@@ -278,7 +278,7 @@ When the client user name and authenticated user name match, the database server
 
 ### SASL identity check
 
-Starting with Percona Server for MySQL 8.4.13-14, `authentication_ldap_sasl` checks the identity that the LDAP server reports after the SASL bind. The identity must match the LDAP entry of the MySQL account. The server refuses the login if the SASL identity maps to a different entry.
+Starting with Percona Server for MySQL 8.4.13-14, `authentication_ldap_sasl` checks the identity that the LDAP server reports after the SASL bind. The identity must match the LDAP entry of the MySQL account. The database server refuses the login if the SASL identity maps to a different entry.
 
 The check has the following requirements:
 
@@ -286,7 +286,7 @@ The check has the following requirements:
 
 * The bound user must have permission to see its own entry and the account entry.
 
-Before you upgrade, verify the configured or searched DN for each account.
+Before you upgrade, verify the DN for each account. The DN comes from the authentication string or from an LDAP search.
 
 Simple LDAP authentication is unaffected.
 
