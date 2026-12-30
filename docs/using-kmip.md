@@ -91,7 +91,11 @@ For peer verification, set `server_ca` to the certificate of the certificate aut
 
 !!! important
 
-    Check `server_ca` before you upgrade to 8.4.13-14 or later. If `server_ca` does not validate the KMIP server certificate, the component cannot connect to the KMIP server and the keyring is not loaded. The error log then contains `certificate verify failed`.
+    Check `server_ca` before you upgrade to 8.4.13-14 or later. If `server_ca` does not validate the KMIP server certificate, the component cannot connect to the KMIP server and the keyring is not loaded. The error log then contains `certificate verify failed`. To keep the earlier behavior, set `tls_peer_verification` to `false` in the configuration file. The component then does not verify the KMIP server certificate.
+
+### Key owners
+
+Starting with Percona Server for MySQL 8.4.13-14, the KMIP keyring component stores the owner of each key. Keys keep their owner after a restart. Keys stored by earlier versions load with no owner.
 
 ### KMIP object state requirements
 
