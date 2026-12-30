@@ -513,11 +513,11 @@ Suppose a token has the `groups` claim with the value `["acc", "hr"]`. The conne
 
 * `SET ROLE hr` fails: `hr` has no role mapping.
 
-Starting with Percona Server for MySQL 8.4.11-11, the role list holds at most 511 characters. When the list is longer, the plugin cuts the list after the last complete role. Before this version, the plugin dropped the whole list.
+Starting with Percona Server for MySQL 8.4.13-14, the role list holds at most 511 characters. When the list is longer, the plugin cuts the list after the last complete role. Before this version, the plugin dropped the whole list.
 
 Do not combine proxying with `group-role` mapping on the same account. This combination is a misconfiguration. Roles granted to a shared proxied account are available to every user of that account through `SET ROLE`.
 
-Starting with Percona Server for MySQL 8.4.11-11, the server handles this misconfiguration when a user connects:
+Starting with Percona Server for MySQL 8.4.13-14, the server handles this misconfiguration when a user connects:
 
 * Ignores the mapped roles
 

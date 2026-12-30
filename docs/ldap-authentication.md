@@ -296,7 +296,7 @@ The LDAP group name must match the group name from LDAP. By default, the databas
 
 When the user belongs to multiple mapped groups, the database server grants each matching role.
 
-Starting with Percona Server for MySQL 8.4.11-11, the role list holds at most 511 characters. When the list is longer, the database server cuts the list after the last complete role. Before this version, the server could cut the list in the middle of a role name.
+Starting with Percona Server for MySQL 8.4.13-14, the role list holds at most 511 characters. When the list is longer, the database server cuts the list after the last complete role. Before this version, the server could cut the list in the middle of a role name.
 
 Group membership lookup requires [authentication_ldap_simple_bind_root_dn](ldap-system-variables.md#authentication_ldap_simple_bind_root_dn) and [authentication_ldap_simple_bind_root_pwd](ldap-system-variables.md#authentication_ldap_simple_bind_root_pwd), or the SASL equivalents. See [Map LDAP groups to MySQL roles](#map-ldap-groups-to-mysql-roles).
 
@@ -325,7 +325,7 @@ Choose external roles when LDAP groups should map directly to MySQL roles. Choos
 
 Do not combine LDAP proxy mapping with external roles on the same account. This combination is a misconfiguration. Roles granted to a shared proxied account are available to every user of that account through `SET ROLE`.
 
-Starting with Percona Server for MySQL 8.4.11-11, the database server handles this misconfiguration when a user connects:
+Starting with Percona Server for MySQL 8.4.13-14, the database server handles this misconfiguration when a user connects:
 
 * Ignores the mapped roles
 
