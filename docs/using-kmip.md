@@ -64,3 +64,15 @@ The configuration settings are either in a global configuration file or a local 
 ```
 
 For more information, see [Keyring Component installation :octicons-link-external-16:](https://dev.mysql.com/doc/refman/8.0/en/keyring-component-installation.html)
+
+## TLS verification
+
+Starting with Percona Server for MySQL 8.0.46-42, `component_keyring_kmip` verifies the Transport Layer Security (TLS) certificate of the KMIP server.
+
+Set `server_ca` to the certificate of the certificate authority (CA) that signed the KMIP server certificate. If a CA signed the server certificate, do not use the server certificate itself.
+
+Set `server_addr` to a host name or an IP address. Do not include the port. Set `server_port` to a number from 1 to 65535.
+
+!!! important
+
+    Check `server_ca`, `server_addr`, and `server_port` before you upgrade to 8.0.46-42. If the certificate check fails, the component cannot connect to the KMIP server. The keyring then does not load. The error log contains `certificate verify failed`.
