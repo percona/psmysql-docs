@@ -91,6 +91,8 @@ values >= `3`, they are forbidden.
 
 ### Example
 
+Starting with Percona Server for MySQL 8.4.13-14, the `CREATE COMPRESSION_DICTIONARY` statement requires the global `CREATE` privilege. The `DROP COMPRESSION_DICTIONARY` statement requires the global `DROP` privilege.
+
 In order to use the compression dictionary, you need to create it. This
 can be done by running:
 
@@ -175,8 +177,9 @@ This feature implements two new `INFORMATION_SCHEMA` tables.
 |‘VARCHAR(64) dict_name’|‘dictionary name’|
 |‘BLOB dict_data’|‘compression dictionary string’|
 
-This table provides a view of the internal compression dictionary. The
-`SUPER` privilege is required to query it.
+This table provides a view of the internal compression dictionary.
+
+Starting with Percona Server for MySQL 8.4.13-14, the table shows rows only to users with the global `CREATE` or `DROP` privilege. Other users see an empty table.
 
 ### `INFORMATION_SCHEMA.COMPRESSION_DICTIONARY_TABLES`
 
@@ -189,8 +192,9 @@ This table provides a view of the internal compression dictionary. The
 
 
 This table provides a view over the internal table that stores the mapping
-between the compression dictionaries and the columns using them. The `SUPER`
-privilege is require to query it.
+between the compression dictionaries and the columns using them.
+
+Starting with Percona Server for MySQL 8.4.13-14, the table shows only rows for tables that the user can access.
 
 ## Limitations
 
@@ -226,6 +230,8 @@ but without dictionaries.
 When a new enable-compressed-columns-with-dictionaries option is
 specified, dump will contain all compressed column attributes and compression
 dictionary.
+
+Starting with Percona Server for MySQL 8.4.13-14, this option requires the global `CREATE` or `DROP` privilege. Without either privilege, `mysqldump` fails on tables that use a dictionary.
 
 Moreover, the following dictionary creation fragments will be added before
 `CREATE TABLE` statements which are going to use these dictionaries for the
