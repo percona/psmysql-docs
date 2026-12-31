@@ -961,6 +961,8 @@ The server also rejects a pattern in the following cases:
 | The pattern is longer than 16384 UTF-8 bytes | `regular expression exceeds 16384 UTF-8 bytes` |
 | The pattern is not valid UTF-8 | `pattern is not valid UTF-8` |
 
+Starting with Percona Server for MySQL 8.4.13-14, names in a filter definition cannot contain a NUL character (`\u0000` in JSON). Class, event, field, and function names are examples. The server rejects such a definition.
+
 `audit_log_filter_flush()` runs the same checks on the stored definitions. A failed check returns a different error text. For example:
 
 ```text

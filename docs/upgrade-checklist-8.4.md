@@ -15,6 +15,9 @@ Complete these checks before starting the upgrade process.
 - [ ] Inventory accounts and applications that still use `mysql_native_password`.
 - [ ] Verify drivers/clients support `caching_sha2_password` and TLS as configured.
 - [ ] Plan account migration to `caching_sha2_password`. If temporary compatibility is needed, `--mysql-native-password=ON` can be used, but plan migration as this plugin will be removed in future versions.
+- [ ] If PAM accounts use the `dialog` client plugin without TLS, enable TLS or clear-text authentication before you upgrade to 8.4.13-14. See [PAM plugin](./pam-plugin.md).
+- [ ] If you use `authentication_ldap_sasl`, confirm that your LDAP server answers the "Who am I?" request with a distinguished name. Check the account DN mapping. See [LDAP authentication](./ldap-authentication.md).
+- [ ] Review proxied accounts that hold external roles. From 8.4.13-14, the server ignores and revokes these roles. See [LDAP authentication](./ldap-authentication.md) and [OpenID Connect authentication](./openid-connect-authentication.md).
 - [ ] See: [authentication methods](./authentication-methods.md)
 
 ### Replication and operational scripts
@@ -26,6 +29,8 @@ Complete these checks before starting the upgrade process.
 - [ ] Search and update scripts: `START REPLICA`, `SHOW REPLICA STATUS`, `CHANGE REPLICATION SOURCE TO`.
 - [ ] Validate Orchestrator/HA tooling versions for {{vers}} syntax.
 - [ ] Update Percona Toolkit calls: replace `pt-slave-find` with `pt-replica-find`, and `pt-slave-restart` with `pt-replica-restart`; remove `pt-slave-delay` usage.
+- [ ] Grant the global `CREATE` or `DROP` privilege to users who run `mysqldump` with compression dictionaries. Required from 8.4.13-14. See [Compressed columns](./compressed-columns.md).
+- [ ] Update MyRocks backup scripts to use `SET SESSION` for temporary checkpoints and file deletion. From 8.4.13-14, grant `BACKUP_ADMIN` to the backup user. See [MyRocks server variables](./myrocks-server-variables.md).
 - [ ] See: [Percona Toolkit updates for {{vers}}](./percona-toolkit-8.4-updates.md)
 
 ### Removed features and variables
@@ -182,6 +187,7 @@ Complete these checks before starting the upgrade process.
 
 - [ ] If a component exists in 8.0 (for example, data masking), transition in 8.0 before upgrading.
 - [ ] If the 8.0 server uses the `keyring_file` plugin, migrate the keys to `component_keyring_file` in 8.0 before upgrading. {{vers}} does not include the plugin. With encrypted tables, the first {{vers}} start aborts with `Encryption can't find master key` after the upgrade has started. See [Migrate from the keyring_file plugin to component_keyring_file](./upgrade-components.md#migrate-from-the-keyring_file-plugin-to-component_keyring_file).
+- [ ] If the server uses `audit_log_filter`, check stored filter definitions for invalid characters in names before you upgrade to 8.4.13-14. One rejected definition blocks all filters. See [Validation errors](./write-filter-definitions.md#validation-errors).
 - [ ] Plan configuration changes from plugin variables/`--early-plugin-load` to component manifests/config files.
 - [ ] See: [Upgrade from plugins to components](./upgrade-components.md)
 
