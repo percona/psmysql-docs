@@ -1057,6 +1057,8 @@ The default value is `0`(zero) that means there is no limit.
 | Data type    | String                      |
 | Default      |                             |
 
+Starting with Percona Server for MySQL 8.0.46-42, creating a checkpoint requires the `BACKUP_ADMIN` or `SUPER` privilege. The `SUPER` privilege is deprecated. Grant `BACKUP_ADMIN` instead. The user also needs the `SYSTEM_VARIABLES_ADMIN` privilege to set this global variable.
+
 Specifies the directory where MyRocks should create a checkpoint.
 Empty by default.
 
@@ -1095,6 +1097,8 @@ Disabled by default.
 | Dynamic      | Yes                                      |
 | Scope        | Session                                  |
 | Data type    | String                                   |
+
+Starting with Percona Server for MySQL 8.0.46-42, creating a temporary checkpoint requires the `BACKUP_ADMIN` or `SUPER` privilege. The `SUPER` privilege is deprecated. Grant `BACKUP_ADMIN` instead.
 
 This variable has been implemented in [Percona Server for MySQL 8.0.15-6](release-notes/Percona-Server-8.0.15-6.md).
 When specified it will create a temporary RocksDB ‘checkpoint’ or
@@ -1468,6 +1472,8 @@ Allowed range is up to `9223372036854775807`.
 | Scope        | Session                                       |
 | Data type    | Boolean                                       |
 | Default      | OFF                                           |
+
+Starting with Percona Server for MySQL 8.0.46-42, setting this variable to `ON` requires the `BACKUP_ADMIN` or `SUPER` privilege. The `SUPER` privilege is deprecated. Grant `BACKUP_ADMIN` instead.
 
 This variable has been implemented in [Percona Server for MySQL 8.0.15-6](release-notes/Percona-Server-8.0.15-6.md).
 It allows a client to temporarily disable RocksDB deletion
