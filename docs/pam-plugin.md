@@ -153,7 +153,48 @@ Do one of the following for each affected connection:
 
 * Set `LIBMYSQL_ENABLE_CLEARTEXT_PLUGIN=1` in the environment of the client process
 
-For replication, Group Replication, and `FEDERATED` tables, the client process is `mysqld` on the connecting server. [Insert how to set an environment variable for the `mysqld` service]
+For replication, Group Replication, and `FEDERATED` tables, the client process is `mysqld` on the connecting server.
+
+To set the variable for a `systemd` service, follow these steps on the connecting server:
+
+1. Open an override file for the service. Debian and Ubuntu name the service `mysql`. Red Hat Enterprise Linux and derivatives name the service `mysqld`.
+
+    === "Debian and Ubuntu"
+
+        ```shell
+        sudo systemctl edit mysql
+        ```
+
+    === "Red Hat Enterprise Linux and derivatives"
+
+        ```shell
+        sudo systemctl edit mysqld
+        ```
+
+2. Add the following lines, then save the file:
+
+    ```ini
+    [Service]
+    Environment="LIBMYSQL_ENABLE_CLEARTEXT_PLUGIN=1"
+    ```
+
+3. Restart the service:
+
+    === "Debian and Ubuntu"
+
+        ```shell
+        sudo systemctl restart mysql
+        ```
+
+    === "Red Hat Enterprise Linux and derivatives"
+
+        ```shell
+        sudo systemctl restart mysqld
+        ```
+
+!!! warning
+
+    The variable applies to all outgoing client connections from `mysqld`. These connections can send passwords in clear text over an unencrypted network. Enable TLS where possible.
 
 ## Supplementary groups support
 
