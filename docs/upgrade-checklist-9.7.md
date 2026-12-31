@@ -123,6 +123,12 @@ Take the following actions:
 
 * [ ] Migrate every `mysql_native_password` account before you upgrade. {{vers}} provides no server-side option to re-enable the removed plugin.
 
+* [ ] If the source server is older than 8.4.13-14, find PAM accounts that use the `dialog` client plugin without TLS. Enable TLS or clear-text authentication for these clients. See [PAM plugin](./pam-plugin.md).
+
+* [ ] If the source server is older than 8.4.13-14, confirm that your LDAP server answers the "Who am I?" request with a distinguished name. Check the DN mapping of `authentication_ldap_sasl` accounts. See [LDAP authentication](./ldap-authentication.md).
+
+* [ ] If the source server is older than 8.4.13-14, review proxied accounts that hold external roles. The upgraded server ignores and revokes these roles. See [LDAP authentication](./ldap-authentication.md) and [OpenID Connect authentication](./openid-connect-authentication.md).
+
 * [ ] See [Authentication methods](./authentication-methods.md).
 
 ### Migrate from the `audit_log` plugin
@@ -139,6 +145,8 @@ Take the following actions:
 
 * [ ] Remove `plugin-load-add=audit_log.so` and the plugin's `audit_log_*` options, such as `audit_log_format` and `audit_log_policy`, from `my.cnf`. Keep the component's `audit_log_filter.*` variables.
 
+* [ ] If the source server is older than 8.4.13-14, check stored `audit_log_filter` definitions for invalid characters in names. One rejected definition blocks all filters. See [Write filter definitions](./write-filter-definitions.md).
+
 ### Update replication syntax and operational scripts
 
 Impact: `MASTER` and `SLAVE` syntax is removed and causes syntax errors. Use `SOURCE` and `REPLICA` commands.
@@ -152,6 +160,10 @@ Take the following actions:
 * [ ] Update Percona Toolkit calls. Replace `pt-slave-find` with `pt-replica-find`. Replace `pt-slave-restart` with `pt-replica-restart`. Remove `pt-slave-delay` usage.
 
 * [ ] For replication topologies, plan a rolling upgrade. Apply a single-server method to each server in turn.
+
+* [ ] If the source server is older than 8.4.13-14, grant the global `CREATE` or `DROP` privilege to users who run `mysqldump` with compression dictionaries. See [Compressed columns](./compressed-columns.md).
+
+* [ ] If the source server is older than 8.4.13-14, update MyRocks backup scripts to use `SET SESSION` for temporary checkpoints and file deletion. Grant `BACKUP_ADMIN` to the backup user. See [MyRocks server variables](./myrocks-server-variables.md).
 
 * [ ] See [Percona Toolkit updates for {{vers}}](./percona-toolkit-9.7-updates.md).
 
