@@ -75,4 +75,4 @@ Set `server_addr` to a host name or an IP address. Do not include the port. Set 
 
 !!! important
 
-    Check `server_ca`, `server_addr`, and `server_port` before you upgrade to 8.0.46-42. If the certificate check fails, the component cannot connect to the KMIP server. The keyring then does not load. The error log contains `certificate verify failed`.
+    Before you upgrade to 8.0.46-42 or higher, check `server_ca`, `server_addr`, and `server_port`. If the certificate check fails, the component cannot connect to the KMIP server. The keyring then does not load. The error log contains `certificate verify failed`.
