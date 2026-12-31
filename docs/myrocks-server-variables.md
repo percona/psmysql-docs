@@ -1200,6 +1200,8 @@ As of Percona Server for MySQL 8.4.13-13, the behavior of this variable has chan
 | Data type    | String                      |
 | Default      |                             |
 
+Starting with Percona Server for MySQL 8.4.13-14, creating a checkpoint requires the `BACKUP_ADMIN` or `SUPER` privilege. The `SUPER` privilege is deprecated. Grant `BACKUP_ADMIN` instead. The user also needs the `SYSTEM_VARIABLES_ADMIN` privilege to set this global variable.
+
 Specifies the directory where MyRocks should create a checkpoint.
 Empty by default.
 
@@ -1257,6 +1259,8 @@ Disabled by default.
 | Dynamic      | Yes                                      |
 | Scope        | Session                                  |
 | Data type    | String                                   |
+
+Starting with Percona Server for MySQL 8.4.13-14, creating a temporary checkpoint requires the `BACKUP_ADMIN` or `SUPER` privilege. The `SUPER` privilege is deprecated. Grant `BACKUP_ADMIN` instead.
 
 When specified it will create a temporary RocksDB checkpoint in the data directory. The session tracks that checkpoint. `SET SESSION rocksdb_create_temporary_checkpoint = NULL` removes it, and disconnect removes it. `SET SESSION rocksdb_create_temporary_checkpoint = DEFAULT` only resets the variable and leaves the checkpoint on disk. This variable should be used by backup tools. Prolonged use or other misuse can have serious side effects to the server instance.
 
@@ -1648,6 +1652,8 @@ Allowed range is up to `9223372036854775807`.
 | Scope        | Session                                       |
 | Data type    | Boolean                                       |
 | Default      | OFF                                           |
+
+Starting with Percona Server for MySQL 8.4.13-14, setting this variable to `ON` requires the `BACKUP_ADMIN` or `SUPER` privilege. The `SUPER` privilege is deprecated. Grant `BACKUP_ADMIN` instead.
 
 It allows a client to temporarily disable RocksDB deletion
 of old `WAL` and `.sst` files for the purposes of making a consistent
